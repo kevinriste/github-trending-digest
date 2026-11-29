@@ -2642,6 +2642,37 @@ nav a:hover {
 .ai-summary p:last-child {
     margin-bottom: 0;
 }
+body[data-gtd-edition="world"] h2 {
+    color: #f0f6fc;
+    margin: 1.75rem 0 1rem;
+}
+.world-summary p {
+    margin: 0 0 0.85rem;
+}
+.world-why, .world-misses {
+    margin-top: 0.9rem;
+    border-top: 1px solid var(--border-color);
+    padding-top: 0.7rem;
+}
+.world-why summary, .world-misses summary {
+    color: var(--link-color);
+    cursor: pointer;
+    font-weight: 600;
+}
+.world-why p, .world-misses li {
+    margin: 0.5rem 0 0;
+}
+.world-misses ul {
+    padding-left: 1.4rem;
+}
+.world-sources {
+    color: #8b949e;
+    font-size: 0.85rem;
+    margin-top: 0.9rem;
+}
+.world-sources a {
+    color: var(--link-color);
+}
 .camps-framing {
     color: var(--text-color);
     font-size: 0.9rem;
@@ -3495,6 +3526,28 @@ def maybe_render_ai_edition(known_dates=None):
         return None
 
 
+def maybe_render_world_edition(known_dates=None):
+    """Pick up an unpublished world-news sidecar without sinking the daily run."""
+    from world_edition import DEFAULT_SIDECAR, build_pages, load_sidecar
+
+    try:
+        sidecar = Path(os.environ.get("WORLD_SIDECAR", DEFAULT_SIDECAR))
+        if not sidecar.exists():
+            logging.info("No world-news sidecar at %s; skipping World News edition", sidecar)
+            return None
+        day, _data = load_sidecar(sidecar)
+        if (EDITIONS["world"].output_dir / day.isoformat()).is_dir():
+            logging.info("World News edition for %s already published; skipping", day)
+            return None
+        day, count = build_pages(sidecar, known_dates=known_dates)
+        logging.info("World News edition: rendered %d stories for %s", count, day)
+        return day if count else None
+    except Exception as exc:
+        logging.exception("World News edition pickup failed: %s", exc)
+        notify_gotify("World News edition pickup failed", str(exc))
+        return None
+
+
 def main() -> None:
     """Main entry point."""
     args = parse_args()
@@ -3594,6 +3647,7 @@ def main() -> None:
         known_dates = {"gh": gh_dates_set, "hn": hn_dates_set}
 
         ai_day = maybe_render_ai_edition(known_dates)
+        world_day = maybe_render_world_edition(known_dates)
 
         slow_burners = build_gh_slow_burner_rows(conn, run_day)
         gh_daily_html = generate_gh_daily_page(gh_rows, run_day, known_dates, slow_burners=slow_burners)
@@ -3657,6 +3711,10 @@ def main() -> None:
             ai_page_url = f"{GITHUB_PAGES_URL}ai/{ai_day.isoformat()}/"
             email_sections.append(f"AI Edition:\n{ai_page_url}")
             live_urls.append(ai_page_url)
+        if world_day:
+            world_page_url = f"{GITHUB_PAGES_URL}world/{world_day.isoformat()}/"
+            email_sections.append(f"World News Brief:\n{world_page_url}")
+            live_urls.append(world_page_url)
 
         if changed:
             if wait_for_pages_live(live_urls):

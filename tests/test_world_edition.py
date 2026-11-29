@@ -1,0 +1,60 @@
+import json
+from datetime import date
+from pathlib import Path
+
+import editions
+import world_edition
+from trending_digest import maybe_render_world_edition
+
+
+FIXTURE = Path(__file__).parent / "fixtures" / "world-sidecar-2026-11-29.json"
+
+
+def test_loader_reads_prototype_derived_fixture():
+    day, data = world_edition.load_sidecar(FIXTURE)
+    assert day == date(2026, 11, 29)
+    assert len(data["stories"]) == 10
+    assert data["stories"][0]["sources"][0]["name"] == "BBC"
+
+
+def test_page_structure_empty_optional_blocks_and_escaping():
+    day, data = world_edition.load_sidecar(FIXTURE)
+    data["stories"][0]["headline"] = '<script>alert("x")</script>'
+    data["stories"][0]["sources"] = [{"name": "A&B", "url": 'https://example.com/?a=1&b="2"'}]
+    page = world_edition.generate_world_page(day, data, {"gh": set(), "hn": set(), "ai": set(), "world": set()})
+    assert page.count("<article>") == 1
+    assert page.count('<section class="repo">') == 10
+    assert "World News Brief - November 29, 2026</h1>" in page
+    assert "<script>alert" not in page
+    assert "&lt;script&gt;alert" in page
+    assert "A&amp;B" in page
+    assert "&amp;b=&quot;2&quot;" in page
+    assert "Watchlist</h2>" not in page
+    assert "Also considered" not in page
+
+
+def test_optional_sections_render():
+    day, data = world_edition.load_sidecar(FIXTURE)
+    data["watchlist"] = [{"topic": "North Korea", "since": "2026-10-30", "summary": "First\n\nSecond", "sources": []}]
+    data["near_misses"] = [{"headline": "Other", "reason": "Small impact"}]
+    page = world_edition.generate_world_page(day, data)
+    assert "Watchlist</h2>" in page
+    assert "Also considered" in page
+    assert "Small impact" in page
+    assert page.count('<section class="repo">') == 11
+
+
+def test_build_pages_and_pickup_skips_existing(tmp_path, monkeypatch):
+    monkeypatch.setattr(editions, "DOCS_DIR", tmp_path)
+    monkeypatch.setattr(world_edition, "DEFAULT_SIDECAR", FIXTURE)
+    day = maybe_render_world_edition({"gh": set(), "hn": set(), "ai": set()})
+    assert day == date(2026, 11, 29)
+    assert (tmp_path / "world" / "2026-11-29" / "index.html").exists()
+    assert "2026-11-29" in (tmp_path / "world" / "index.html").read_text()
+    assert json.loads((tmp_path / "dates.json").read_text())["world"] == ["2026-11-29"]
+    assert maybe_render_world_edition() is None
+
+
+def test_pickup_missing_sidecar(tmp_path, monkeypatch):
+    monkeypatch.setattr(world_edition, "DEFAULT_SIDECAR", tmp_path / "missing.json")
+    assert maybe_render_world_edition() is None
