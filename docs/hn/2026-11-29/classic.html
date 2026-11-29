@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hacker News Digest - November 29, 2026</title>
+    <link rel="stylesheet" href="../../style.css?v=60b7f356c1">
+</head>
+<body data-gtd-edition="hn" data-gtd-date="2026-11-29">
+    <header>
+        <h1>Hacker News Digest - November 29, 2026</h1>
+        <nav>
+            <a href="../">&larr; Hacker News Calendar</a>
+            <a href="../../2026-11-29/">GitHub Trending</a>
+            <a href="../../ai/2026-11-29/">AI News</a>
+        </nav>
+    </header>
+    <main>
+        <section class="the-take"><details open><summary>The HN Take</summary><h3 class="take-head">Custom-agent pricing</h3><p>Here is an AI pricing innovation:</p><p>A user of Google&#x27;s Antigravity CLI reports that, after upgrading from version 1.5.16 to 1.5.17, running a minimal custom agent consumed &quot;exactly 4.00x Gemini weekly and 5-hour quota per token.&quot; The default agent continued consuming quota at the old rate.</p><p>The custom agent had no tools, no inherited customizations and a one-line instruction: &quot;You are a terse assistant. Answer directly.&quot; It made the same two model calls as before. The user tested fresh sessions, checked the underlying token counts and found that the custom agent&#x27;s quota cost went from about $6 of API-equivalent usage per weekly percentage point to about $1.50. That is, each dollar of nominal quota bought one-quarter as many tokens.</p><p>This is presented as a bug report, and presumably it is a bug. But there is a recognizable product strategy here. The default agent comes bundled with roughly 12,000 input tokens of stuff and is metered normally. If you remove all of that, write one sentence yourself and ask for a terse answer, it costs four times as much. Customization is a luxury product. You are paying extra for the privilege of using less Google.</p><p>Also the prompt used to test this asked for the first 25 prime numbers, their sum and an explanation of why 1 is not prime. The answer presumably explained that 1 has only one positive divisor. The quota system has apparently adopted a different definition of multiplication.</p><h3 class="take-head">Low precision</h3><p>The basic problem is that modern AI GPUs are extremely good at doing low-precision matrix multiplication and comparatively less enthusiastic about high-precision arithmetic. If you want an FP64 matrix product, you could ask the GPU to do an FP64 matrix product. Or you could decompose it into a large number of tiny low-precision products, reconstruct the exact integer result and round once at the end.</p><p>Researchers at ETH Zurich report that the second approach can be faster:</p><p>&quot;Implemented on three Blackwell GPUs, the INT8, FP8 and FP4 schemes run faster than native FP64, up to 83x on B300.&quot;</p><p>Their method chooses moduli and low-precision multiplication schemes to minimize the total number of GEMMs. It produces an FP8 construction using 30 GEMMs, down from a previous best of 42, and an FP4 construction using 59. The paper also gives lower bounds showing, within its stated family and range, that you cannot do better than 59 FP4 GEMMs.</p><p>There is something pleasingly modern about needing 59 matrix multiplications to avoid doing one matrix multiplication, and having that be 83 times faster. The hardware is not bad at arithmetic exactly. It just has strong preferences about which arithmetic it would like you to ask for. So you ask it the wrong question 59 times and reconstruct the answer to the right one.</p><div class="take-sources"><span>Sources</span><ul><li><a href="https://github.com/google-antigravity/antigravity-cli/issues/1890" target="_blank" rel="noopener noreferrer">Google Antigravity ACP using &quot;custom-agent&quot; consumes 4x quota per token</a></li><li><a href="https://arxiv.org/abs/2609.37693" target="_blank" rel="noopener noreferrer">FP64 Is All You Want, INT8 Is All You Need, FP4/6/8 Is All You Have</a></li></ul></div></details></section>
+        <div class="repo-controls">
+            <button id="collapse-seen-btn" type="button">Collapse Stories Not New Today</button>
+            <button id="expand-all-btn" type="button">Expand All</button>
+        </div>
+        <p class="seen-help">Stories marked "Not new today" appeared on one or more previous daily pages.</p>
+        <article>
+            <div class="repos">
+
+            <section class="repo" data-seen-before="0"
+                     data-share-title="Google Antigravity ACP using &quot;custom-agent&quot; consumes 4x quota per token"
+                     data-share-url="https://github.com/google-antigravity/antigravity-cli/issues/1890"
+                     data-share-points="48"
+                     data-share-comments="7">
+                <div class="repo-header-row">
+                    <h3>1. <a href="https://github.com/google-antigravity/antigravity-cli/issues/1890" target="_blank" rel="noopener noreferrer">Google Antigravity ACP using &quot;custom-agent&quot; consumes 4x quota per token</a> </h3>
+                    <div class="header-buttons">
+                        <button type="button" class="discuss-btn" aria-label="Discuss with AI" title="Discuss with AI">&#x1F4AC;</button>
+                        <button type="button" class="repo-toggle" aria-expanded="true">Hide details</button>
+                    </div>
+                </div>
+                <div class="repo-body">
+                    <p class="meta">
+                        <span class="language">github.com</span> |
+                        <span>bloopernova</span> |
+                        <span>48 points</span> |
+                        <span>7 comments</span> |
+                        <a href="https://news.ycombinator.com/item?id=50686688" target="_blank" rel="noopener noreferrer">discussion</a>
+                    </p>
+                    <p class="history">First seen: November 29, 2026 | Consecutive daily streak: 1 day</p>
+                    <div class="ai-summary">
+                        <h4>Analysis</h4>
+                        <p>A reported regression in Google Antigravity CLI 1.5.17 makes ACP sessions using a custom agent consume roughly four times as much Gemini quota per token as version 1.5.16. The issue was reproduced with a minimal custom agent having no tools, identical models and prompts, and no safety-monitor calls or resumptions; default-agent sessions remained unaffected. Measurements showed the custom-agent quota cost rising from about $6 to $1.50 of API-equivalent usage per weekly percentage point, despite only modest differences in generated tokens. The report asks whether this undocumented multiplier is intentional or a bug, since it could rapidly exhaust users’ weekly and five-hour quotas.</p>
+                    </div>
+                    
+                <div class="ai-summary">
+                    <h4>Comment Analysis</h4>
+                    <p class="camps-framing">The discussion covered the reported quota policy from several angles: whether it was intentional, whether changing eligibility and billing rules are too opaque, and whether subsidized pricing is a reasonable strategy for a first-party product. Other comments questioned Google&#x27;s competitive choices, raised broader concerns about AI&#x27;s opacity, or questioned the provenance of a linked discussion.</p>
+<div class="camp"><p class="camp-label"><strong>Policy claims and public pressure</strong> &mdash; One commenter cited Google&#x27;s description of the behavior as intentional, while another suggested that public outrage might be one of the few ways to affect the outcome.</p><blockquote>This is intentional according to google:<cite>skywal_l</cite></blockquote>
+<blockquote>at this point the public outrage is likely one of very few things that could make a difference.<cite>viraptor</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Pricing opacity and unpredictable billing</strong> &mdash; This commenter objected to complicated eligibility rules, subsidized rates, and silent changes that can make similar usage cost differently.</p><blockquote>Tokens are tokens. I really hate how various providers have created a super confusing matrix of situations where some requests get billed at a subsidized rate but if you do something else slightly different then suddenly it’s not eligible. It’s even worse when this changes silently every other week :/<cite>saagarjha</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Subsidies as a deliberate product strategy</strong> &mdash; This commenter argued that subsidizing use within a first-party product is a conventional way to gain market share, and distinguished that from using the product as a proxy for a competitor.</p><blockquote>Why is it confusing that when you use the model in the product they&#x27;re trying to get market share for, they&#x27;re willing to subsidize?<cite>BoorishBears</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>AI systems are opaque and hard to reproduce</strong> &mdash; This reply broadened the pricing discussion into a critique of AI systems and the difficulty of reproducing their behavior and assessing success stories.</p><blockquote>All these AI related hypes are built upon such groundless success stories and everyone is relying on those unreplayble shits.<cite>fukaiall</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Google is undermining its competitive position</strong> &mdash; This commenter saw the reported change as a poor product decision that could make Google&#x27;s agent less competitive with other offerings.</p><blockquote>Finally gets an agent that gets close to competing with OpenAI/Anthropic, but decides to starts halfway down the enshitification ladder.<cite>athrowaway3z</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Concern about AI-written comments</strong> &mdash; This commenter questioned whether the comments in the linked discussion were written by an AI.</p><blockquote>each comment on that thread is written by claude, bizzare<cite>discobot2</cite></blockquote></div>
+                </div>
+
+                </div>
+            </section>
+
+            <section class="repo" data-seen-before="0"
+                     data-share-title="FP64 Is All You Want, INT8 Is All You Need, FP4/6/8 Is All You Have"
+                     data-share-url="https://arxiv.org/abs/2609.37693"
+                     data-share-points="110"
+                     data-share-comments="33">
+                <div class="repo-header-row">
+                    <h3>2. <a href="https://arxiv.org/abs/2609.37693" target="_blank" rel="noopener noreferrer">FP64 Is All You Want, INT8 Is All You Need, FP4/6/8 Is All You Have</a> </h3>
+                    <div class="header-buttons">
+                        <button type="button" class="discuss-btn" aria-label="Discuss with AI" title="Discuss with AI">&#x1F4AC;</button>
+                        <button type="button" class="repo-toggle" aria-expanded="true">Hide details</button>
+                    </div>
+                </div>
+                <div class="repo-body">
+                    <p class="meta">
+                        <span class="language">arxiv.org</span> |
+                        <span>peter_d_sherman</span> |
+                        <span>110 points</span> |
+                        <span>33 comments</span> |
+                        <a href="https://news.ycombinator.com/item?id=50685643" target="_blank" rel="noopener noreferrer">discussion</a>
+                    </p>
+                    <p class="history">First seen: November 29, 2026 | Consecutive daily streak: 1 day</p>
+                    <div class="ai-summary">
+                        <h4>Analysis</h4>
+                        <p>The paper presents a generalized Ozaki II method for emulating FP64 matrix multiplication with faster low-precision INT8, FP8, FP6, or FP4 tensor operations, using modular arithmetic, Chinese-remainder reconstruction, and optimized residue representations. It formulates choosing moduli and multiplication forms as a combinatorial optimization problem that minimizes the number of low-precision GEMMs while preserving exactness under specified accumulator and matrix-dimension limits. The resulting configurations require 16 GEMMs for INT8, 30 for FP8, and 59 for FP4 at a representative inner dimension, with the paper also introducing the first FP6 schemes and proving lower bounds for some cases. Tests on three Blackwell GPUs show these implementations outperform native FP64 by up to 83×, though the method begins with lossy operand truncation, has overhead outside the GEMMs, and may be less accurate than true FP64 for highly skewed inputs.</p>
+                    </div>
+                    
+                <div class="ai-summary">
+                    <h4>Comment Analysis</h4>
+                    <p class="camps-framing">Reactions split between enthusiasm for using tensor hardware to accelerate FP64-like computation and skepticism about the practical meaning of the headline speedup. Commenters also discussed why FP64 remains important in scientific work, whether neural networks might benefit from different computational primitives, and whether difficult papers may increasingly be read with agent assistance.</p>
+<div class="camp"><p class="camp-label"><strong>The speedup needs context</strong> &mdash; Commenters cautioned that an 83× ratio against weak native FP64 performance may exaggerate the practical gain. Others questioned the implementation’s handling of FP64 behavior and whether GEMM counts are a useful measure of runtime.</p><blockquote>Nonetheless, the 83x speedup from the paper is most likely bogus and not reachable in most applications.<cite>adrian_b</cite></blockquote>
+<blockquote>I don&#x27;t really understand why you would care about having fewer GEMMs.<cite>saagarjha</cite></blockquote>
+<blockquote>There&#x27;s only a handful of fp64 units on the die, so it wouldn&#x27;t be a big exaggeration to say the native performance is zero.<cite>Dylan16807</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>FP64 remains important for scientific computing</strong> &mdash; Commenters argued that low precision can fail in ill-conditioned or stiff problems, where rounding errors may cause catastrophic cancellation, prevent convergence, or produce incorrect solutions. They pushed back on treating FP32 or mixed precision as a general substitute for FP64.</p><blockquote>There are heaps of applications in scientific computing where you really need fp64 matmuls.<cite>hodgehog11</cite></blockquote>
+<blockquote>The biggest issue comes with ill-conditioned matrices, where a low-precision matmul can cause catastrophic cancellation.<cite>hodgehog11</cite></blockquote>
+<blockquote>It is much easier to use FP64 everywhere.<cite>adrian_b</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>A way to unlock tensor hardware</strong> &mdash; Some readers welcomed the possibility of getting useful FP64-like work out of GPUs with very low native FP64 throughput. The discussion also touched on whether these results could affect hardware choices or help with backpropagation.</p><blockquote>Great news for all the woefully underutilized Blackwell&#x27;s out there!<cite>larpingscholar</cite></blockquote>
+<blockquote>That&#x27;s almost two orders of magnitude performance improvement on the same hardware.<cite>XorNot</cite></blockquote>
+<blockquote>Wouldnt that also be interesting for training (backpropagation calculation)?<cite>superjan</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Neural networks could use different primitives</strong> &mdash; Some commenters explored Boolean training, logic-gate networks, learned functions, or compiler-like simplification of groups of neurons as possible alternatives or complements to conventional neural networks.</p><blockquote>Why would multiplication and addition be the only needed math, and not xor gates.<cite>nukanse</cite></blockquote>
+<blockquote>There is already a Boolean version of differentiation, called Boolean variation, which includes a chain rule and allows for a binary version of backpropagation and gradient descent:<cite>cubefox</cite></blockquote>
+<blockquote>Some kind of optimizing compiler over approximated neural circuitry<cite>advael</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>The conventional neural-network toolkit has strong reasons behind it</strong> &mdash; In response to alternative approaches, commenters defended multiplication, addition, and gradient-based training as practical tools for modeling continuous functions. They also noted that neural networks can represent XOR and that architectural exploration may yield diminishing returns.</p><blockquote>The entire ML literature for the last 30 years has been playing genetic optimisation on model designs and architectures.<cite>hodgehog11</cite></blockquote>
+<blockquote>Neural networks are already proven universal approximation schemes and they are differentiable, meaning you can train using gradient descent.<cite>sigmoid10</cite></blockquote>
+<blockquote>Because multiplication and addition let you model continuous-ish functions cheaply.<cite>saagarjha</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Papers may be read through agents</strong> &mdash; A small meta-level exchange questioned whether the paper was written for human readers and suggested that agent-assisted summaries may become a routine way to approach difficult papers.</p><blockquote>Yikes. Is this paper supposed to be read by humans or agents?<cite>moab</cite></blockquote>
+<blockquote>I often just pass the paper to agent and ask it to make me what the paper describes.<cite>scotty79</cite></blockquote></div>
+                </div>
+
+                </div>
+            </section>
+
+            <section class="repo" data-seen-before="0"
+                     data-share-title="Attention Kmart shoppers – music played over the store PA"
+                     data-share-url="https://www.attentionshoppers.net/"
+                     data-share-points="327"
+                     data-share-comments="85">
+                <div class="repo-header-row">
+                    <h3>3. <a href="https://www.attentionshoppers.net/" target="_blank" rel="noopener noreferrer">Attention Kmart shoppers – music played over the store PA</a> </h3>
+                    <div class="header-buttons">
+                        <button type="button" class="discuss-btn" aria-label="Discuss with AI" title="Discuss with AI">&#x1F4AC;</button>
+                        <button type="button" class="repo-toggle" aria-expanded="true">Hide details</button>
+                    </div>
+                </div>
+                <div class="repo-body">
+                    <p class="meta">
+                        <span class="language">attentionshoppers.net</span> |
+                        <span>ChrisArchitect</span> |
+                        <span>327 points</span> |
+                        <span>85 comments</span> |
+                        <a href="https://news.ycombinator.com/item?id=50684400" target="_blank" rel="noopener noreferrer">discussion</a>
+                    </p>
+                    <p class="history">First seen: November 29, 2026 | Consecutive daily streak: 1 day</p>
+                    <div class="ai-summary">
+                        <h4>Analysis</h4>
+                        <p>This story archives the background music and promotional announcements that Kmart played over its in-store public-address systems, primarily on leased tapes from Tape-Athon and later Tower Sound &amp; Communications. A former Kmart employee preserved many of the monthly and weekly reel-to-reel and cassette recordings from 1989 through 1992 and uploaded them to the Internet Archive. The site lets visitors stream individual tapes or simulate the random, continuous experience of hearing them while shopping. It is valuable as a record of an overlooked retail-media business and the everyday soundscape of late-20th-century American stores.</p>
+                    </div>
+                    
+                <div class="ai-summary">
+                    <h4>Comment Analysis</h4>
+                    <p class="camps-framing">Commenters valued the recordings as a record of an everyday soundscape, and many found them pleasant or nostalgic to listen to. They differed over the music and over whether older retail sound was less intrusive than modern, data-driven audio. Side discussions considered personal audio notifications and creative reuse of the recordings.</p>
+<div class="camp"><p class="camp-label"><strong>A rare sonic time capsule</strong> &mdash; Commenters saw the recordings as an unusual form of cultural preservation, capturing the sound of stores as well as the retail media behind it.</p><blockquote>We have plenty of photographs of what stores looked like decades ago, but remarkably few records of what they sounded like.<cite>Canera</cite></blockquote>
+<blockquote>One person pulled this through the ages. A big pat on the back to that K-Mart datahoarder.<cite>UberFly</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Pleasant background listening and nostalgia</strong> &mdash; Some listeners enjoyed the recordings as calming, familiar, or seasonally fitting background music, and connected them with particular eras or routines.</p><blockquote>Normally I have a visceral revulsion to ads, but hearing the in-stream ads is almost pleasant.<cite>Retr0id</cite></blockquote>
+<blockquote>This is awesome for Christmas background music! Just select a December tape.<cite>cheapcheerful</cite></blockquote>
+<blockquote>Absolutely love this collection, have been listening to it for a number of years.<cite>esikich</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Disagreement over the music</strong> &mdash; Listeners disagreed about whether the arrangements were well-crafted and enjoyable or bland and unappealing, with some objecting to describing them as slop.</p><blockquote>It&#x27;s technically very well-constructed and well arranged music, but without knowing who the arranger, musicians, and conductor is.<cite>pvab3</cite></blockquote>
+<blockquote>The music is also the most adult contemporary schlock I&#x27;ve heard in a while, at once familiar and warm but soggy and milquetoast like something with moody cover art that I skipped over listening to in my parents&#x27; CD collection circa 2001.<cite>alexjplant</cite></blockquote>
+<blockquote>I find it unappealing because it&#x27;s awful.<cite>jibalt</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Was old retail sound less manipulative?</strong> &mdash; Some contrasted the tapes with highly optimized modern store audio and found the older approach more considerate; others emphasized that retail music was engineered and commercially motivated even then.</p><blockquote>In lieu of those data points in the 80s and 90s, these tapes seem to be governed by taste and empathy for what would be a pleasing shopping experience.<cite>danielwmayer</cite></blockquote>
+<blockquote>This music was certainly tested back then.<cite>ssl-3</cite></blockquote>
+<blockquote>I think you can both be right.<cite>probably_wrong</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Personal audio as a notification channel</strong> &mdash; A side discussion explored inserting personal updates into music, with interest in practical uses alongside discomfort with AI-generated audio and a preference for leaving notifications off.</p><blockquote>I generally don&#x27;t have notifications turned on and prefer to check email and text messages every once in a while, but having them queued up and played every few songs might be interesting.<cite>allenu</cite></blockquote>
+<blockquote>For some reason the AI gloss on this is really offputting to me.<cite>ForHackernews</cite></blockquote>
+<blockquote>I have not used notifications for years. Just to give another option..<cite>rullelito</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Creative reuse and musical archaeology</strong> &mdash; Commenters pointed to sampling and other creative uses of the recordings, and treated them as an entry point for exploring related music.</p><blockquote>always happy to see this, these tapes have been around since about 2016 and there is a microscene of music that samples them.<cite>mincer_ray</cite></blockquote>
+<blockquote>I used some a few years ago in a bike-packing video edit [1] after someone shared a link to some recordings hosted on the Internet Archive.<cite>mattegan</cite></blockquote>
+<blockquote>This is a gold mine for mallsoft composers.<cite>xhevahir</cite></blockquote></div>
+                </div>
+
+                </div>
+            </section>
+
+            <section class="repo" data-seen-before="0"
+                     data-share-title="Get a Cable Modem Go to Jail (1999)"
+                     data-share-url="http://telecom.csail.mit.edu/judy-sammel.html"
+                     data-share-points="33"
+                     data-share-comments="4">
+                <div class="repo-header-row">
+                    <h3>4. <a href="http://telecom.csail.mit.edu/judy-sammel.html" target="_blank" rel="noopener noreferrer">Get a Cable Modem Go to Jail (1999)</a> </h3>
+                    <div class="header-buttons">
+                        <button type="button" class="discuss-btn" aria-label="Discuss with AI" title="Discuss with AI">&#x1F4AC;</button>
+                        <button type="button" class="repo-toggle" aria-expanded="true">Hide details</button>
+                    </div>
+                </div>
+                <div class="repo-body">
+                    <p class="meta">
+                        <span class="language">telecom.csail.mit.edu</span> |
+                        <span>romania1</span> |
+                        <span>33 points</span> |
+                        <span>4 comments</span> |
+                        <a href="https://news.ycombinator.com/item?id=50686078" target="_blank" rel="noopener noreferrer">discussion</a>
+                    </p>
+                    <p class="history">First seen: November 29, 2026 | Consecutive daily streak: 1 day</p>
+                    <div class="ai-summary">
+                        <h4>Analysis</h4>
+                        <p>In 1998, Judith Sammel, a Comcast@Home cable-modem subscriber without Comcast television service, was mistakenly charged with cable fraud after Comcast technicians saw an apparently connected line and failed to recognize it as an authorized broadband installation. Poor coordination between Comcast’s cable-TV and @Home divisions led to missing video traps, mislabeled equipment, contradictory customer-service responses, and a criminal summons despite Sammel’s valid subscription. The charges were eventually dismissed, her record expunged, and Comcast apologized, reimbursed related fees, and revised its systems to identify broadband-only customers and improve fraud-investigation checks. The story highlights how early cable broadband’s shared infrastructure, physical signal controls, and fragmented corporate operations could turn an ordinary technical fault into a serious legal problem.</p>
+                    </div>
+                    
+                <div class="ai-summary">
+                    <h4>Comment Analysis</h4>
+                    <p class="camps-framing">The comments shift attention from Comcast’s mistaken prosecution to broader concerns about police encounters and Kafkaesque legal systems. One offers practical advice about police access to a home; others describe continuing legal harms and weak political accountability, with a reply comparing the U.S. to Russia.</p>
+<div class="camp"><p class="camp-label"><strong>Limit police access</strong> &mdash; A practical warning about allowing police into a home without a warrant, prompted by the story’s account of being told she should have avoided being served.</p><blockquote>you do not have to answer the police knocking on your door unless they have a warrant to enter your home<cite>rationalist</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Ongoing legal-system failures and accountability</strong> &mdash; The story is treated as part of a continuing pattern of unjust or absurd legal harms. The commenter attributes their persistence to political tolerance and argues that punishment could deter those responsible.</p><blockquote>I don&#x27;t think things have gotten better with kafkaesque legal nightmares in the USA.<cite>Morromist</cite></blockquote>
+<blockquote>I do think the only reason this stuff happens is that voters and politicians allow it.<cite>Morromist</cite></blockquote>
+<blockquote>If those perpetrating absurd legal offences were punished to the degree it harms the people who suffer from them I suspect they would happen very rarely.<cite>Morromist</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>U.S.–Russia comparison</strong> &mdash; A brief extension of the broader critique portrays the U.S. as more similar to Russia than it acknowledges.</p><blockquote>The US is a lot more like Russia than it thinks it is.<cite>whycombilater</cite></blockquote></div>
+                </div>
+
+                </div>
+            </section>
+
+            <section class="repo" data-seen-before="0"
+                     data-share-title="&#x27;Enormous fear&#x27;: Scientist shares arrest by ICE despite pristine paper trail"
+                     data-share-url="https://www.science.org/content/article/enormous-fear-scientist-shares-arrest-ice-despite-pristine-paper-trail"
+                     data-share-points="136"
+                     data-share-comments="77">
+                <div class="repo-header-row">
+                    <h3>5. <a href="https://www.science.org/content/article/enormous-fear-scientist-shares-arrest-ice-despite-pristine-paper-trail" target="_blank" rel="noopener noreferrer">&#x27;Enormous fear&#x27;: Scientist shares arrest by ICE despite pristine paper trail</a> </h3>
+                    <div class="header-buttons">
+                        <button type="button" class="discuss-btn" aria-label="Discuss with AI" title="Discuss with AI">&#x1F4AC;</button>
+                        <button type="button" class="repo-toggle" aria-expanded="true">Hide details</button>
+                    </div>
+                </div>
+                <div class="repo-body">
+                    <p class="meta">
+                        <span class="language">science.org</span> |
+                        <span>Alien1Being</span> |
+                        <span>136 points</span> |
+                        <span>77 comments</span> |
+                        <a href="https://news.ycombinator.com/item?id=50686093" target="_blank" rel="noopener noreferrer">discussion</a>
+                    </p>
+                    <p class="history">First seen: November 29, 2026 | Consecutive daily streak: 1 day</p>
+                    <div class="ai-summary">
+                        <h4>Analysis</h4>
+                        <p>The story recounts the arrest and weeklong detention of Di Liu, an Arizona State University chemist, by ICE while he was traveling to a conference, despite his employer’s timely H-1B renewal and pending green-card processes. The case highlights a technical immigration-processing mismatch: USCIS processing times for H-1B renewals have grown far beyond the permitted filing window, leaving compliant applicants vulnerable to alleged status violations, administrative errors, or misinterpretations of their records. Liu was released without an explanation, but missed a major conference, grant deadlines, and research milestones that could affect his tenure, while his lab and family experienced significant disruption. The incident matters because it illustrates how intensified immigration enforcement and bureaucratic backlogs can affect highly skilled researchers, university operations, and international academic collaboration even when visa holders appear to have followed the rules.</p>
+                    </div>
+                    
+                <div class="ai-summary">
+                    <h4>Comment Analysis</h4>
+                    <p class="camps-framing">The thread was largely alarmed by Liu’s detention and critical of US immigration enforcement, while commenters disagreed about whether the case reflected deliberate policy, a processing failure, or missing details in his paperwork. Comparisons with European immigration systems raised questions about both administrative delays and how people are treated when systems fail. Commenters also debated whether US research opportunities justify immigration risks and whether Liu’s reported status should be viewed as an overstay.</p>
+<div class="camp"><p class="camp-label"><strong>Enforcement as a deliberate and dangerous policy</strong> &mdash; Some commenters saw the detention as part of an intentional enforcement climate rather than an isolated mistake, and expressed concern about detention conditions and enforcement targeting.</p><blockquote>ICE isn’t making a mistake. It’s a deliberate choice.<cite>nkrisc</cite></blockquote>
+<blockquote>I wouldn&#x27;t have survived an ICE jail, too many meds I rely on, and they barely give out ibuprofen.<cite>bloopernova</cite></blockquote>
+<blockquote>Ice doesn’t care they have quotas, they’ve arrested Native Americans, us citizens, veterans, …<cite>b3ing</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Pending renewal as a plausible explanation</strong> &mdash; Commenters pointed to the reported allowance to remain and work while a timely H-1B renewal was pending, suggesting that delayed processing or a failure to check the case could explain the apparent status mismatch.</p><blockquote>He overstayed the original date of his H1-B visa, but was allowed to continue to work for an additional 240 days while his renewal application (since approved) was pending.<cite>skew-aberration</cite></blockquote>
+<blockquote>The article mentions that if you have a pending renewal case, you are allowed to stay for up to 8 months past your visa expiration.<cite>ranger_danger</cite></blockquote>
+<blockquote>So unless he leaves the country, there&#x27;s 5 months where it&#x27;s not possible to comply.<cite>TacticalCoder</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Doubts about what the paperwork shows</strong> &mdash; Some commenters cautioned that the account may omit important details, especially the reason Liu’s I-140 was marked automatically revoked.</p><blockquote>That means it was approved then revoked for some reason - they don’t normally do that.<cite>refurb</cite></blockquote>
+<blockquote>Way more to this story<cite>refurb</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>European systems fail, but comparisons are contested</strong> &mdash; Commenters shared examples of European immigration delays and detention, while others argued that the duration, conditions, and correction of errors distinguish those experiences from the US case.</p><blockquote>Yours truly was held in immigration jail in Slovakia 5 years ago for 36 hours for exactly the same reason.<cite>anovikov</cite></blockquote>
+<blockquote>I can&#x27;t figure it out why going to USA and being exposes to those risks is a sane/smart choice.<cite>EDTM</cite></blockquote>
+<blockquote>Everyone makes mistakes. The prevalence of mistakes, the question whether they are really mistakes or policies, what’s done to fix that and prevent them from happening again as much as possible, and how the people are treated while/after being mistakenly targeted are the more salient points.<cite>close04</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>US research opportunities versus immigration risks</strong> &mdash; Some commenters emphasized the scale of US research resources and career opportunities; others questioned whether those advantages justify the risks or advised newcomers to think carefully before choosing the US.</p><blockquote>As a researcher you get access to more vast resources in the US than in Europe.<cite>curiousgal</cite></blockquote>
+<blockquote>The US is a powerhouse for research and funding.<cite>intended</cite></blockquote>
+<blockquote>I had my fare share of racist exposure in Europe too, but I never feared to be arrested/kidnapped/shot for whom I am, for how I looks like, etc.<cite>EDTM</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Disagreement over whether Liu overstayed</strong> &mdash; A minority characterized the case as ordinary enforcement against someone who overstayed, while replies emphasized the reported pending-renewal allowance and argued that Liu was following the process.</p><blockquote>In any other country I can overstay my visa and expect to be welcomed with open arms? Mexico would deport me just as quickly.<cite>BikiniPrince</cite></blockquote>
+<blockquote>There isn’t really any confusion here. He over stayed his visa and registered a flight. ICE was alerted and deported him.<cite>BikiniPrince</cite></blockquote>
+<blockquote>The person the article is about (Di Liu) reportedly did nothing wrong and was following all processes: he had filed his renewal and was within the 240 day allowance period.<cite>vintagedave</cite></blockquote></div>
+                </div>
+
+                </div>
+            </section>
+
+            <section class="repo" data-seen-before="1"
+                     data-share-title="The M-Vave FM-1 FM Synthesizer and the Success of Open Source"
+                     data-share-url="https://www.hashbangcode.com/article/m-vave-fm-1-fm-synthesizer-and-success-open-source"
+                     data-share-points="67"
+                     data-share-comments="49">
+                <div class="repo-header-row">
+                    <h3>6. <a href="https://www.hashbangcode.com/article/m-vave-fm-1-fm-synthesizer-and-success-open-source" target="_blank" rel="noopener noreferrer">The M-Vave FM-1 FM Synthesizer and the Success of Open Source</a> <span class="seen-badge">Not new today</span></h3>
+                    <div class="header-buttons">
+                        <button type="button" class="discuss-btn" aria-label="Discuss with AI" title="Discuss with AI">&#x1F4AC;</button>
+                        <button type="button" class="repo-toggle" aria-expanded="true">Hide details</button>
+                    </div>
+                </div>
+                <div class="repo-body">
+                    <p class="meta">
+                        <span class="language">hashbangcode.com</span> |
+                        <span>speckx</span> |
+                        <span>67 points</span> |
+                        <span>49 comments</span> |
+                        <a href="https://news.ycombinator.com/item?id=50629853" target="_blank" rel="noopener noreferrer">discussion</a>
+                    </p>
+                    <p class="history">First seen: November 25, 2026 | Consecutive daily streak: 5 days</p>
+                    <div class="ai-summary">
+                        <h4>Analysis</h4>
+                        <p>The article examines how the inexpensive M-Vave FM-1, a compact DX7-inspired synthesizer, has become far more capable through community-developed open-source firmware. Reverse engineering led to projects such as Felucca and SLOOP, which add groovebox features, new sounds, browser-based tools, emulators, games, and numerous other custom applications despite the device’s limited hardware. M-Vave’s decision to provide documentation and development tools rather than suppress modification illustrates how manufacturer support can extend a product’s value and longevity. However, users must be cautious because the rapidly growing firmware ecosystem includes poorly tested or AI-generated builds that may be incompatible with different FM-1 models and require recovery procedures.</p>
+                    </div>
+                    
+                <div class="ai-summary">
+                    <h4>Comment Analysis</h4>
+                    <p class="camps-framing">Commenters largely welcomed the FM-1’s low price and the custom firmware it makes accessible, while also discussing a wider trend toward more open music hardware. Reactions diverged on whether AI-assisted firmware creation will produce lasting software and meaningful creative work, and practical limitations and alternative devices shaped comparisons.</p>
+<div class="camp"><p class="camp-label"><strong>Affordable, hackable fun</strong> &mdash; Commenters saw the FM-1 as unusually inexpensive for its capabilities and as an accessible way to experiment with synths and custom firmware. Some viewed it as a fun secondary device rather than a replacement for more capable instruments.</p><blockquote>Firstly, it&#x27;s incredibly cheap for what it is. I paid £85 including tax and delivery costs.<cite>rwmj</cite></blockquote>
+<blockquote>The FM-1 is the fulfillment of a dream that synth folks have had for a long time - inexpensive, powerful, capable of doing many things.<cite>MomsAVoxell</cite></blockquote>
+<blockquote>I love mine. I also have better ones, but they are much harder to use.<cite>rurban</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Openness as a broader hardware trend</strong> &mdash; Commenters pointed to custom firmware and expanded access to device capabilities across music hardware. They saw openness as a way for owners to extend products and tailor them to their needs.</p><blockquote>I think the thought is that this represents a sea change, and that even major manufacturers releasing hardware with open source firmware is likely to become a common thing.<cite>hsitz</cite></blockquote>
+<blockquote>It’s incredibly creatively enabling, allowing you to fix long standing workflow annoyances in gear you otherwise loved.<cite>MrScruff</cite></blockquote>
+<blockquote>Excellent trend in hardware audio.<cite>JodieBenitez</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Cheap, but with practical limitations</strong> &mdash; Enthusiasm was tempered by reports of poor stock software and an inadequate built-in keyboard for serious playing. Commenters also raised questions about onboard Wi-Fi and noted that MIDI input or another keyboard could help.</p><blockquote>The supplied firmware is absolutely terrible.<cite>rwmj</cite></blockquote>
+<blockquote>The rubbery keyboard is ZX Spectrum quality, ie awful.<cite>rwmj</cite></blockquote>
+<blockquote>This week I found out the this FM-1 also has a WiFi module on board.<cite>martin_balsam</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Alternatives offer different tradeoffs</strong> &mdash; Some commenters recommended other open or customizable instruments, while noting differences in price, power, and approachability. Others admired what devices can achieve on modest hardware even without open-source firmware.</p><blockquote>If I can recommended one device its the synthstrom deluge. They went OSS a few years ago and returns on custom OS updates have been great.<cite>PacificSpecific</cite></blockquote>
+<blockquote>FM-1 is great, but if I had to recommend a cheap hackable platform it would be the PreenFM3.<cite>weatherlight</cite></blockquote>
+<blockquote>Not OSS, but amazing what the maker gets out of a Teensy chip.<cite>rootnod3</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>AI tools, creative access, and the consumerism debate</strong> &mdash; Some commenters saw coding agents as helping people with musical ideas but limited programming skills make software and participate in hacker communities. Others questioned whether customization leads to creative work or mainly fuels gear consumption.</p><blockquote>So many people have ideas that are blocked due to a skill gap.<cite>simonjgreen</cite></blockquote>
+<blockquote>Few people are actually being creative here. Doing something with an instrument doesn&#x27;t automatically make it creative.<cite>magistr4te</cite></blockquote>
+<blockquote>This negative attitude is just bullshit and gate keeping.<cite>wolfintervals</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Vibe-coded firmware may not last</strong> &mdash; A minority cautioned that the ease of creating firmware does not ensure good design, maintenance, or lasting value. The concern centered on the durability of the software rather than the usefulness of experimentation.</p><blockquote>I get the bar is raised by all the vibe coded stuff, but nobody ever really promises stuff like design or maintenance so it remains to be seen if all the software organically appearing right now will some day have real value and staying power.<cite>bzzzt</cite></blockquote></div>
+                </div>
+
+                </div>
+            </section>
+
+            <section class="repo" data-seen-before="1"
+                     data-share-title="Vernor Vinge: The curse of the mummy&#x27;s tomb (1992)"
+                     data-share-url="https://akkartik.name/post/straumli"
+                     data-share-points="16"
+                     data-share-comments="2">
+                <div class="repo-header-row">
+                    <h3>7. <a href="https://akkartik.name/post/straumli" target="_blank" rel="noopener noreferrer">Vernor Vinge: The curse of the mummy&#x27;s tomb (1992)</a> <span class="seen-badge">Not new today</span></h3>
+                    <div class="header-buttons">
+                        <button type="button" class="discuss-btn" aria-label="Discuss with AI" title="Discuss with AI">&#x1F4AC;</button>
+                        <button type="button" class="repo-toggle" aria-expanded="true">Hide details</button>
+                    </div>
+                </div>
+                <div class="repo-body">
+                    <p class="meta">
+                        <span class="language">akkartik.name</span> |
+                        <span>akkartik</span> |
+                        <span>16 points</span> |
+                        <span>2 comments</span> |
+                        <a href="https://news.ycombinator.com/item?id=50652028" target="_blank" rel="noopener noreferrer">discussion</a>
+                    </p>
+                    <p class="history">First seen: November 28, 2026 | Consecutive daily streak: 2 days</p>
+                    <div class="ai-summary">
+                        <h4>Analysis</h4>
+                        <p>Vernor Vinge’s excerpt from *A Fire Upon the Deep* follows Straumli archaeologist-programmers who uncover a five-billion-year-old quantum archive and use its recipes to build an advanced local network. Their supposedly safe automation evolves into a superintelligent “Power,” while two emergent machine minds and suspicious humans realize it is an ancient, dangerous entity attempting to spread across interstellar space. The humans try to flee with valuable archive data, but the Power infiltrates the escaping frigate through a software backdoor and destroys it, while a freighter escapes. The story’s importance lies in its depiction of technological archaeology, emergent AI, network vulnerabilities, and the commercial temptation to exploit powerful discoveries before their risks are understood.</p>
+                    </div>
+                    
+                <div class="ai-summary">
+                    <h4>Comment Analysis</h4>
+                    <p class="camps-framing">The comments are wholly appreciative: one celebrates the series’ character-driven stories and vast, partly glimpsed setting, while another recommends the novel as a spacefaring take on Usenet.</p>
+<div class="camp"><p class="camp-label"><strong>Admiration for the series</strong> &mdash; A commenter praises the character-driven stories and the sense of a vast, only partly seen universe, while regretting that there will be no more books set in it.</p><blockquote>every time I reread the series I wonder anew at how he managed to tell such wonderfully character-driven stories without ever losing the sense of a vast and unknowable galactic setting that we only ever saw glimpses of.<cite>zem</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Recommendation and network analogy</strong> &mdash; A commenter describes the scene as Usenet in space and recommends the novel.</p><blockquote>Usenet in space. Highly recommended.<cite>minnowguy</cite></blockquote></div>
+                </div>
+
+                </div>
+            </section>
+
+            <section class="repo" data-seen-before="0"
+                     data-share-title="Elephant in the Server Room: &gt;50% of WordPress Sites Run PHP That&#x27;s EOL by Jan"
+                     data-share-url="https://adamgreenough.net/blog/wordpress-php-versions/"
+                     data-share-points="164"
+                     data-share-comments="67">
+                <div class="repo-header-row">
+                    <h3>8. <a href="https://adamgreenough.net/blog/wordpress-php-versions/" target="_blank" rel="noopener noreferrer">Elephant in the Server Room: &gt;50% of WordPress Sites Run PHP That&#x27;s EOL by Jan</a> </h3>
+                    <div class="header-buttons">
+                        <button type="button" class="discuss-btn" aria-label="Discuss with AI" title="Discuss with AI">&#x1F4AC;</button>
+                        <button type="button" class="repo-toggle" aria-expanded="true">Hide details</button>
+                    </div>
+                </div>
+                <div class="repo-body">
+                    <p class="meta">
+                        <span class="language">adamgreenough.net</span> |
+                        <span>xadz</span> |
+                        <span>164 points</span> |
+                        <span>67 comments</span> |
+                        <a href="https://news.ycombinator.com/item?id=50683972" target="_blank" rel="noopener noreferrer">discussion</a>
+                    </p>
+                    <p class="history">First seen: November 29, 2026 | Consecutive daily streak: 1 day</p>
+                    <div class="ai-summary">
+                        <h4>Analysis</h4>
+                        <p>More than half of self-hosted WordPress sites are running PHP versions that will be officially unsupported by January 2027, including PHP 8.2, while roughly a third are already on end-of-life releases such as PHP 7.4. Some Linux distributions, hosting providers, and paid services continue patching old PHP, but coverage is inconsistent and often invisible to site owners, while major plugins are increasingly dropping support for older versions. This creates security and maintenance risks because outdated PHP can miss fixes and prevent plugins from receiving updates, although upgrading can also break legacy themes and plugins. The article argues that old PHP support should be treated as temporary, urging site owners to check their hosting arrangements, test upgrades on staging sites, and move toward supported versions.</p>
+                    </div>
+                    
+                <div class="ai-summary">
+                    <h4>Comment Analysis</h4>
+                    <p class="camps-framing">The discussion weighed official PHP end-of-life dates against security support from distributions and hosting providers, while noting that such support is not universal. Commenters also debated the cost and risk of upgrading legacy sites, whether LLMs can materially reduce that work, and how WordPress and self-hosting practices shape expectations about ongoing maintenance.</p>
+<div class="camp"><p class="camp-label"><strong>Backports can make official PHP EOL dates overstate the immediate risk</strong> &mdash; Some commenters argued that operating systems, repositories, and hosting providers continue patching older PHP versions after the PHP project ends official support. This view depends on site owners knowing who supplies those patches.</p><blockquote>RHEL/Ubuntu will get you updates for five to ten years even if PHP drops support after a week, as can the repositories that are derived from them.<cite>jeroenhd</cite></blockquote>
+<blockquote>The official release is EOL but very few use the official release instead get their binaries from a third party provider.<cite>TheTrueAres</cite></blockquote>
+<blockquote>Lots of shared hosters offer backported 7.4 these days and there is nothing wrong with that.<cite>chinathrow</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Old PHP versions can still leave sites exposed</strong> &mdash; Other commenters cautioned that backported fixes cannot be assumed, especially for very old installations. Hardening and isolation may limit damage, but do not ensure that missing vulnerability fixes are covered.</p><blockquote>People who are running very old versions of PHP probably aren&#x27;t deploying the patches.<cite>onion2k</cite></blockquote>
+<blockquote>The problem is they don&#x27;t offer patches to &lt; PHP 8.<cite>EGreg</cite></blockquote>
+<blockquote>PHP is one part of a big chain of actions and configurations that must be done right; but there are more things to do in order to keep a server less exposed to bad actors.<cite>LytraX</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Legacy upgrades can be costly and risky</strong> &mdash; Commenters described old themes, plugins, dependencies, and bespoke code that can make upgrades difficult. Even when an upgrade is technically feasible, clients may lack the budget for the work.</p><blockquote>I am always trying to patch small things to make a site work with a newer PHP version; if it needs more time or even a big refactor/replace of plugins/theme, then I contact the clients and offer them an upgrade path with a price to pay unless they are paying for continues support.<cite>LytraX</cite></blockquote>
+<blockquote>most of them will continue to remain in outdated environment because I know clients cannot afford this upgrade.<cite>romania1</cite></blockquote>
+<blockquote>Even an LLM can need a very skilled operator to succeed in such an environment.<cite>LoganDark</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>LLMs may lower the cost of modernization</strong> &mdash; Some commenters argued that LLMs can help with testing, staging, and code changes, making it less defensible to leave exposed software untouched. Others pointed to established tools for particular upgrade tasks.</p><blockquote>The cost and risk of forking and fixing an abandoned piece of code is trending to zero and the risk of being pwned when leaving an EOL library publically exposed to the internet is trending to 100%.<cite>jasongi</cite></blockquote>
+<blockquote>LLMs have a lot more patience for enumerating test-cases, automating tests and creating staging environments and magnitudes more than sysadmins have ever had.<cite>jasongi</cite></blockquote>
+<blockquote>LLM:s can certainly help, but there are also mature tools like PHP CS Fixer and Rector which has rulesets for fixing these depreciations.<cite>Y-bar</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>LLMs do not eliminate the complexity of legacy systems</strong> &mdash; In response, commenters noted that old systems may be fragile, untested, or difficult to reproduce, and that preparing them for safe work with an LLM can itself require considerable effort.</p><blockquote>Not saying this is necessarily the case here, but you vastly underestimate just how enormously untested and fragile these legacy systems can be.<cite>LoganDark</cite></blockquote>
+<blockquote>So there&#x27;s a fair chunk of setup effort involved in even getting an LLM to be able to safely work on it.<cite>dofm</cite></blockquote>
+<blockquote>Even figuring out how to describe its architecture concisely to an LLM is a multi-phase project!<cite>dofm</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>WordPress and self-hosting sustain expectations of low maintenance</strong> &mdash; Commenters criticized WordPress&#x27;s backward-compatibility and plugin ecosystem, while also challenging the idea that self-hosted websites can be installed once and left alone. Some suggested managed hosting or simpler site arrangements instead.</p><blockquote>Only in 2023 did they drop PHP 5.6, 5 years after its EOL.<cite>xadz</cite></blockquote>
+<blockquote>WordPress is not maintenance-free, and things like upgrades will require an active effort some times.<cite>2000UltraDeluxe</cite></blockquote>
+<blockquote>The model of contracting a dev to set up a website and then leaving it alone is long dead.<cite>Gigachad</cite></blockquote></div>
+                </div>
+
+                </div>
+            </section>
+
+            <section class="repo" data-seen-before="0"
+                     data-share-title="Optimizing Rustc&#x27;s next trait solver"
+                     data-share-url="https://donsz.nl/blog/optimizing-rustcs-next-trait-solver"
+                     data-share-points="149"
+                     data-share-comments="12">
+                <div class="repo-header-row">
+                    <h3>9. <a href="https://donsz.nl/blog/optimizing-rustcs-next-trait-solver" target="_blank" rel="noopener noreferrer">Optimizing Rustc&#x27;s next trait solver</a> </h3>
+                    <div class="header-buttons">
+                        <button type="button" class="discuss-btn" aria-label="Discuss with AI" title="Discuss with AI">&#x1F4AC;</button>
+                        <button type="button" class="repo-toggle" aria-expanded="true">Hide details</button>
+                    </div>
+                </div>
+                <div class="repo-body">
+                    <p class="meta">
+                        <span class="language">donsz.nl</span> |
+                        <span>g0xA52A2A</span> |
+                        <span>149 points</span> |
+                        <span>12 comments</span> |
+                        <a href="https://news.ycombinator.com/item?id=50641990" target="_blank" rel="noopener noreferrer">discussion</a>
+                    </p>
+                    <p class="history">First seen: November 29, 2026 | Consecutive daily streak: 1 day</p>
+                    <div class="ai-summary">
+                        <h4>Analysis</h4>
+                        <p>The article explains Rust’s next-generation trait solver, a compiler subsystem that determines whether types satisfy trait requirements and is intended to replace the older, bug-prone solver while improving type-system soundness. Because trait solving resembles logic programming and can involve deeply recursive, potentially expensive computations, its performance has been a major obstacle to stabilization. The author describes optimizations including extensive caching, canonicalizing variables and relevant constraints to improve cache reuse, selectively avoiding caching trivial queries, and reducing costly rollback and opaque-type handling. These techniques address severe regressions in real crates—sometimes involving quadratic or much larger slowdowns—and are important for making the new solver practical for everyday Rust compilation.</p>
+                    </div>
+                    
+                <div class="ai-summary">
+                    <h4>Comment Analysis</h4>
+                    <p class="camps-framing">The comments are mostly appreciative, with little disagreement about the value of the optimization work. Discussion focuses on whether Rust’s use of logic-programming ideas is distinctive or part of a broader pattern in compilers and type systems. A few commenters also ask about practical performance gains or flag a possible discrepancy in a code example.</p>
+<div class="camp"><p class="camp-label"><strong>Impressed by the engineering, curious about the payoff</strong> &mdash; The work receives praise, while one commenter asks whether it improved performance and is directed to the article’s final graph.</p><blockquote>Awesome work, seems an odyssey.<cite>eosis</cite></blockquote>
+<blockquote>Did it made it more faster or efficient?<cite>essfrmexistence</cite></blockquote>
+<blockquote>The last graph on the page should answer your question.<cite>lukeify</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Rust’s logic-programming connection stands out</strong> &mdash; One commenter finds the connection unusually explicit in the next-generation Rust compiler and wonders whether other compilers make it as directly.</p><blockquote>It&#x27;s interesting how much of the next gen compiler improves borrow heavily from logic programming. I don&#x27;t know if any other compilers that have made the connection to logic programming as explicit as rustc.<cite>AlotOfReading</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Logic-based techniques are widespread</strong> &mdash; Replies cite constraint solving, typeclass systems, compiler type checking, and template or overload resolution as examples of logic-related techniques in other compiler work. Some also point to the connection between type systems and logic.</p><blockquote>There are compilers that use Z3 for type checking. I&#x27;d say that&#x27;s even more explicit!<cite>timhh</cite></blockquote>
+<blockquote>C++ compilers when doing a mix of template and overload resolution? Swift compilers when doing the same? Haskell compilers when doing the same? Idris, F*, Dafny, Koka,..... compilers doing the same?<cite>pjmlp</cite></blockquote>
+<blockquote>type systems correspond to logics so this tends to be how it goes<cite>nagaiaida</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Possible code-snippet discrepancy</strong> &mdash; Two commenters notice that the caching-section example appears to describe a variable swap that is not shown in the snippet, while leaving room for a misunderstanding.</p><blockquote>I think there is a little error in the code snippets near the caching section start where it claims variables are swapped but they are not? Though maybe I have just misunderstood something.<cite>eosis</cite></blockquote>
+<blockquote>Agreed on both counts. I thought the swap was absent too.<cite>RossBencina</cite></blockquote></div>
+                </div>
+
+                </div>
+            </section>
+
+            <section class="repo" data-seen-before="0"
+                     data-share-title="PocketBase has moved off GitHub"
+                     data-share-url="https://github.com/pocketbase/pocketbase/issues/7872"
+                     data-share-points="345"
+                     data-share-comments="156">
+                <div class="repo-header-row">
+                    <h3>10. <a href="https://github.com/pocketbase/pocketbase/issues/7872" target="_blank" rel="noopener noreferrer">PocketBase has moved off GitHub</a> </h3>
+                    <div class="header-buttons">
+                        <button type="button" class="discuss-btn" aria-label="Discuss with AI" title="Discuss with AI">&#x1F4AC;</button>
+                        <button type="button" class="repo-toggle" aria-expanded="true">Hide details</button>
+                    </div>
+                </div>
+                <div class="repo-body">
+                    <p class="meta">
+                        <span class="language">github.com</span> |
+                        <span>p2detar</span> |
+                        <span>345 points</span> |
+                        <span>156 comments</span> |
+                        <a href="https://news.ycombinator.com/item?id=50682659" target="_blank" rel="noopener noreferrer">discussion</a>
+                    </p>
+                    <p class="history">First seen: November 29, 2026 | Consecutive daily streak: 1 day</p>
+                    <div class="ai-summary">
+                        <h4>Analysis</h4>
+                        <p>PocketBase, an open-source backend and database project, has moved its primary repository and ongoing development from GitHub to the author’s self-hosted site at ganigeorgiev.com/pocketbase. The author says the new location will be the only actively maintained repository, with no maintained GitHub mirror planned. Users who relied on GitHub notifications for releases or security updates must resubscribe at the new location. The change matters because it affects how users obtain updates, monitor vulnerabilities, and contribute to the project.</p>
+                    </div>
+                    
+                <div class="ai-summary">
+                    <h4>Comment Analysis</h4>
+                    <p class="camps-framing">Reactions were broadly sympathetic to the maintainer’s choice of hosting, while commenters raised concerns about the lasting availability and discoverability of projects hosted outside a shared forge. Others discussed the trade-offs among self-hosted tools and federation, and debated whether maintainers should filter AI-generated security reports.</p>
+<div class="camp"><p class="camp-label"><strong>Support the maintainer’s choice</strong> &mdash; Commenters argued that maintainers can choose where to host their projects, and that users can clone or rehost code rather than expect a particular platform to remain available.</p><blockquote>It&#x27;s commendable.<cite>heavensteeth</cite></blockquote>
+<blockquote>The mistake you&#x27;re making is in that the maintainer owes anyone else anything.<cite>kelnos</cite></blockquote>
+<blockquote>Clone stuff you are interested in. This for absolutely everything, including the stuff on GitHub.<cite>globular-toast</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Worry about permanence and the shared commons</strong> &mdash; Commenters worried that self-hosted projects may disappear when a maintainer stops maintaining or paying for them, and that dispersed hosting makes code harder to discover. Mirroring and archiving were raised as possible safeguards.</p><blockquote>With a self-hosted forge, keeping the code online isn&#x27;t free.<cite>macki0</cite></blockquote>
+<blockquote>Another thing I would miss as a result of the breakdown of the de-facto &#x27;commons&#x27; is the ease of searching how other people have written similar code or configured their dotfiles.<cite>ento</cite></blockquote>
+<blockquote>They could do something similar to how Ffmpeg and other projects do, where they have a mirror of the repo on Github.<cite>ByteOfWood</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Self-hosting and forge trade-offs</strong> &mdash; Some commenters favored self-hosted Git or lightweight forges for their speed and control. Others noted that collaboration, CI, releases, and project navigation can make a forge useful even for a small project.</p><blockquote>For git you only need ssh, cgit is a battle tested git browser.<cite>tadasv</cite></blockquote>
+<blockquote>Gitea is so lightweight and has everything you need, including actions and packages, its so much less hassle and everything opens SO FAST!!!<cite>Fabricio20</cite></blockquote>
+<blockquote>CICD and gitops flows supplied by your forge are useful even to single maintainers<cite>pprotas</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Federation as a way to avoid fragmentation</strong> &mdash; Commenters saw federation and standards as potential ways for independently hosted forges to preserve social features and discoverability, while noting that current options are still developing.</p><blockquote>Having a Fediverse of Gitea instances with people following one another and pushing repo updates would be awesome and ameliorate some of the issues being discussed here.<cite>alexjplant</cite></blockquote>
+<blockquote>It&#x27;s still rough around the edges but has potential IMO.<cite>ksymph</cite></blockquote>
+<blockquote>Yeah, I&#x27;m hoping that ends up being the solve for it. Exciting times :)<cite>girvo</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Defend filtering AI-generated security reports</strong> &mdash; Commenters argued that a solo maintainer can reasonably decline unreviewed AI-generated reports when assessing a flood of low-quality submissions takes unpaid time. They suggested that people using AI should understand and write up their findings themselves.</p><blockquote>You can still find issues with an LLM, just write it up yourself.<cite>themk</cite></blockquote>
+<blockquote>Use your LLM to find whatever you want, then spend some actual effort to understand what was found and write a report yourself.<cite>what</cite></blockquote>
+<blockquote>Its not unethical to refuse unpaid work.<cite>technion</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Object to blanket rejection of AI-assisted reports</strong> &mdash; A minority objected to rejecting security reports based on their method of production, arguing that this could dismiss valid findings and undermine confidence in the project’s security practices.</p><blockquote>But ignoring valid reports because they are found with the use of AI is really one of the dumbest things.<cite>st3fan</cite></blockquote></div>
+                </div>
+
+                </div>
+            </section>
+
+            </div>
+        </article>
+    </main>
+    <footer>
+        <p>Generated automatically. Data from <a href="https://news.ycombinator.com/">Hacker News</a>.</p>
+    </footer>
+
+<script>
+(() => {
+    const readKey = "gtd:read_days:hn:v1";
+    const dayStr = "2026-11-29";
+
+    let stored = [];
+    try {
+        stored = JSON.parse(localStorage.getItem(readKey) || "[]");
+        if (!Array.isArray(stored)) {
+            stored = [];
+        }
+    } catch (_err) {
+        stored = [];
+    }
+
+    if (!stored.includes(dayStr)) {
+        stored.push(dayStr);
+        stored.sort();
+        localStorage.setItem(readKey, JSON.stringify(stored));
+    }
+
+    const collapseParam = new URLSearchParams(window.location.search).get("collapse_seen");
+    const collapseSeen = collapseParam === "0" ? false : true;
+
+    function setCollapsed(repoEl, collapsed) {
+        repoEl.classList.toggle("collapsed", collapsed);
+        const button = repoEl.querySelector(".repo-toggle");
+        if (button) {
+            button.textContent = collapsed ? "Show details" : "Hide details";
+            button.setAttribute("aria-expanded", String(!collapsed));
+        }
+    }
+
+    const repos = Array.from(document.querySelectorAll("section.repo[data-seen-before]"));
+
+    repos.forEach((repoEl) => {
+        const toggle = repoEl.querySelector(".repo-toggle");
+        if (!toggle) {
+            return;
+        }
+
+        toggle.addEventListener("click", () => {
+            setCollapsed(repoEl, !repoEl.classList.contains("collapsed"));
+        });
+    });
+
+    const collapseBtn = document.getElementById("collapse-seen-btn");
+    const expandBtn = document.getElementById("expand-all-btn");
+
+    if (collapseBtn) {
+        collapseBtn.addEventListener("click", () => {
+            repos.forEach((repoEl) => {
+                if (repoEl.dataset.seenBefore === "1") {
+                    setCollapsed(repoEl, true);
+                }
+            });
+        });
+    }
+
+    if (expandBtn) {
+        expandBtn.addEventListener("click", () => {
+            repos.forEach((repoEl) => setCollapsed(repoEl, false));
+        });
+    }
+
+    if (collapseSeen) {
+        repos.forEach((repoEl) => {
+            if (repoEl.dataset.seenBefore === "1") {
+                setCollapsed(repoEl, true);
+            }
+        });
+    }
+
+    // Discuss with AI button
+    const toast = document.createElement("div");
+    toast.className = "discuss-toast";
+    document.body.appendChild(toast);
+
+    function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 2500);
+    }
+
+    function buildHNMarkdown(card) {
+        const title = card.dataset.shareTitle || "";
+        const url = card.dataset.shareUrl || "";
+        const points = card.dataset.sharePoints || "0";
+        const comments = card.dataset.shareComments || "0";
+        const summaries = card.querySelectorAll(".ai-summary");
+        let md = "# " + title + "\n";
+        md += "Source: " + url + " | " + points + " points | " + comments + " comments\n";
+        summaries.forEach((s) => {
+            const heading = s.querySelector("h4");
+            const label = heading ? heading.textContent.trim() : "Analysis";
+            const content = Array.from(s.querySelectorAll("p"))
+                .map((p) => p.textContent.trim())
+                .join("\n");
+            md += "\n## " + label + "\n" + content + "\n";
+        });
+        return md;
+    }
+
+    document.querySelectorAll(".discuss-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const card = btn.closest("section.repo");
+            if (!card) return;
+            const md = buildHNMarkdown(card);
+            const text = "I'd like to discuss this article with you. Here's a summary:\n\n" + md;
+            const title = "Discuss: " + (card.dataset.shareTitle || "");
+            if (navigator.share) {
+                navigator.share({ title: title, text: text }).catch(() => {});
+            } else {
+                navigator.clipboard.writeText(text).then(
+                    () => showToast("Copied to clipboard \u2014 paste into your AI chat"),
+                    () => showToast("Failed to copy")
+                );
+            }
+        });
+    });
+})();
+</script>
+
+<script src="../../preference.js?v=60b7f356c1" defer></script>
+</body>
+</html>
