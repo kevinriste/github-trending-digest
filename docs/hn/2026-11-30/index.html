@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Morning Edition — November 30, 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..900,0..100;1,9..144,300..900,0..100&family=Inter:ital,wght@0,100..900;1,100..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../morning.css?v=7a486f0f45">
+</head>
+<body id="top" data-gtd-edition="hn" data-gtd-date="2026-11-30">
+  <header class="masthead">
+    <div class="masthead-nav">
+      <a href="../">Hacker News Calendar</a>
+      <span>&nbsp;·&nbsp;</span>
+      <a href="../../2026-11-30/">GitHub Trending &nbsp;·&nbsp; Nov 30</a>
+      <span>&nbsp;·&nbsp;</span>
+      <a href="classic.html">Classic View</a>
+    </div>
+    <div class="tagline">The Morning Edition</div>
+    <h1 class="frnc">Ten stories, before your coffee.</h1>
+    <div class="issue-line">
+      <span>Vol. I</span>
+      <span>November 30, 2026</span>
+      <span>HN Front Page Digest</span>
+    </div>
+  </header>
+<section class="the-take"><details open><summary>The HN Take</summary><h3 class="take-head">Sudoku uniqueness</h3><p>Here is a dispute in Sudoku constitutional law:</p><p>&quot;The sudoku folk are not one without controversy. There is an unstated rule that can push us to the solution of a puzzle without necessarily only using the stated basic sudoku rules.&quot;</p><p>The unstated rule is that a valid Sudoku has exactly one solution. This sounds less like an unstated rule than like the point of buying the puzzle, but it has interesting consequences.</p><p>Suppose four cells form a rectangle, and each cell can contain either 2 or 3. If both arrangements satisfy the ordinary Sudoku rules, the puzzle has two solutions. But the puzzle is presumed valid, so this arrangement, known cheerfully as a &quot;deadly pattern,&quot; cannot occur. If one of the cells has an additional possible value of 1, then it must be 1, because otherwise the puzzle would become invalid.</p><p>This is logically impeccable and also a little strange. You are not deducing the answer entirely from the numbers in the grid. You are deducing it from the reputation of the puzzle setter. &quot;I cannot tell whether this square is 2 or 3, but surely Apple would not have distributed a defective Sudoku, so it must be 1.&quot; Fundamental analysis.</p><p>There is also a &quot;Bivalue Universal Grave,&quot; in which every remaining cell has exactly two possible values, producing two possible solutions. Since a proper puzzle cannot end in the Universal Grave, one cell with three candidates must take the extra candidate. Again, the clue is not exactly inside the puzzle. The clue is that whoever published it presumably checked their work.</p><p>Some Sudoku purists apparently find this &quot;against the spirit of the solve.&quot; I can see why. The stated rules tell you that every row, column and box contains the digits 1 through 9. The hidden rule tells you that the puzzle has one solution. Once you use the hidden rule, Sudoku becomes partly a game of numbers and partly a credit assessment of the issuer.</p><h3 class="take-head">Rust allocators</h3><p>After &quot;10 years of limbo,&quot; Rust has stabilized custom allocators in Rust 1.100. The basic idea is that a program can decide not only what memory to allocate, but how, where and when to give it back.</p><p>One use is a bump allocator. If a web request or database query creates a large collection of temporary objects, the allocator can reserve one large block, hand out pieces of it as needed and ignore individual deallocation requests. When the work is finished, it frees the whole block at once.</p><p>The example constructs nearly one million linked nodes and then drops the allocator:</p><p>&quot;This takes virtually no time at all!&quot;</p><p>Right. Ordinarily, cleaning up one million objects requires cleaning up one million objects. The improved approach is to put them all in one building and demolish the building. This is faster, though it does somewhat change the meaning of &quot;cleaning.&quot;</p><p>Custom allocators can also keep accounts. Wrap an ordinary allocator in a counter, add the size of every successful allocation, subtract every deallocation, and now a cache or sandbox can know how much memory it is using. The author&#x27;s Thresher allocator can trigger a callback when usage crosses a threshold, such as collecting a heap profile when a service gets too large.</p><p>This is perhaps the ideal accounting system because every dollar entering and leaving the business is reported automatically, except the dollars are bytes and the chief financial officer is a shark-themed Rust crate.</p><p>Finally, allocators can control where memory lives. A small collection can begin in an 8 KiB buffer on the stack and spill onto the heap only when it outgrows that space. So the allocator API can make memory cheaper to create, easier to count and faster to destroy. After 10 years, Rust programmers can finally manage memory themselves, under Rust&#x27;s careful supervision.</p><div class="take-sources"><span>Sources</span><ul><li><a href="https://cyrusjavan.com/posts/solving-with-uniqueness/" target="_blank" rel="noopener noreferrer">Sudoku&#x27;s Hidden Rule</a></li><li><a href="https://cetra3.github.io/blog/state-of-allocators-2026-finally-stabilised/" target="_blank" rel="noopener noreferrer">The state of Rust allocators in 2026: stabilised</a></li></ul></div></details></section>
+  <section id="story-1" class="spread arc-mint-pattern">
+    <div class="numeral-block">
+      <div class="numeral">01</div>
+    </div>
+    <div class="kicker">Puzzle Logic</div>
+    <h2>Sudoku’s Unwritten Rule Unlocks New Deductions</h2>
+    <p class="story-meta">cyrusjavan.com &nbsp;·&nbsp; 291 pts &nbsp;·&nbsp; 134 comments</p>
+    <p class="lede">A valid Sudoku carries more information than its rows, columns, and boxes: it is supposed to have one solution. Unique Rectangles and BUGs turn that promise into a playful source of eliminations—and a debate about what solving really means.</p>
+    <div class="spread-links"><a class="read-more" href="https://cyrusjavan.com/posts/solving-with-uniqueness/" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="Sudoku&#x27;s Hidden Rule" data-share-url="https://cyrusjavan.com/posts/solving-with-uniqueness/">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>The article explains Sudoku-solving techniques that rely on the unstated assumption that a properly constructed puzzle has exactly one solution. It focuses on “deadly patterns,” especially Unique Rectangles and Bivalue Universal Graves (BUGs), where candidate arrangements would otherwise permit multiple completions; solvers can therefore eliminate candidates that would create such patterns. The author argues that using uniqueness-based deductions is logically legitimate and does not diminish the solving experience, though some players consider the rule contrary to Sudoku’s explicit constraints. This matters because puzzle validity itself provides additional information beyond row, column, and box rules, enabling more advanced deductions and shaping how Sudoku apps and setters design puzzles.</p>
+          </div>
+          <h4>Reader Reactions</h4>
+<p class="camps-framing">Commenters differed on whether uniqueness is a legitimate part of Sudoku’s conventions or an extra assumption that can bypass deductions from the stated rules. Their views often depended on the goal—solving quickly, following an intended path, or checking that a puzzle is well-constructed—and they also disagreed about whether multiple rule-valid completions make a puzzle defective.</p>
+<div class="camp"><p class="camp-label"><strong>Uniqueness feels unearned</strong> &mdash; Some solvers find uniqueness-based deductions circular, anticlimactic, or less illuminating than reasoning from the grid’s explicit constraints.</p><blockquote>But uniqueness feels lazy and anticlimactic.<cite>Agentlien</cite></blockquote>
+<blockquote>The goal isn&#x27;t just to find a solution, but to find it using strict deductions, so that your steps of reasoning become like a proof that this is the unique solution.<cite>vintermann</cite></blockquote>
+<blockquote>As a personal principle, not only do I never accept to rely on uniqueness rule when playing Simon Tatham&#x27;s puzzle, but I also never allow myself to use the &quot;undo&quot; feature (unless for an immediate undo when my finger mistakenly touches the wrong key).<cite>baruchel</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Uniqueness is part of the puzzle</strong> &mdash; Others treat a single solution as part of the Sudoku convention, making uniqueness a legitimate premise for solving rather than a cheat.</p><blockquote>uniqueness is one of the axioms of a Sudoku, you don&#x27;t prove it, you rely on it.<cite>ifdefdebug</cite></blockquote>
+<blockquote>Who even completes Sudoku puzzles assuming that they have only one solution?<cite>Healnova_AI</cite></blockquote>
+<blockquote>When I was into Sudoku, a few lustra ago, the uniqueness rule was explicitly stated in the magazine I used to buy.<cite>pif</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Use uniqueness selectively</strong> &mdash; Some solvers accept uniqueness as a useful shortcut but prefer other deductions when available, or use it when the puzzle or solving context makes it appropriate.</p><blockquote>In the sudoku community I&#x27;m aware of people usually avoid puzzles which require uniqueness to solve. However every once in a while a puzzle relies on it and it can be quite fun.<cite>ajkjk</cite></blockquote>
+<blockquote>In Sudoku competitions filling out the numbers quickly is the goal and players use these techniques and also try random numbers to see if they work.<cite>rdwallis</cite></blockquote>
+<blockquote>My choice depends on a puzzle.<cite>weakhead</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Uniqueness-based steps do not establish uniqueness</strong> &mdash; Commenters point out that relying on uniqueness can yield one completion without showing that no other rule-valid completions exist, potentially concealing a flawed puzzle.</p><blockquote>If you use the property that it is well-constructed to solve it, your solution no longer showed that the Sudoku is well-constructed<cite>wongarsu</cite></blockquote>
+<blockquote>By using uniqueness, the conclusion becomes &quot;if this puzzle has an unique solution, it is ...&quot;, or equivalently, &quot;This puzzle has a solution ..., while may have other solutions&quot;.<cite>Bimos</cite></blockquote>
+<blockquote>Using uniqueness if the puzzle isn&#x27;t unique can get you a solution, when other solutions existed -- you should have got stuck but you &#x27;skipped&#x27;.<cite>CJefferson</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Multiple-solution puzzles are defective</strong> &mdash; Some find multiple-answer puzzles frustrating or poorly made, particularly when a game rejects a rule-valid completion or a puzzle is presented as having a particular answer.</p><blockquote>If you had used the uniqueness condition from the article, you might have found one of the solutions and incorrectly thought you&#x27;d found &quot;the&quot; solution.<cite>quietbritishjim</cite></blockquote>
+<blockquote>The game app was indeed not only buggy, but the puzzle selection/design was also sloppy.<cite>GolDDranks</cite></blockquote>
+<blockquote>The NYT dominos game often does not have a unique solution and it bothers me so.<cite>pvillano</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Multiple answers can be acceptable</strong> &mdash; Others question whether a number puzzle must have exactly one answer and are willing to accept any completion that satisfies its explicit rules.</p><blockquote>Why wouldn&#x27;t it be satisfying if it had multiple solutions?<cite>adastra22</cite></blockquote>
+<blockquote>As the article says the rule is “hidden” so to me it feels that for a digital sudoku puzzle it is ok to have multiple solutions, as long as the program check dynamically that the solution is valid (check all row/columns/3x3 all contains each numbers).<cite>cocoto</cite></blockquote>
+<blockquote>And yet the Sudoko in my daily paper occasionally breaks that rule and has multiple solutions ..... while it&#x27;s annoying I consider both solutions valid<cite>Taniwha</cite></blockquote></div>
+          <p class="drawer-footer"><a href="#dossier-1">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="story-2" class="spread arc-terminal">
+    <div class="prompt-row">user@morning-edition:~$ cat story_02.md</div>
+    <div class="numeral">02</div>
+    <h2>Rust Allocators Finally Reach Stability</h2>
+    <p class="story-meta">cetra3.github.io &nbsp;·&nbsp; 125 pts &nbsp;·&nbsp; 43 comments</p>
+    <p class="lede">Custom allocators are stable. Bump allocation, accounting wrappers, stack placement, alignment control. The escape hatch is ready; broader collection support and crate adoption are not.<span class="cursor"></span></p>
+    <div class="spread-links"><a class="read-more" href="https://cetra3.github.io/blog/state-of-allocators-2026-finally-stabilised/" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="The state of Rust allocators in 2026: stabilised" data-share-url="https://cetra3.github.io/blog/state-of-allocators-2026-finally-stabilised/">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>The article examines Rust’s newly stabilized custom allocator API and what it enables beyond the global system allocator. It presents practical patterns including bump allocators for fast bulk allocation and teardown, accounting wrappers for tracking or limiting memory, and allocators that place data on the stack or enforce alignment for direct I/O. These strategies let applications tune memory behavior locally for workloads such as web requests, caches, sandboxes, and file processing, while keeping collections generic over allocator choice. The API is an initial milestone rather than a finished ecosystem: broader collection support and adoption by existing crates remain outstanding.</p>
+          </div>
+          <h4>Reader Reactions</h4>
+<p class="camps-framing">Commenters generally welcomed stable custom allocator support for systems work, while disagreeing about how broadly allocator control needs to extend. Some saw it as useful for particular workloads or phases; others argued its value depends on reaching standard collections and dependencies. The discussion also raised questions about avoiding or eliminating allocations, Rust’s complexity and ergonomics relative to other languages, and what had changed to make the API stable.</p>
+<div class="camp"><p class="camp-label"><strong>Practical value for systems work</strong> &mdash; Supporters saw selectable allocators as useful for specialized performance, memory, or lifecycle needs, while emphasizing that they need not be used by every program.</p><blockquote>the escape hatch is there in rust for the rare case when you need it, and you get safety and all of rust&#x27;s other benefits now too.<cite>slopinthebag</cite></blockquote>
+<blockquote>It is fine not to use custom allocators if you don’t want to.<cite>eptcyka</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Custom allocators can be local to a workload</strong> &mdash; Some commenters argued that only particular components or phases need a specialized allocator, leaving the rest of the application on the system allocator.</p><blockquote>For the rest of the program you may still use the default system allocator.<cite>spacechild1</cite></blockquote>
+<blockquote>You don&#x27;t have to, but you can.<cite>LoganDark</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Benefits can depend on broad ecosystem support</strong> &mdash; Others argued that custom allocation is most useful when it reaches the collections and dependencies involved in a workload, including structures such as hash maps and request-scoped data.</p><blockquote>Then you want the allocator to apply to everything that the request does. Otherwise there is no point in using it in the first place.<cite>ozgrakkurt</cite></blockquote>
+<blockquote>If youre writing in zig, literally any std datatype works with any custom allocator, and most 3p libraries will too, and if you go through std&#x27;s allocator interface, you&#x27;ll be able to do static analysis on that too!<cite>dnautics</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Allocation is not always the problem to solve</strong> &mdash; Some commenters said that Rust code can often avoid allocations rather than optimize them. Others noted that certain embedded environments have little room for dynamic allocation or recovery after allocation failure.</p><blockquote>I think in practice the community and to some extent the Auteurs behind each of the popular Handmade languages lean too hard on their custom allocators and the equivalent Rust just wouldn&#x27;t allocate in many cases.<cite>tialaramex</cite></blockquote>
+<blockquote>It is also about embedded system that don&#x27;t have much memory, and have no fallback when they are out of memory.<cite>tliltocatl</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Complexity and allocator ergonomics</strong> &mdash; Some commenters worried that allocator support adds complexity or is harder to use in Rust than in C or Zig. A reply emphasized that this is library standardization rather than a core-language addition.</p><blockquote>I consider those as unnecessary complexity for a niche use case, and I&#x27;m a bit annoyed that they will pollute the Rust landscape.<cite>speedgoose</cite></blockquote>
+<blockquote>This isn&#x27;t something baked into the core language like C++ features tend to be. This is standardization of library code, thoroughly vetting what people already had to do but in incompatible ways.<cite>koverstreet</cite></blockquote>
+<blockquote>If you are writing in C you can write a bump allocator in 10 minutes if you know how to do it. It is basically impossible to do that in rust.<cite>ozgrakkurt</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>What stabilization involved</strong> &mdash; A brief technical exchange asked why allocator support had remained unstable for years. Replies pointed to stakeholder agreement, soundness and documentation work, panic requirements, and trait design decisions.</p><blockquote>Getting all the bajillion stakeholders to agree on what to stabilize. (I think this is the hardest part.)<cite>theemathas</cite></blockquote>
+<blockquote>Fixing a pile of soundness bugs, (the fixes spawned a couple new still-unstable traits in the process: AllocatorClone and StaticAllocator).<cite>theemathas</cite></blockquote>
+<blockquote>Whether it should be dyn-safe or have associated types (mutually exclusive choice) was also a big point of contention.<cite>the8472</cite></blockquote></div>
+          <p class="drawer-footer"><a href="#dossier-2">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="story-3" class="spread arc-midnight">
+    <div class="numeral">03</div>
+    <div class="body">
+      <div class="kicker">// Crypto Migration</div>
+      <h2>Post-Quantum Encryption Moves Into HTTPS</h2>
+      <p class="story-meta">radar.cloudflare.com &nbsp;·&nbsp; 312 pts &nbsp;·&nbsp; 167 comments</p>
+      <p class="lede">The quantum threat remains hypothetical; captured traffic is not. Cloudflare’s worldwide tracker follows the quiet migration toward hybrid and post-quantum key exchange, where compatibility and cryptographic agility matter as much as urgency.</p>
+      <div class="spread-links"><a class="read-more" href="https://radar.cloudflare.com/post-quantum" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="Post-quantum encryption adoption" data-share-url="https://radar.cloudflare.com/post-quantum">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>Cloudflare Radar’s “Post-Quantum Encryption Worldwide” tracks the global adoption of post-quantum cryptography in HTTPS, including the share of traffic using post-quantum key exchange and the proportion of customer origin servers that support it. The page also provides tools for checking browser and host compatibility, alongside related Cloudflare technical posts. The business and technical context is the gradual migration of TLS infrastructure to algorithms designed to withstand future quantum computers while maintaining compatibility with today’s systems. This matters because encrypted data captured now could potentially be decrypted later, making timely adoption important even before large-scale quantum computers exist.</p>
+          </div>
+          <h4>Reader Reactions</h4>
+<p class="camps-framing">The discussion moves from Cloudflare’s post-quantum adoption figures to speculation about whether a cryptographic breakthrough has occurred and which algorithms it might affect. Commenters debate hybrid migration, the costs of additional handshake data and round trips, and how much weight to give unconfirmed reports. Others focus on preparation and on ordinary TLS configuration at Cloudflare origins.</p>
+<div class="camp"><p class="camp-label"><strong>Hybrid migration as prudent insurance</strong> &mdash; Some commenters favor combining classical and post-quantum algorithms, or maintaining crypto agility, so a weakness in one algorithm does not leave systems wholly exposed. Store-now-decrypt-later risks also inform the case for preparing before a confirmed crisis.</p><blockquote>There&#x27;s an argument for using triple-layered hybrid encryption for anything you really care about (X25519 + FrodoKEM + HQC).<cite>nr378</cite></blockquote>
+<blockquote>As I have been saying here again and again, non-hybrid choices for the migration has always been a very dumb choice, in particular because even the classical security of these schemes are not as well understood as ECC/factoring.<cite>Tyyps</cite></blockquote>
+<blockquote>There is a more important point in adopting PQC: most of the current systems that are being adopted are hybrids, sporting multiple asymmetric algorithms. They are resistant against single algorithm falling, preventing a catastrophic collapse.<cite>GolDDranks</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Hybrid costs and deployment tradeoffs</strong> &mdash; A technical counterpoint emphasizes the size of handshakes, latency, and deployment constraints. Some commenters consider those costs acceptable for added resilience, while others distinguish the costs of hybrid deployment from cases where a post-quantum component may itself be unsound.</p><blockquote>Hybrid PQC signatures are large and require extra packets to be sent - they don’t fit into the initial packet connection which is an important optimization that was worked on for a very long time (it requires extra round trips which means latency).<cite>vlovich123</cite></blockquote>
+<blockquote>Avoiding extra round trips is easy with a proper transport protocol. For instance, QUIC has no fundamental difficulty handling multi-packet handshakes in a burst (though implementations may leave something to be desired on this front).<cite>Veserv</cite></blockquote>
+<blockquote>Most PQ cryptosystems are already famous for having huge key sizes, the overhead of keeping the conventional elliptic curve crypto for key exchange or signature is nothing in comparison.<cite>segfaultbuserr</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Uncertainty over what may have been broken</strong> &mdash; Commenters speculate about a cryptographic result but disagree over whether it concerns RSA, elliptic-curve cryptography, or a post-quantum scheme. Some note that a weakness in one mathematical problem would not automatically establish a weakness in another.</p><blockquote>My fave rumour is that some post quantum method has been broken, say, the ML-KEM method talked about in the article.<cite>upofadown</cite></blockquote>
+<blockquote>Quantum vulnerable elliptic curve (not RSA) has been the dominant one for about a decade.<cite>knorker</cite></blockquote>
+<blockquote>It will be interesting to see if it is indeed <cite>NitpickLawyer</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Skepticism about AI-driven rumors</strong> &mdash; Some commenters regard the reports as too vague to justify strong conclusions and question whether AI companies or commentators benefit from speculation and fear. They call for stronger evidence before treating the claims as a reason to change systems.</p><blockquote>This is what they do every time their models fall behind.<cite>anon373839</cite></blockquote>
+<blockquote>Do they have an incentive to? Let&#x27;s not forget that OpenAI and Anthropic thrive with the help of, not in spite of, speculation and some fearmongering in the public<cite>extraextra</cite></blockquote>
+<blockquote>Nothing is going to happen. Anthropic is doing flood the zone tactics to trickle hype marketing and consume mind share.<cite>verysmart</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Prepare without treating rumors as confirmation</strong> &mdash; Some commenters favor monitoring credible signals and preparing practical mitigations because infrastructure changes can take time. Others in the exchange caution against rushed changes before the affected algorithm or the evidence is clear.</p><blockquote>I have an alert to whether a paper comes out or an emergency forced upgrade.<cite>Aargau</cite></blockquote>
+<blockquote>I selfhost a lot of my stuff so that type of alert would at least give me a heads up to take certain things offline for a short period of time while the panic dies down etc<cite>DrudgeCorporate</cite></blockquote>
+<blockquote>Because the proper option is to pre-prepare for something like this, move away from services that are using these potentially unsecure keys now, and move your own services from them.<cite>shaewest</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>The adoption gap and ordinary TLS hygiene</strong> &mdash; Commenters question why relatively few Cloudflare origins support post-quantum key exchange and point to legacy infrastructure. A related critique argues that some Cloudflare origin TLS configurations leave traffic unencrypted or inadequately authenticated, making basic TLS practices an immediate concern too.</p><blockquote>Only 28.7% of the origins supporting it is surprisingly low.<cite>r1ch</cite></blockquote>
+<blockquote>The state of Cloudflare origin TLS is kinda bad, TBH.<cite>judge2020</cite></blockquote>
+<blockquote>A ton of Cloudflare customers&#x27; origins are either presenting snake oil certs, are using Cloudflare&#x27;s <cite>judge2020</cite></blockquote></div>
+          <p class="drawer-footer"><a href="#dossier-3">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+    </div>
+  </section>
+  <section id="story-4" class="spread arc-observatory">
+    <div class="starfield"></div>
+    <div class="numeral">04</div>
+    <div class="kicker">Outer System</div>
+    <h2>A Hidden World Emerges Beyond Neptune</h2>
+    <p class="story-meta">joshuawolk.com &nbsp;·&nbsp; 401 pts &nbsp;·&nbsp; 152 comments</p>
+    <p class="lede">A Rubin Observatory object now traces a possible dwarf planet through the dark beyond Neptune. Thirteen archival images, billions of trial orbits, and an AI-assisted investigation have turned faint movement into a candidate—one still awaiting confirmation.</p>
+    <div class="spread-links"><a class="read-more" href="https://www.joshuawolk.com/writing/claude-and-i-found-a-dwarf-planet-candidate" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="Claude and I found a dwarf planet candidate" data-share-url="https://www.joshuawolk.com/writing/claude-and-i-found-a-dwarf-planet-candidate">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>The article describes the discovery of a roughly 590-kilometer trans-Neptunian object that may qualify as a dwarf planet, identified in Rubin Observatory’s 2025 data and confirmed in 13 archival images from 2013–2019. The researchers used Claude to help analyze the data, including detecting a bug in their orbit-fitting code, then tested 50 billion possible orbits to find a solution matching the object’s observed positions. The candidate’s highly eccentric 32–79 AU orbit takes about 410 years, but its size, shape, mass, and official status remain uncertain pending follow-up observations and possible moon detection. The find illustrates how powerful new surveys, publicly available telescope archives, and AI-assisted analysis can combine to uncover significant Solar System objects that had remained unnoticed for years.</p>
+          </div>
+          <h4>Reader Reactions</h4>
+<p class="camps-framing">The discussion is enthusiastic about the candidate and the possibility of further discoveries in public telescope archives, while differing over how much credit Claude deserves alongside the human researcher and established scientific tools. Commenters also debate how to balance verification and scientific standards with openness to amateur work and AI-assisted research.</p>
+<div class="camp"><p class="camp-label"><strong>Rubin and open data are the foundation</strong> &mdash; These commenters emphasize the observatory, public archives, and astronomy’s data-sharing culture as the conditions that make discoveries possible. They expect upcoming surveys to enable more discoveries by both amateurs and professionals.</p><blockquote>AI or not, I expect to see a lot of such discoveries, both by amateurs and by professional astronomers.<cite>GuB-42</cite></blockquote>
+<blockquote>Open data culture is (another) star.<cite>dguest</cite></blockquote>
+<blockquote>This wouldn&#x27;t be remotely possible without Rubin, and a long-arcing culture of open telescope data.<cite>joshuawolk</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>AI as a meaningful research accelerator</strong> &mdash; These commenters see agentic models as making complex searches more practical by researching, building, and testing scripts, especially for people without specialist software teams. They credit the human for choosing the problem while viewing Claude as an important part of the process.</p><blockquote>If I were an expert, it would be a different ballgame, but as an amateur, having an agent quickly research, build, and test scripts created a lighting-fast research loop that made the find possible.<cite>joshuawolk</cite></blockquote>
+<blockquote>Previously we had to write specialized domain-specific code, and keep iteratively tweaking it, but now most modern models + a good harness can do that unattended in very little time.<cite>ehsankia</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>The human and scientific tools deserve the credit</strong> &mdash; These commenters stress that the researcher formulated and pursued the search, while code and scientific tools performed the measurements and calculations. Some allow that Claude helped with coding or debugging but distinguish assistance from discovery.</p><blockquote>After reading the blog entry I believe Josh found the minor planet. Claude is just a tool used to spot an error in the code.<cite>eb0la</cite></blockquote>
+<blockquote>The LLM itself is not the analyzer. It’s the tools doing the work.<cite>deadbabe</cite></blockquote>
+<blockquote>claude didn&#x27;t find anything, you did. its a software, it&#x27;s not capable of taking credit.<cite>matt3210</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Verify the claim and explain the workflow</strong> &mdash; These commenters want a clearer account of Claude’s role, the scripts and scientific tools involved, and how the candidate was checked. They emphasize that claims should be verified by domain experts or further observations.</p><blockquote>It would be good to know the extent that both Claude and the human worked on this problem.<cite>voidUpdate</cite></blockquote>
+<blockquote>I think any AI &quot;discovery&quot; should be met with skepticism if not verified by a domain expert<cite>ks2048</cite></blockquote>
+<blockquote>Calling it a planetary candidate is not pedantry, it is a candidate because it’s not been verified via other means.<cite>throwaway219450</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Scientific standards versus gatekeeping</strong> &mdash; This debate concerns whether expert criticism and precise terminology are necessary safeguards or can become dismissive treatment of outsiders. Some commenters defend the standards of the field, while others object to what they see as professional gatekeeping.</p><blockquote>It is beautiful to watch so much science return to the people.<cite>svnt</cite></blockquote>
+<blockquote>Using accepted terminology is how science works.<cite>throwaway219450</cite></blockquote>
+<blockquote>It&#x27;s quite sad that the public opinion towards scientists and science communicators is so antagonistic.<cite>kmaitreys</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>AI backlash, hype, and changing work</strong> &mdash; These commenters differ over whether attention to Claude reflects genuine curiosity about a new capability or excessive promotion. Some connect skepticism about AI to broader anxiety about its effects on employment and society.</p><blockquote>Where is your curiosity to see where this path leads?<cite>Foofoobar12345</cite></blockquote>
+<blockquote>When you aren&#x27;t sure if you&#x27;re going to go from 6 figures to unemployable in 5-years, your outlook on the world can shift dramatically.<cite>Tadpole9181</cite></blockquote>
+<blockquote>The amount of people that are angry about Claude and will make any attempt to bash or discredit it continues to astound me.<cite>jrowen</cite></blockquote></div>
+          <p class="drawer-footer"><a href="#dossier-4">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="story-5" class="spread arc-alert-stamp">
+    <div class="stamp">ALERT</div>
+    <div class="numeral">05</div>
+    <div class="body">
+      <div class="kicker">Platform Accountability</div>
+      <h2>Apple Leaves a Developer in Appeal Limbo</h2>
+      <p class="story-meta">news.ycombinator.com &nbsp;·&nbsp; 243 pts &nbsp;·&nbsp; 99 comments</p>
+      <p class="lede">Sixty-nine days, no substantive reply, and no human route forward: an independent developer says Apple suspended an account after automated concerns about digital assets and Russian ties. Compliance may demand caution; it does not explain indefinite silence.</p>
+      <div class="spread-links"><a class="read-more" href="https://news.ycombinator.com/item?id=50697631" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="Ask HN: Apple suspended my dev account 69 days ago and no human will respond" data-share-url="https://news.ycombinator.com/item?id=50697631">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>An independent iOS developer says Apple suspended their Developer Program membership shortly after an app update, citing possible digital-asset activity and links to Russia or Belarus. The developer disputes both claims, explaining that the app only displays public exchange rates in Argentina and that the account’s original Russian documents likely triggered an automated screening system. Despite submitting Argentine identification and business documentation, they report receiving no substantive response, appeal decision, explanation, or human contact for 69 days. The story highlights the business risk of opaque automated compliance enforcement, particularly for small developers whose income depends on app distribution and who lack a clear escalation process.</p>
+          </div>
+          <h4>Reader Reactions</h4>
+<p class="camps-framing">The discussion centered on whether Apple’s risk concerns justified its handling of a developer with Russian ties and crypto-related apps. Some commenters emphasized compliance risks or missing context, while others focused on the harm of mistaken flags, the lack of an effective appeal, broader developer-support failures, and the power of app-store gatekeepers.</p>
+<div class="camp"><p class="camp-label"><strong>Due process and accountability</strong> &mdash; These commenters argued that even if Apple had valid concerns, it should communicate a decision and provide a functioning way to resolve the case.</p><blockquote>A clear &quot;no&quot; would honestly be better than indefinite limbo.<cite>spichakovda</cite></blockquote>
+<blockquote>What I find unjustifiable is the lack of a working appeal process or timely human contact.<cite>user43928</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Compliance risk may explain Apple’s caution</strong> &mdash; These commenters said Russian connections and crypto-related functionality could create compliance or sanctions-screening concerns, even without evidence of wrongdoing by this developer.</p><blockquote>You have a connection with Russia and your apps do things connected with crypto.<cite>zarzavat</cite></blockquote>
+<blockquote>There&#x27;s an ongoing cat-and-mouse game to smuggle sanctioned banks&#x27; applications into the App Store.<cite>throwaway74354</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Don’t treat nationality or automated flags as proof</strong> &mdash; These commenters objected to treating citizenship or other ties to a country as sufficient grounds for exclusion, and noted that automated screening can wrongly burden people.</p><blockquote>I don&#x27;t think having Russian citizenship is relevant for sanctions.<cite>user43928</cite></blockquote>
+<blockquote>Last time I checked being Russian wasn&#x27;t illegal.<cite>DevX101</cite></blockquote>
+<blockquote>But because &quot;place of birth&quot; is now a city under Russian occupation, multiple companies are banning such people preventively just based on the immutable field over which no one has any control ever.<cite>Yizahi</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>What details are missing?</strong> &mdash; Some commenters questioned whether the account of the case included enough information to assess Apple’s decision, asking about the developer’s background, identity documents, and apps.</p><blockquote>So you are a Russian citizen who moved to Argentina? It’s a bit telling that you left this info out.<cite>dash-44</cite></blockquote>
+<blockquote>OP needs to clarify what specific document they used for ID verification.<cite>koito17</cite></blockquote>
+<blockquote>Okay, but what does it do?<cite>kotaKat</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Apple Developer support is failing more broadly</strong> &mdash; Commenters described long waits and unresolved enrollment or account problems as part of a broader decline in Apple’s developer support.</p><blockquote>I&#x27;ve been trying to pay for a Developer Account enrollment for over 2 months.<cite>olalonde</cite></blockquote>
+<blockquote>The Apple Dev program is a total dumpster fire at this point.<cite>cmiles8</cite></blockquote>
+<blockquote>Apple&#x27;s Developer division seems really constrained in resources at the minute, with some having to wait weeks for reviews.<cite>teknologist</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Platform gatekeeping and dependence</strong> &mdash; These commenters argued that Apple and Google have too much control over access to major computing platforms and that wrongful exclusions need stronger remedies.</p><blockquote>Can you understand why allowing Apple and Google to unilaterally determine who is allowed to be a software developer, full stop, is extremely bad for society?<cite>anonymous908213</cite></blockquote>
+<blockquote>If a company chooses to gate keep en masse, there should be a considerable bounty on each case where they abuse that choice.<cite>Nevermark</cite></blockquote></div>
+          <p class="drawer-footer"><a href="#dossier-5">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+    </div>
+  </section>
+  <section id="story-6" class="spread arc-editorial-pullquote">
+    <div class="left">
+      <div class="numeral">06</div>
+      <div class="kicker">Reliability Practice</div>
+      <h2>Failover Works Only When Teams Use It</h2>
+      <p class="story-meta">bencane.com &nbsp;·&nbsp; 442 pts &nbsp;·&nbsp; 118 comments</p>
+      <div class="spread-links"><a class="read-more" href="https://bencane.com/posts/2026-11-25-failover-often/" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="If you want failover to work well, use it often" data-share-url="https://bencane.com/posts/2026-11-25-failover-often/">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>The article argues that failover mechanisms, like backups, are trustworthy only when exercised regularly, because idle standby systems can hide stale connections, expired credentials, changed dependencies, and inadequate health checks. Active-active setups reduce some risks but may still fail under the full load placed on a surviving environment. It recommends incorporating planned failovers into routine deployments so teams validate traffic shifting, capacity, data consistency, in-flight requests, recovery time, and automation while they can safely reverse course. Planned exercises do not replace testing automated failure detection and recovery, but frequent use exposes weaknesses before an actual outage.</p>
+          </div>
+          <h4>Reader Reactions</h4>
+<p class="camps-framing">The discussion largely supported regularly exercising failover and recovery paths, while disagreeing about how realistic and frequent those exercises should be and what level of reliability work is justified. Some commenters favored making recovery an ordinary operating mode; others warned that churn, operational complexity, or costly drills can introduce risks and overhead of their own. Several also described organizational reluctance to test plans in practice.</p>
+<div class="camp"><p class="camp-label"><strong>Practice failover routinely</strong> &mdash; Commenters endorsed regular failovers, rolling maintenance, and recovery drills to uncover hidden failures and build confidence before an emergency. Some described making these exercises part of deployments or ordinary operations.</p><blockquote>I now do rolling reboots in my clusters, partly because I needed to get a lot better about keeping them patched.<cite>trollbridge</cite></blockquote>
+<blockquote>Nothing filled blindspots in staff documentation more than those findings.<cite>rskeens</cite></blockquote>
+<blockquote>At $enterprise we failover to a different DC once a week.<cite>stroebs</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Make recovery the normal path</strong> &mdash; Some argued that recovery is most trustworthy when it is a routine operating mode rather than a rare special procedure. Active-active deployments and systems that continuously use recovery paths were offered as examples.</p><blockquote>There aren&#x27;t &quot;normal&quot; and &quot;recovery&quot; reconfigurations, there&#x27;s just recovery (with a few exceptions for planned maintenance).<cite>dangoodmanUT</cite></blockquote>
+<blockquote>The only way to know your failover works is to make it the primary path.<cite>sovrius</cite></blockquote>
+<blockquote>The public clouds got it right: active-active is the only load balancing mode that should exist.<cite>jiggawatts</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Drills must test the real failure</strong> &mdash; Supporters cautioned that basic checks can miss problems with connections, capacity, data consistency, or the wider operational chain. They favored realistic exercises, including testing whole availability zones or regions, over superficial checks or tabletop discussion alone.</p><blockquote>It wasn&#x27;t just affecting the monitoring software but anything with an existing connection and that would have been really ugly to a customer.<cite>lbriner</cite></blockquote>
+<blockquote>There are entire classes of errors that only happen when you actually shut down entire azs, or even regions at a time, and leave them down for hours.<cite>hibikir</cite></blockquote>
+<blockquote>You never know if your disaster recovery scenario will play out without an actual disaster drill, up to the point of physical disconnection of uplinks.<cite>green-salt</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Reliability work should fit the business case</strong> &mdash; Commenters argued that the appropriate level of resilience depends on downtime costs, customer commitments, available resources, and the complexity of maintaining redundant systems. They cautioned against both underinvestment and reliability work that becomes overkill or an ongoing burden.</p><blockquote>This stuff is good when there really is a business case for it.<cite>bonoboTP</cite></blockquote>
+<blockquote>There is such a thing as overkill and using a sledgehammer to crack a nut.<cite>bonoboTP</cite></blockquote>
+<blockquote>It’s a balancing act finding the right level for what you’re building.<cite>madflojo</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Frequent churn can introduce its own failures</strong> &mdash; Some commenters warned that routine restarts or rotation are not universally beneficial. Churn can expose boot-time dependencies or create outages, and restarting should not be treated as a substitute for fixing defects.</p><blockquote>The problem there is that is opens the feedback loop for memory leaks.<cite>hinkley</cite></blockquote>
+<blockquote>Some requests that can fail at runtime still need to succeed during bootstrapping and restarting during “low traffic periods” invites getting paged during low traffic periods.<cite>hinkley</cite></blockquote>
+<blockquote>But I wouldn&#x27;t necessarily aggressively restart servers that rely on netboot or other quirky, non-self-healing tech (systemd service ordering, DHCP, various VPN and network drive implementations)<cite>PhilipRoman</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Organizations often avoid the test</strong> &mdash; Commenters described fear of failed drills, weak management incentives, and tabletop or compliance exercises that do not establish whether recovery will work in practice.</p><blockquote>They were afraid it would fail and didn&#x27;t want to deal with the fallout of a failed test, so they didn&#x27;t test.<cite>mrweasel</cite></blockquote>
+<blockquote>It’s a terrible substitute for doing the real thing. But it’s common.<cite>OriginalPenguin</cite></blockquote>
+<blockquote>There is no management push to get it done and massive downside in testing causes outages which impacts engineering teams.<cite>stackskipton</cite></blockquote></div>
+          <p class="drawer-footer"><a href="#dossier-6">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+    </div>
+    <blockquote class="pullquote">A recovery plan you never exercise is only a hopeful diagram.</blockquote>
+  </section>
+  <section id="story-7" class="spread arc-blueprint">
+    <div class="corner tl">+</div><div class="corner tr">+</div>
+    <div class="corner bl">+</div><div class="corner br">+</div>
+    <div class="numeral">07</div>
+    <div class="kicker">Agent Foundry</div>
+    <h2>One Developer Builds a Self-Hosted Factory</h2>
+    <p class="story-meta">kudmitry.com &nbsp;·&nbsp; 211 pts &nbsp;·&nbsp; 99 comments</p>
+    <p class="lede">Remote coding agents run inside isolated Proxmox VMs, fed by Forgejo issues and guarded by permissions, worktrees, logs, and safe outputs. It is infrastructure as build log: reproducible, personal, and still dependent on human review.</p>
+    <div class="spread-links"><a class="read-more" href="https://kudmitry.com/articles/self-hosted-software-development-factory/" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="Self-hosted software development factory" data-share-url="https://kudmitry.com/articles/self-hosted-software-development-factory/">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>The article describes a self-hosted, always-on software development “factory” that runs coding agents remotely on Proxmox VMs, allowing the author to delegate work while controlling it from a laptop or phone. It combines isolated VLANs, internal DNS, Forgejo Git hosting and CI, Semaphore-based deployment, secret brokering, and automated VM provisioning with cloud-init, Ansible, and custom tools. A harness launches Claude Code sessions from Forgejo issues and scheduled Markdown-defined jobs, with permissions, worktrees, logs, notifications, and guarded “safe outputs” to limit agent risk. The setup is important as a practical exploration of autonomous development infrastructure that prioritizes reproducibility and network isolation, while acknowledging that human review remains necessary because agents can still introduce malicious or defective code.</p>
+          </div>
+          <h4>Reader Reactions</h4>
+<p class="camps-framing">Commenters weighed the personal enjoyment and practical fit of custom agent setups against the simplicity of using existing coding tools directly. They also discussed where automation and parallel work help, how much human oversight remains necessary, whether the claimed productivity gains justify the costs, and whether these systems are useful personal infrastructure or a way to reduce teams.</p>
+<div class="camp"><p class="camp-label"><strong>Building it for the fun and fit</strong> &mdash; Some readers saw value in making a system that suits their own workflow, even if it is not necessary or broadly useful. For personal projects, they also noted that AI assistance may enable work that otherwise would not happen.</p><blockquote>Was it fun to build it? Hell yes.<cite>skwee357</cite></blockquote>
+<blockquote>I think it’s possible the work wouldn’t have happened at all. And that in fact he’s adding a person (himself).<cite>genghisjahn</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Keep the tools simple</strong> &mdash; Skeptics argued that direct use of Claude Code or Codex can offer much of what elaborate custom setups provide, and cautioned against treating setup complexity as a measure of engineering ability.</p><blockquote>I just open claude code or codex and ship.<cite>simplesocieties</cite></blockquote>
+<blockquote>Every time I talk to someone with an elaborate custom setup excitedly explaining things it can do, they seem confused or surprised when I point out that I can do those things with the basic tools, too.<cite>Aurornis</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Tailored automation can help with bounded work</strong> &mdash; Others reported gains from automation designed around recurring tasks, including parallel work and parts of the software delivery process. Some favored focused workflows rather than one all-purpose system.</p><blockquote>Harness: I increased my productivity by building a harness tailored to my use cases.<cite>sadilek</cite></blockquote>
+<blockquote>I still use the factory pattern to parallelize work on low-stakes tickets.<cite>CBLT</cite></blockquote>
+<blockquote>The latter has the benefit of being operated fully through mobile-optimized web ui&#x27;s so it can be done on-the-go.<cite>arcastroe</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Autonomy still needs human oversight</strong> &mdash; Commenters stressed that unattended systems can be difficult to keep robust and that humans still need to direct work, review results, or track what agents have completed.</p><blockquote>Trying to create an unattended factory doesn&#x27;t create something maintainable or robust.<cite>CBLT</cite></blockquote>
+<blockquote>Being able to stay focused on the sea of PRs/issues that agents open without losing track and turning into a rubber-stamp<cite>skwee357</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Question the outcomes and costs</strong> &mdash; Skeptics asked whether this setup has demonstrated better software or meaningful productivity gains. They also warned that coordination and token costs can exceed the value produced.</p><blockquote>I very much believe that a person with a claude subscription can massively out-ship a fully automated software factory despite the latter costing an order of magnitude more to run, especially if you measure shipping by actual features and outcomes rather than lines of code or PRs merged.<cite>eterm</cite></blockquote>
+<blockquote>Maybe this will never apply to SV but in the rest of the world a poorly setup software factory can easily dwarf the costs of an actual human team just in tokens spending.<cite>darkwater</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Automation and the future of teams</strong> &mdash; One view framed software factories as a management strategy for reducing teams, while others argued that personal projects often enable work rather than replace a hired worker.</p><blockquote>Because that is not for you, software factories like the real factories, are for management to replace a whole team, and leave only one or two persons behind, responsible to keep the factory going without major issues.<cite>pjmlp</cite></blockquote>
+<blockquote>For most home/personal projects, the alternative to no AI assistance wasn&#x27;t hiring humans. Instead, no AI means not bothering to do the work at all.<cite>jasode</cite></blockquote></div>
+          <p class="drawer-footer"><a href="#dossier-7">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="story-8" class="spread arc-academic-drop-cap">
+    <div class="paper-head">
+      <span>Verified Computation</span>
+      <span class="numeral-roman">VIII</span>
+      <span>robertboy18.github.io</span>
+    </div>
+    <h2>Lean Puts Numerical Proof to the Test</h2>
+    <p class="story-meta">robertboy18.github.io &nbsp;·&nbsp; 34 pts &nbsp;·&nbsp; 2 comments</p>
+    <div class="cols">
+      <div><p>Across eleven benchmark suites, FloatLib tests how far verified floating-point computation can travel inside Lean.</p></div>
+      <div><p>The results are practical in many domains, but nonlinear arithmetic, transcendental functions, and performance still mark the frontier.</p><div class="spread-links"><a class="read-more" href="https://robertboy18.github.io/TorchLean-Verified-Examples/week-09-floatlib-benchmarks/" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="So, how fast is numerical computation in Lean?" data-share-url="https://robertboy18.github.io/TorchLean-Verified-Examples/week-09-floatlib-benchmarks/">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>The article benchmarks FloatLib, a Lean library for verified floating-point arithmetic and numerical computation, across eleven external suites spanning control theory, SMT solving, neural-network verification, numerical analysis, and certified error bounds. It reports strong results, including 281 of 291 LLM2Cert proof obligations, all 39,994 SMT-LIB floating-point conformance tests, and useful roundoff analyses, while noting significant weaknesses on high-dimensional nonlinear real arithmetic and some transcendental problems. Kernel-checked computation is often practical—even 4,096-bit operations are relatively cheap—and FloatLib’s interval tactic can outperform LeanCert on overlapping goals, though compiled high-precision arithmetic remains slower than specialized libraries. The broader significance is showing how Lean could unify numerical experimentation and rigorous proof, while highlighting the need for better search algorithms, interoperability, efficient implementations, and precise treatment of floating-point semantics in applications such as neural-network verification.</p>
+          </div>
+          <h4>Reader Reactions</h4>
+<p class="camps-framing">The exchange concerns what “computation inside the kernel” means: one commenter reads it as floating-point operations in Lean’s kernel, while a reply clarifies that the kernel is primarily a typechecker.</p>
+<div class="camp"><p class="camp-label"><strong>Impressed by kernel-level floating-point computation</strong> &mdash; A commenter admires what they take to be the difficulty of implementing floating-point operations in a certified kernel.</p><blockquote>Whoa I did not know the Lean kernel had floating-point operations.<cite>lou1306</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Clarifying the kernel’s role</strong> &mdash; A reply corrects the interpretation, describing Lean’s kernel as primarily a typechecker rather than a floating-point arithmetic engine.</p><blockquote>The kernel is pretty much just a typechecker for a dependently typed lambda calculus with inductive types.<cite>tkz1312</cite></blockquote></div>
+          <p class="drawer-footer"><a href="#dossier-8">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div></div>
+    </div>
+  </section>
+  <section id="story-9" class="spread arc-pastel-playful">
+    <div class="alpha-grid"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span><span>H</span><span>I</span><span>J</span><span>K</span><span>L</span><span>M</span></div>
+    <div class="alpha-grid" style="top: auto; bottom: 0;"><span>N</span><span>O</span><span>P</span><span>Q</span><span>R</span><span>S</span><span>T</span><span>U</span><span>V</span><span>W</span><span>X</span><span>Y</span><span>Z</span></div>
+    <div class="numeral">09</div>
+    <div class="kicker">Simulation Lab</div>
+    <h2>A WebGPU Engine Teaches Cloth to Fall</h2>
+    <p class="story-meta">ricar.do &nbsp;·&nbsp; 12 pts &nbsp;·&nbsp; 3 comments</p>
+    <p class="lede">An XPBD solver gives banners, furniture, and handkerchiefs real-time motion across native and web targets. Creases, drag, collisions, and sleeping are in place; tangles and thin geometry remain charmingly stubborn problems.</p>
+    <div class="spread-links"><a class="read-more" href="https://ricar.do/2026/11/26/cloth-sim.html" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="Cloth Simulation with XBPD" data-share-url="https://ricar.do/2026/11/26/cloth-sim.html">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>The article presents a cloth-simulation system built into the author’s small native 3D engine, using an XPBD solver implemented in compute shaders via WebGPU. It supports deterministic simulation, crease preservation, coarse simulation with finer rendering, two-way collisions, aerodynamic drag, and sleeping, with applications including draped furniture, banners, and interactive handkerchiefs. The main technical challenges are preventing cloth from tangling or merging and avoiding points slipping through sharp or thin geometry, problems the author is investigating with spatial hashing and signed-distance-field collisions. The project is notable as a practical, real-time implementation developed in C3 for both native and web targets, with LLM tools accelerating experimentation, though several physical-artifact issues remain unresolved.</p>
+          </div>
+          <h4>Reader Reactions</h4>
+<p class="camps-framing">The comments are mostly appreciative, with interest in the handkerchief demo and its lighting. They branch into brief technical explanations of the window-light effect, a clarification about the PBD/XPBD acronym, and a passing note about a related pinball link.</p>
+<div class="camp"><p class="camp-label"><strong>Demo appreciation and curiosity</strong> &mdash; A commenter praises the demos and asks how the window light and flare were made.</p><blockquote>The Handkerchiefs demo is pretty sweet. How could you do that light/flare through the windows? Nice demos, indeed.<cite>bitbonsai</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Rendering explanations</strong> &mdash; Two replies offer tentative technical explanations involving volumetric rendering, bloom, and tracing through a shadow map.</p><blockquote>light through the window looks like standard volumetric rendering, a custom lens flare effect, and some (not sure if physically accurate) blooming of image values beyond the dynamic range in this scene.<cite>worried_individ</cite></blockquote>
+<blockquote>If it&#x27;s shadowmap based lighting you can trace through it.<cite>whizzter</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Acronym clarification</strong> &mdash; A commenter flags the headline’s acronym, and a reply notes that the article discusses XPBD as an extension of PBD.</p><blockquote>Typo in the headline, PBD stands for Position Based Dynamics.<cite>pixelpoet</cite></blockquote>
+<blockquote>The article literally links a paper on XPBD, apparently some kind of extension of PBD with better behaviours (unless the headline has changed?).<cite>whizzter</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Related-link aside</strong> &mdash; A commenter shares a pinball project linked from the article as a peripheral FYI.</p><blockquote>FYI: this article drops a hotlink[1] which leads to pinball[2]; it&#x27;s fun.<cite>portroyal</cite></blockquote></div>
+          <p class="drawer-footer"><a href="#dossier-9">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="story-10" class="spread arc-archive">
+    <div class="archive-head">
+      <span>ARCHIVE</span>
+      <span>N<sup>o</sup> 10</span>
+    </div>
+    <div class="kicker">Recovered Systems</div>
+    <h2>A Lisp Machine Returns as Open Source</h2>
+    <p class="story-meta">unya.github.io &nbsp;·&nbsp; 52 pts &nbsp;·&nbsp; 6 comments</p>
+    <p class="lede">The XL-1200’s 40-bit Ivory processor now lives again in a register-level C11 emulator. It boots Genera without redistributing proprietary binaries, preserving an obsolete workstation’s software world for study, experimentation, and the occasional Chaosnet hope.</p>
+    <div class="spread-links"><a class="read-more" href="https://unya.github.io/xl1200-emu/" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="Emulator for Symbolics XL-1200 Lisp machine" data-share-url="https://unya.github.io/xl1200-emu/">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>This story presents an open-source, register-level C11 emulator for Symbolics’ XL-1200 Lisp workstation and its 40-bit tagged Ivory processor. It can boot unmodified Symbolics IFEP kernels and Genera 8.3 through either a newly included open-source Boot PROM or user-supplied original ROM dumps and software distributions, without redistributing proprietary Symbolics binaries. The emulator models the workstation’s CPU, memory, SCSI, networking, serial interfaces, video, timers, and other peripherals, while adding modern conveniences such as snapshots, scripting, debugging, and cross-platform builds. It is important because it preserves access to a historically significant Lisp environment and provides a practical platform for studying, running, and extending software built for otherwise obsolete hardware.</p>
+          </div>
+          <h4>Reader Reactions</h4>
+<p class="camps-framing">The small thread is largely enthusiastic and technically curious, focusing on testing the emulator’s remaining gaps, possible Chaosnet connectivity, related Lisp-machine software, and one commenter’s personal recollection.</p>
+<div class="camp"><p class="camp-label"><strong>Practical enthusiasm and testing</strong> &mdash; The emulator’s author describes what currently works and invites others to try it and share results.</p><blockquote>Currently implemented is enough to run most software except those that require COLOR outputs, talk net (it&#x27;s there, just untested), and additional VME boards.<cite>p_l</cite></blockquote>
+<blockquote>If you do manage to run something with it, pretty please please post screenshots, possibly linked as github issue :)<cite>p_l</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Networking possibilities</strong> &mdash; Commenters discuss whether an XL-1200 could connect to global Chaosnet; the author describes this as a way to verify networking.</p><blockquote>is the cbridge work meant to put it on the golbal chaosnet? an XL1200 on there would be neat<cite>leosang</cite></blockquote>
+<blockquote>Yes, part of my &quot;verify networking works&quot; idea is to enable global chaosnet support, at least verify that with cbridge on local network it will work<cite>p_l</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Related-project context and caveats</strong> &mdash; A commenter points to the Open Genera VLM Linux port and notes uncertainty about its legal status; the emulator’s author distinguishes its architecture from physical Ivory machines.</p><blockquote>I am not sure of the legal status of this codebase.<cite>nxobject</cite></blockquote>
+<blockquote>It was part of my references when working on xl1200-emu, however VLM implements a slightly different, incompatible architecture - it won&#x27;t run unmodified binaries from physical Ivory series List Machines, which was ultimately the reason why I started digging how to build the emulator about decade ago?<cite>p_l</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Personal recollection</strong> &mdash; One commenter recalls using an XL-1200 or a similar machine.</p><blockquote>Wowo, I used one of these (or close enough).<cite>rcarmo</cite></blockquote></div>
+          <p class="drawer-footer"><a href="#dossier-10">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="dossier" class="dossier">
+    <div class="dossier-head">
+      <div class="tagline">Appendix</div>
+      <h2>The Dossier</h2>
+      <p class="intro">Full analysis and reactions for today's 10 stories. <a href="#top">↑ Back to the edition</a></p>
+    </div>
+    <article id="dossier-1" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 01 &nbsp;·&nbsp; Mint Pattern &nbsp;·&nbsp; Puzzle Logic</div>
+      <h3>Sudoku&#x27;s Hidden Rule</h3>
+      <p class="dossier-source">
+        <a href="https://cyrusjavan.com/posts/solving-with-uniqueness/" target="_blank" rel="noopener">cyrusjavan.com</a>
+        &nbsp;·&nbsp; 291 pts &nbsp;·&nbsp; 134 comments
+         &nbsp;·&nbsp; <a href='https://news.ycombinator.com/item?id=50695539' target='_blank' rel='noopener'>discussion</a>
+      </p>
+      <h4>Analysis</h4>
+      <p>The article explains Sudoku-solving techniques that rely on the unstated assumption that a properly constructed puzzle has exactly one solution. It focuses on “deadly patterns,” especially Unique Rectangles and Bivalue Universal Graves (BUGs), where candidate arrangements would otherwise permit multiple completions; solvers can therefore eliminate candidates that would create such patterns. The author argues that using uniqueness-based deductions is logically legitimate and does not diminish the solving experience, though some players consider the rule contrary to Sudoku’s explicit constraints. This matters because puzzle validity itself provides additional information beyond row, column, and box rules, enabling more advanced deductions and shaping how Sudoku apps and setters design puzzles.</p>
+      <h4>Reader Reactions</h4>
+<p class="camps-framing">Commenters differed on whether uniqueness is a legitimate part of Sudoku’s conventions or an extra assumption that can bypass deductions from the stated rules. Their views often depended on the goal—solving quickly, following an intended path, or checking that a puzzle is well-constructed—and they also disagreed about whether multiple rule-valid completions make a puzzle defective.</p>
+<div class="camp"><p class="camp-label"><strong>Uniqueness feels unearned</strong> &mdash; Some solvers find uniqueness-based deductions circular, anticlimactic, or less illuminating than reasoning from the grid’s explicit constraints.</p><blockquote>But uniqueness feels lazy and anticlimactic.<cite>Agentlien</cite></blockquote>
+<blockquote>The goal isn&#x27;t just to find a solution, but to find it using strict deductions, so that your steps of reasoning become like a proof that this is the unique solution.<cite>vintermann</cite></blockquote>
+<blockquote>As a personal principle, not only do I never accept to rely on uniqueness rule when playing Simon Tatham&#x27;s puzzle, but I also never allow myself to use the &quot;undo&quot; feature (unless for an immediate undo when my finger mistakenly touches the wrong key).<cite>baruchel</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Uniqueness is part of the puzzle</strong> &mdash; Others treat a single solution as part of the Sudoku convention, making uniqueness a legitimate premise for solving rather than a cheat.</p><blockquote>uniqueness is one of the axioms of a Sudoku, you don&#x27;t prove it, you rely on it.<cite>ifdefdebug</cite></blockquote>
+<blockquote>Who even completes Sudoku puzzles assuming that they have only one solution?<cite>Healnova_AI</cite></blockquote>
+<blockquote>When I was into Sudoku, a few lustra ago, the uniqueness rule was explicitly stated in the magazine I used to buy.<cite>pif</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Use uniqueness selectively</strong> &mdash; Some solvers accept uniqueness as a useful shortcut but prefer other deductions when available, or use it when the puzzle or solving context makes it appropriate.</p><blockquote>In the sudoku community I&#x27;m aware of people usually avoid puzzles which require uniqueness to solve. However every once in a while a puzzle relies on it and it can be quite fun.<cite>ajkjk</cite></blockquote>
+<blockquote>In Sudoku competitions filling out the numbers quickly is the goal and players use these techniques and also try random numbers to see if they work.<cite>rdwallis</cite></blockquote>
+<blockquote>My choice depends on a puzzle.<cite>weakhead</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Uniqueness-based steps do not establish uniqueness</strong> &mdash; Commenters point out that relying on uniqueness can yield one completion without showing that no other rule-valid completions exist, potentially concealing a flawed puzzle.</p><blockquote>If you use the property that it is well-constructed to solve it, your solution no longer showed that the Sudoku is well-constructed<cite>wongarsu</cite></blockquote>
+<blockquote>By using uniqueness, the conclusion becomes &quot;if this puzzle has an unique solution, it is ...&quot;, or equivalently, &quot;This puzzle has a solution ..., while may have other solutions&quot;.<cite>Bimos</cite></blockquote>
+<blockquote>Using uniqueness if the puzzle isn&#x27;t unique can get you a solution, when other solutions existed -- you should have got stuck but you &#x27;skipped&#x27;.<cite>CJefferson</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Multiple-solution puzzles are defective</strong> &mdash; Some find multiple-answer puzzles frustrating or poorly made, particularly when a game rejects a rule-valid completion or a puzzle is presented as having a particular answer.</p><blockquote>If you had used the uniqueness condition from the article, you might have found one of the solutions and incorrectly thought you&#x27;d found &quot;the&quot; solution.<cite>quietbritishjim</cite></blockquote>
+<blockquote>The game app was indeed not only buggy, but the puzzle selection/design was also sloppy.<cite>GolDDranks</cite></blockquote>
+<blockquote>The NYT dominos game often does not have a unique solution and it bothers me so.<cite>pvillano</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Multiple answers can be acceptable</strong> &mdash; Others question whether a number puzzle must have exactly one answer and are willing to accept any completion that satisfies its explicit rules.</p><blockquote>Why wouldn&#x27;t it be satisfying if it had multiple solutions?<cite>adastra22</cite></blockquote>
+<blockquote>As the article says the rule is “hidden” so to me it feels that for a digital sudoku puzzle it is ok to have multiple solutions, as long as the program check dynamically that the solution is valid (check all row/columns/3x3 all contains each numbers).<cite>cocoto</cite></blockquote>
+<blockquote>And yet the Sudoko in my daily paper occasionally breaks that rule and has multiple solutions ..... while it&#x27;s annoying I consider both solutions valid<cite>Taniwha</cite></blockquote></div>
+    </article>
+    <article id="dossier-2" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 02 &nbsp;·&nbsp; Terminal &nbsp;·&nbsp; Memory Systems</div>
+      <h3>The state of Rust allocators in 2026: stabilised</h3>
+      <p class="dossier-source">
+        <a href="https://cetra3.github.io/blog/state-of-allocators-2026-finally-stabilised/" target="_blank" rel="noopener">cetra3.github.io</a>
+        &nbsp;·&nbsp; 125 pts &nbsp;·&nbsp; 43 comments
+         &nbsp;·&nbsp; <a href='https://news.ycombinator.com/item?id=50676130' target='_blank' rel='noopener'>discussion</a>
+      </p>
+      <h4>Analysis</h4>
+      <p>The article examines Rust’s newly stabilized custom allocator API and what it enables beyond the global system allocator. It presents practical patterns including bump allocators for fast bulk allocation and teardown, accounting wrappers for tracking or limiting memory, and allocators that place data on the stack or enforce alignment for direct I/O. These strategies let applications tune memory behavior locally for workloads such as web requests, caches, sandboxes, and file processing, while keeping collections generic over allocator choice. The API is an initial milestone rather than a finished ecosystem: broader collection support and adoption by existing crates remain outstanding.</p>
+      <h4>Reader Reactions</h4>
+<p class="camps-framing">Commenters generally welcomed stable custom allocator support for systems work, while disagreeing about how broadly allocator control needs to extend. Some saw it as useful for particular workloads or phases; others argued its value depends on reaching standard collections and dependencies. The discussion also raised questions about avoiding or eliminating allocations, Rust’s complexity and ergonomics relative to other languages, and what had changed to make the API stable.</p>
+<div class="camp"><p class="camp-label"><strong>Practical value for systems work</strong> &mdash; Supporters saw selectable allocators as useful for specialized performance, memory, or lifecycle needs, while emphasizing that they need not be used by every program.</p><blockquote>the escape hatch is there in rust for the rare case when you need it, and you get safety and all of rust&#x27;s other benefits now too.<cite>slopinthebag</cite></blockquote>
+<blockquote>It is fine not to use custom allocators if you don’t want to.<cite>eptcyka</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Custom allocators can be local to a workload</strong> &mdash; Some commenters argued that only particular components or phases need a specialized allocator, leaving the rest of the application on the system allocator.</p><blockquote>For the rest of the program you may still use the default system allocator.<cite>spacechild1</cite></blockquote>
+<blockquote>You don&#x27;t have to, but you can.<cite>LoganDark</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Benefits can depend on broad ecosystem support</strong> &mdash; Others argued that custom allocation is most useful when it reaches the collections and dependencies involved in a workload, including structures such as hash maps and request-scoped data.</p><blockquote>Then you want the allocator to apply to everything that the request does. Otherwise there is no point in using it in the first place.<cite>ozgrakkurt</cite></blockquote>
+<blockquote>If youre writing in zig, literally any std datatype works with any custom allocator, and most 3p libraries will too, and if you go through std&#x27;s allocator interface, you&#x27;ll be able to do static analysis on that too!<cite>dnautics</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Allocation is not always the problem to solve</strong> &mdash; Some commenters said that Rust code can often avoid allocations rather than optimize them. Others noted that certain embedded environments have little room for dynamic allocation or recovery after allocation failure.</p><blockquote>I think in practice the community and to some extent the Auteurs behind each of the popular Handmade languages lean too hard on their custom allocators and the equivalent Rust just wouldn&#x27;t allocate in many cases.<cite>tialaramex</cite></blockquote>
+<blockquote>It is also about embedded system that don&#x27;t have much memory, and have no fallback when they are out of memory.<cite>tliltocatl</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Complexity and allocator ergonomics</strong> &mdash; Some commenters worried that allocator support adds complexity or is harder to use in Rust than in C or Zig. A reply emphasized that this is library standardization rather than a core-language addition.</p><blockquote>I consider those as unnecessary complexity for a niche use case, and I&#x27;m a bit annoyed that they will pollute the Rust landscape.<cite>speedgoose</cite></blockquote>
+<blockquote>This isn&#x27;t something baked into the core language like C++ features tend to be. This is standardization of library code, thoroughly vetting what people already had to do but in incompatible ways.<cite>koverstreet</cite></blockquote>
+<blockquote>If you are writing in C you can write a bump allocator in 10 minutes if you know how to do it. It is basically impossible to do that in rust.<cite>ozgrakkurt</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>What stabilization involved</strong> &mdash; A brief technical exchange asked why allocator support had remained unstable for years. Replies pointed to stakeholder agreement, soundness and documentation work, panic requirements, and trait design decisions.</p><blockquote>Getting all the bajillion stakeholders to agree on what to stabilize. (I think this is the hardest part.)<cite>theemathas</cite></blockquote>
+<blockquote>Fixing a pile of soundness bugs, (the fixes spawned a couple new still-unstable traits in the process: AllocatorClone and StaticAllocator).<cite>theemathas</cite></blockquote>
+<blockquote>Whether it should be dyn-safe or have associated types (mutually exclusive choice) was also a big point of contention.<cite>the8472</cite></blockquote></div>
+    </article>
+    <article id="dossier-3" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 03 &nbsp;·&nbsp; Midnight &nbsp;·&nbsp; Crypto Migration</div>
+      <h3>Post-quantum encryption adoption</h3>
+      <p class="dossier-source">
+        <a href="https://radar.cloudflare.com/post-quantum" target="_blank" rel="noopener">radar.cloudflare.com</a>
+        &nbsp;·&nbsp; 312 pts &nbsp;·&nbsp; 167 comments
+         &nbsp;·&nbsp; <a href='https://news.ycombinator.com/item?id=50693569' target='_blank' rel='noopener'>discussion</a>
+      </p>
+      <h4>Analysis</h4>
+      <p>Cloudflare Radar’s “Post-Quantum Encryption Worldwide” tracks the global adoption of post-quantum cryptography in HTTPS, including the share of traffic using post-quantum key exchange and the proportion of customer origin servers that support it. The page also provides tools for checking browser and host compatibility, alongside related Cloudflare technical posts. The business and technical context is the gradual migration of TLS infrastructure to algorithms designed to withstand future quantum computers while maintaining compatibility with today’s systems. This matters because encrypted data captured now could potentially be decrypted later, making timely adoption important even before large-scale quantum computers exist.</p>
+      <h4>Reader Reactions</h4>
+<p class="camps-framing">The discussion moves from Cloudflare’s post-quantum adoption figures to speculation about whether a cryptographic breakthrough has occurred and which algorithms it might affect. Commenters debate hybrid migration, the costs of additional handshake data and round trips, and how much weight to give unconfirmed reports. Others focus on preparation and on ordinary TLS configuration at Cloudflare origins.</p>
+<div class="camp"><p class="camp-label"><strong>Hybrid migration as prudent insurance</strong> &mdash; Some commenters favor combining classical and post-quantum algorithms, or maintaining crypto agility, so a weakness in one algorithm does not leave systems wholly exposed. Store-now-decrypt-later risks also inform the case for preparing before a confirmed crisis.</p><blockquote>There&#x27;s an argument for using triple-layered hybrid encryption for anything you really care about (X25519 + FrodoKEM + HQC).<cite>nr378</cite></blockquote>
+<blockquote>As I have been saying here again and again, non-hybrid choices for the migration has always been a very dumb choice, in particular because even the classical security of these schemes are not as well understood as ECC/factoring.<cite>Tyyps</cite></blockquote>
+<blockquote>There is a more important point in adopting PQC: most of the current systems that are being adopted are hybrids, sporting multiple asymmetric algorithms. They are resistant against single algorithm falling, preventing a catastrophic collapse.<cite>GolDDranks</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Hybrid costs and deployment tradeoffs</strong> &mdash; A technical counterpoint emphasizes the size of handshakes, latency, and deployment constraints. Some commenters consider those costs acceptable for added resilience, while others distinguish the costs of hybrid deployment from cases where a post-quantum component may itself be unsound.</p><blockquote>Hybrid PQC signatures are large and require extra packets to be sent - they don’t fit into the initial packet connection which is an important optimization that was worked on for a very long time (it requires extra round trips which means latency).<cite>vlovich123</cite></blockquote>
+<blockquote>Avoiding extra round trips is easy with a proper transport protocol. For instance, QUIC has no fundamental difficulty handling multi-packet handshakes in a burst (though implementations may leave something to be desired on this front).<cite>Veserv</cite></blockquote>
+<blockquote>Most PQ cryptosystems are already famous for having huge key sizes, the overhead of keeping the conventional elliptic curve crypto for key exchange or signature is nothing in comparison.<cite>segfaultbuserr</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Uncertainty over what may have been broken</strong> &mdash; Commenters speculate about a cryptographic result but disagree over whether it concerns RSA, elliptic-curve cryptography, or a post-quantum scheme. Some note that a weakness in one mathematical problem would not automatically establish a weakness in another.</p><blockquote>My fave rumour is that some post quantum method has been broken, say, the ML-KEM method talked about in the article.<cite>upofadown</cite></blockquote>
+<blockquote>Quantum vulnerable elliptic curve (not RSA) has been the dominant one for about a decade.<cite>knorker</cite></blockquote>
+<blockquote>It will be interesting to see if it is indeed <cite>NitpickLawyer</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Skepticism about AI-driven rumors</strong> &mdash; Some commenters regard the reports as too vague to justify strong conclusions and question whether AI companies or commentators benefit from speculation and fear. They call for stronger evidence before treating the claims as a reason to change systems.</p><blockquote>This is what they do every time their models fall behind.<cite>anon373839</cite></blockquote>
+<blockquote>Do they have an incentive to? Let&#x27;s not forget that OpenAI and Anthropic thrive with the help of, not in spite of, speculation and some fearmongering in the public<cite>extraextra</cite></blockquote>
+<blockquote>Nothing is going to happen. Anthropic is doing flood the zone tactics to trickle hype marketing and consume mind share.<cite>verysmart</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Prepare without treating rumors as confirmation</strong> &mdash; Some commenters favor monitoring credible signals and preparing practical mitigations because infrastructure changes can take time. Others in the exchange caution against rushed changes before the affected algorithm or the evidence is clear.</p><blockquote>I have an alert to whether a paper comes out or an emergency forced upgrade.<cite>Aargau</cite></blockquote>
+<blockquote>I selfhost a lot of my stuff so that type of alert would at least give me a heads up to take certain things offline for a short period of time while the panic dies down etc<cite>DrudgeCorporate</cite></blockquote>
+<blockquote>Because the proper option is to pre-prepare for something like this, move away from services that are using these potentially unsecure keys now, and move your own services from them.<cite>shaewest</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>The adoption gap and ordinary TLS hygiene</strong> &mdash; Commenters question why relatively few Cloudflare origins support post-quantum key exchange and point to legacy infrastructure. A related critique argues that some Cloudflare origin TLS configurations leave traffic unencrypted or inadequately authenticated, making basic TLS practices an immediate concern too.</p><blockquote>Only 28.7% of the origins supporting it is surprisingly low.<cite>r1ch</cite></blockquote>
+<blockquote>The state of Cloudflare origin TLS is kinda bad, TBH.<cite>judge2020</cite></blockquote>
+<blockquote>A ton of Cloudflare customers&#x27; origins are either presenting snake oil certs, are using Cloudflare&#x27;s <cite>judge2020</cite></blockquote></div>
+    </article>
+    <article id="dossier-4" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 04 &nbsp;·&nbsp; Observatory &nbsp;·&nbsp; Outer System</div>
+      <h3>Claude and I found a dwarf planet candidate</h3>
+      <p class="dossier-source">
+        <a href="https://www.joshuawolk.com/writing/claude-and-i-found-a-dwarf-planet-candidate" target="_blank" rel="noopener">joshuawolk.com</a>
+        &nbsp;·&nbsp; 401 pts &nbsp;·&nbsp; 152 comments
+         &nbsp;·&nbsp; <a href='https://news.ycombinator.com/item?id=50693649' target='_blank' rel='noopener'>discussion</a>
+      </p>
+      <h4>Analysis</h4>
+      <p>The article describes the discovery of a roughly 590-kilometer trans-Neptunian object that may qualify as a dwarf planet, identified in Rubin Observatory’s 2025 data and confirmed in 13 archival images from 2013–2019. The researchers used Claude to help analyze the data, including detecting a bug in their orbit-fitting code, then tested 50 billion possible orbits to find a solution matching the object’s observed positions. The candidate’s highly eccentric 32–79 AU orbit takes about 410 years, but its size, shape, mass, and official status remain uncertain pending follow-up observations and possible moon detection. The find illustrates how powerful new surveys, publicly available telescope archives, and AI-assisted analysis can combine to uncover significant Solar System objects that had remained unnoticed for years.</p>
+      <h4>Reader Reactions</h4>
+<p class="camps-framing">The discussion is enthusiastic about the candidate and the possibility of further discoveries in public telescope archives, while differing over how much credit Claude deserves alongside the human researcher and established scientific tools. Commenters also debate how to balance verification and scientific standards with openness to amateur work and AI-assisted research.</p>
+<div class="camp"><p class="camp-label"><strong>Rubin and open data are the foundation</strong> &mdash; These commenters emphasize the observatory, public archives, and astronomy’s data-sharing culture as the conditions that make discoveries possible. They expect upcoming surveys to enable more discoveries by both amateurs and professionals.</p><blockquote>AI or not, I expect to see a lot of such discoveries, both by amateurs and by professional astronomers.<cite>GuB-42</cite></blockquote>
+<blockquote>Open data culture is (another) star.<cite>dguest</cite></blockquote>
+<blockquote>This wouldn&#x27;t be remotely possible without Rubin, and a long-arcing culture of open telescope data.<cite>joshuawolk</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>AI as a meaningful research accelerator</strong> &mdash; These commenters see agentic models as making complex searches more practical by researching, building, and testing scripts, especially for people without specialist software teams. They credit the human for choosing the problem while viewing Claude as an important part of the process.</p><blockquote>If I were an expert, it would be a different ballgame, but as an amateur, having an agent quickly research, build, and test scripts created a lighting-fast research loop that made the find possible.<cite>joshuawolk</cite></blockquote>
+<blockquote>Previously we had to write specialized domain-specific code, and keep iteratively tweaking it, but now most modern models + a good harness can do that unattended in very little time.<cite>ehsankia</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>The human and scientific tools deserve the credit</strong> &mdash; These commenters stress that the researcher formulated and pursued the search, while code and scientific tools performed the measurements and calculations. Some allow that Claude helped with coding or debugging but distinguish assistance from discovery.</p><blockquote>After reading the blog entry I believe Josh found the minor planet. Claude is just a tool used to spot an error in the code.<cite>eb0la</cite></blockquote>
+<blockquote>The LLM itself is not the analyzer. It’s the tools doing the work.<cite>deadbabe</cite></blockquote>
+<blockquote>claude didn&#x27;t find anything, you did. its a software, it&#x27;s not capable of taking credit.<cite>matt3210</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Verify the claim and explain the workflow</strong> &mdash; These commenters want a clearer account of Claude’s role, the scripts and scientific tools involved, and how the candidate was checked. They emphasize that claims should be verified by domain experts or further observations.</p><blockquote>It would be good to know the extent that both Claude and the human worked on this problem.<cite>voidUpdate</cite></blockquote>
+<blockquote>I think any AI &quot;discovery&quot; should be met with skepticism if not verified by a domain expert<cite>ks2048</cite></blockquote>
+<blockquote>Calling it a planetary candidate is not pedantry, it is a candidate because it’s not been verified via other means.<cite>throwaway219450</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Scientific standards versus gatekeeping</strong> &mdash; This debate concerns whether expert criticism and precise terminology are necessary safeguards or can become dismissive treatment of outsiders. Some commenters defend the standards of the field, while others object to what they see as professional gatekeeping.</p><blockquote>It is beautiful to watch so much science return to the people.<cite>svnt</cite></blockquote>
+<blockquote>Using accepted terminology is how science works.<cite>throwaway219450</cite></blockquote>
+<blockquote>It&#x27;s quite sad that the public opinion towards scientists and science communicators is so antagonistic.<cite>kmaitreys</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>AI backlash, hype, and changing work</strong> &mdash; These commenters differ over whether attention to Claude reflects genuine curiosity about a new capability or excessive promotion. Some connect skepticism about AI to broader anxiety about its effects on employment and society.</p><blockquote>Where is your curiosity to see where this path leads?<cite>Foofoobar12345</cite></blockquote>
+<blockquote>When you aren&#x27;t sure if you&#x27;re going to go from 6 figures to unemployable in 5-years, your outlook on the world can shift dramatically.<cite>Tadpole9181</cite></blockquote>
+<blockquote>The amount of people that are angry about Claude and will make any attempt to bash or discredit it continues to astound me.<cite>jrowen</cite></blockquote></div>
+    </article>
+    <article id="dossier-5" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 05 &nbsp;·&nbsp; Rose Alert &nbsp;·&nbsp; Platform Accountability</div>
+      <h3>Ask HN: Apple suspended my dev account 69 days ago and no human will respond</h3>
+      <p class="dossier-source">
+        <a href="https://news.ycombinator.com/item?id=50697631" target="_blank" rel="noopener">news.ycombinator.com</a>
+        &nbsp;·&nbsp; 243 pts &nbsp;·&nbsp; 99 comments
+         &nbsp;·&nbsp; <a href='https://news.ycombinator.com/item?id=50697631' target='_blank' rel='noopener'>discussion</a>
+      </p>
+      <h4>Analysis</h4>
+      <p>An independent iOS developer says Apple suspended their Developer Program membership shortly after an app update, citing possible digital-asset activity and links to Russia or Belarus. The developer disputes both claims, explaining that the app only displays public exchange rates in Argentina and that the account’s original Russian documents likely triggered an automated screening system. Despite submitting Argentine identification and business documentation, they report receiving no substantive response, appeal decision, explanation, or human contact for 69 days. The story highlights the business risk of opaque automated compliance enforcement, particularly for small developers whose income depends on app distribution and who lack a clear escalation process.</p>
+      <h4>Reader Reactions</h4>
+<p class="camps-framing">The discussion centered on whether Apple’s risk concerns justified its handling of a developer with Russian ties and crypto-related apps. Some commenters emphasized compliance risks or missing context, while others focused on the harm of mistaken flags, the lack of an effective appeal, broader developer-support failures, and the power of app-store gatekeepers.</p>
+<div class="camp"><p class="camp-label"><strong>Due process and accountability</strong> &mdash; These commenters argued that even if Apple had valid concerns, it should communicate a decision and provide a functioning way to resolve the case.</p><blockquote>A clear &quot;no&quot; would honestly be better than indefinite limbo.<cite>spichakovda</cite></blockquote>
+<blockquote>What I find unjustifiable is the lack of a working appeal process or timely human contact.<cite>user43928</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Compliance risk may explain Apple’s caution</strong> &mdash; These commenters said Russian connections and crypto-related functionality could create compliance or sanctions-screening concerns, even without evidence of wrongdoing by this developer.</p><blockquote>You have a connection with Russia and your apps do things connected with crypto.<cite>zarzavat</cite></blockquote>
+<blockquote>There&#x27;s an ongoing cat-and-mouse game to smuggle sanctioned banks&#x27; applications into the App Store.<cite>throwaway74354</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Don’t treat nationality or automated flags as proof</strong> &mdash; These commenters objected to treating citizenship or other ties to a country as sufficient grounds for exclusion, and noted that automated screening can wrongly burden people.</p><blockquote>I don&#x27;t think having Russian citizenship is relevant for sanctions.<cite>user43928</cite></blockquote>
+<blockquote>Last time I checked being Russian wasn&#x27;t illegal.<cite>DevX101</cite></blockquote>
+<blockquote>But because &quot;place of birth&quot; is now a city under Russian occupation, multiple companies are banning such people preventively just based on the immutable field over which no one has any control ever.<cite>Yizahi</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>What details are missing?</strong> &mdash; Some commenters questioned whether the account of the case included enough information to assess Apple’s decision, asking about the developer’s background, identity documents, and apps.</p><blockquote>So you are a Russian citizen who moved to Argentina? It’s a bit telling that you left this info out.<cite>dash-44</cite></blockquote>
+<blockquote>OP needs to clarify what specific document they used for ID verification.<cite>koito17</cite></blockquote>
+<blockquote>Okay, but what does it do?<cite>kotaKat</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Apple Developer support is failing more broadly</strong> &mdash; Commenters described long waits and unresolved enrollment or account problems as part of a broader decline in Apple’s developer support.</p><blockquote>I&#x27;ve been trying to pay for a Developer Account enrollment for over 2 months.<cite>olalonde</cite></blockquote>
+<blockquote>The Apple Dev program is a total dumpster fire at this point.<cite>cmiles8</cite></blockquote>
+<blockquote>Apple&#x27;s Developer division seems really constrained in resources at the minute, with some having to wait weeks for reviews.<cite>teknologist</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Platform gatekeeping and dependence</strong> &mdash; These commenters argued that Apple and Google have too much control over access to major computing platforms and that wrongful exclusions need stronger remedies.</p><blockquote>Can you understand why allowing Apple and Google to unilaterally determine who is allowed to be a software developer, full stop, is extremely bad for society?<cite>anonymous908213</cite></blockquote>
+<blockquote>If a company chooses to gate keep en masse, there should be a considerable bounty on each case where they abuse that choice.<cite>Nevermark</cite></blockquote></div>
+    </article>
+    <article id="dossier-6" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 06 &nbsp;·&nbsp; Editorial Op-Ed &nbsp;·&nbsp; Reliability Practice</div>
+      <h3>If you want failover to work well, use it often</h3>
+      <p class="dossier-source">
+        <a href="https://bencane.com/posts/2026-11-25-failover-often/" target="_blank" rel="noopener">bencane.com</a>
+        &nbsp;·&nbsp; 442 pts &nbsp;·&nbsp; 118 comments
+         &nbsp;·&nbsp; <a href='https://news.ycombinator.com/item?id=50689816' target='_blank' rel='noopener'>discussion</a>
+      </p>
+      <h4>Analysis</h4>
+      <p>The article argues that failover mechanisms, like backups, are trustworthy only when exercised regularly, because idle standby systems can hide stale connections, expired credentials, changed dependencies, and inadequate health checks. Active-active setups reduce some risks but may still fail under the full load placed on a surviving environment. It recommends incorporating planned failovers into routine deployments so teams validate traffic shifting, capacity, data consistency, in-flight requests, recovery time, and automation while they can safely reverse course. Planned exercises do not replace testing automated failure detection and recovery, but frequent use exposes weaknesses before an actual outage.</p>
+      <h4>Reader Reactions</h4>
+<p class="camps-framing">The discussion largely supported regularly exercising failover and recovery paths, while disagreeing about how realistic and frequent those exercises should be and what level of reliability work is justified. Some commenters favored making recovery an ordinary operating mode; others warned that churn, operational complexity, or costly drills can introduce risks and overhead of their own. Several also described organizational reluctance to test plans in practice.</p>
+<div class="camp"><p class="camp-label"><strong>Practice failover routinely</strong> &mdash; Commenters endorsed regular failovers, rolling maintenance, and recovery drills to uncover hidden failures and build confidence before an emergency. Some described making these exercises part of deployments or ordinary operations.</p><blockquote>I now do rolling reboots in my clusters, partly because I needed to get a lot better about keeping them patched.<cite>trollbridge</cite></blockquote>
+<blockquote>Nothing filled blindspots in staff documentation more than those findings.<cite>rskeens</cite></blockquote>
+<blockquote>At $enterprise we failover to a different DC once a week.<cite>stroebs</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Make recovery the normal path</strong> &mdash; Some argued that recovery is most trustworthy when it is a routine operating mode rather than a rare special procedure. Active-active deployments and systems that continuously use recovery paths were offered as examples.</p><blockquote>There aren&#x27;t &quot;normal&quot; and &quot;recovery&quot; reconfigurations, there&#x27;s just recovery (with a few exceptions for planned maintenance).<cite>dangoodmanUT</cite></blockquote>
+<blockquote>The only way to know your failover works is to make it the primary path.<cite>sovrius</cite></blockquote>
+<blockquote>The public clouds got it right: active-active is the only load balancing mode that should exist.<cite>jiggawatts</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Drills must test the real failure</strong> &mdash; Supporters cautioned that basic checks can miss problems with connections, capacity, data consistency, or the wider operational chain. They favored realistic exercises, including testing whole availability zones or regions, over superficial checks or tabletop discussion alone.</p><blockquote>It wasn&#x27;t just affecting the monitoring software but anything with an existing connection and that would have been really ugly to a customer.<cite>lbriner</cite></blockquote>
+<blockquote>There are entire classes of errors that only happen when you actually shut down entire azs, or even regions at a time, and leave them down for hours.<cite>hibikir</cite></blockquote>
+<blockquote>You never know if your disaster recovery scenario will play out without an actual disaster drill, up to the point of physical disconnection of uplinks.<cite>green-salt</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Reliability work should fit the business case</strong> &mdash; Commenters argued that the appropriate level of resilience depends on downtime costs, customer commitments, available resources, and the complexity of maintaining redundant systems. They cautioned against both underinvestment and reliability work that becomes overkill or an ongoing burden.</p><blockquote>This stuff is good when there really is a business case for it.<cite>bonoboTP</cite></blockquote>
+<blockquote>There is such a thing as overkill and using a sledgehammer to crack a nut.<cite>bonoboTP</cite></blockquote>
+<blockquote>It’s a balancing act finding the right level for what you’re building.<cite>madflojo</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Frequent churn can introduce its own failures</strong> &mdash; Some commenters warned that routine restarts or rotation are not universally beneficial. Churn can expose boot-time dependencies or create outages, and restarting should not be treated as a substitute for fixing defects.</p><blockquote>The problem there is that is opens the feedback loop for memory leaks.<cite>hinkley</cite></blockquote>
+<blockquote>Some requests that can fail at runtime still need to succeed during bootstrapping and restarting during “low traffic periods” invites getting paged during low traffic periods.<cite>hinkley</cite></blockquote>
+<blockquote>But I wouldn&#x27;t necessarily aggressively restart servers that rely on netboot or other quirky, non-self-healing tech (systemd service ordering, DHCP, various VPN and network drive implementations)<cite>PhilipRoman</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Organizations often avoid the test</strong> &mdash; Commenters described fear of failed drills, weak management incentives, and tabletop or compliance exercises that do not establish whether recovery will work in practice.</p><blockquote>They were afraid it would fail and didn&#x27;t want to deal with the fallout of a failed test, so they didn&#x27;t test.<cite>mrweasel</cite></blockquote>
+<blockquote>It’s a terrible substitute for doing the real thing. But it’s common.<cite>OriginalPenguin</cite></blockquote>
+<blockquote>There is no management push to get it done and massive downside in testing causes outages which impacts engineering teams.<cite>stackskipton</cite></blockquote></div>
+    </article>
+    <article id="dossier-7" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 07 &nbsp;·&nbsp; Blueprint &nbsp;·&nbsp; Agent Foundry</div>
+      <h3>Self-hosted software development factory</h3>
+      <p class="dossier-source">
+        <a href="https://kudmitry.com/articles/self-hosted-software-development-factory/" target="_blank" rel="noopener">kudmitry.com</a>
+        &nbsp;·&nbsp; 211 pts &nbsp;·&nbsp; 99 comments
+         &nbsp;·&nbsp; <a href='https://news.ycombinator.com/item?id=50693617' target='_blank' rel='noopener'>discussion</a>
+      </p>
+      <h4>Analysis</h4>
+      <p>The article describes a self-hosted, always-on software development “factory” that runs coding agents remotely on Proxmox VMs, allowing the author to delegate work while controlling it from a laptop or phone. It combines isolated VLANs, internal DNS, Forgejo Git hosting and CI, Semaphore-based deployment, secret brokering, and automated VM provisioning with cloud-init, Ansible, and custom tools. A harness launches Claude Code sessions from Forgejo issues and scheduled Markdown-defined jobs, with permissions, worktrees, logs, notifications, and guarded “safe outputs” to limit agent risk. The setup is important as a practical exploration of autonomous development infrastructure that prioritizes reproducibility and network isolation, while acknowledging that human review remains necessary because agents can still introduce malicious or defective code.</p>
+      <h4>Reader Reactions</h4>
+<p class="camps-framing">Commenters weighed the personal enjoyment and practical fit of custom agent setups against the simplicity of using existing coding tools directly. They also discussed where automation and parallel work help, how much human oversight remains necessary, whether the claimed productivity gains justify the costs, and whether these systems are useful personal infrastructure or a way to reduce teams.</p>
+<div class="camp"><p class="camp-label"><strong>Building it for the fun and fit</strong> &mdash; Some readers saw value in making a system that suits their own workflow, even if it is not necessary or broadly useful. For personal projects, they also noted that AI assistance may enable work that otherwise would not happen.</p><blockquote>Was it fun to build it? Hell yes.<cite>skwee357</cite></blockquote>
+<blockquote>I think it’s possible the work wouldn’t have happened at all. And that in fact he’s adding a person (himself).<cite>genghisjahn</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Keep the tools simple</strong> &mdash; Skeptics argued that direct use of Claude Code or Codex can offer much of what elaborate custom setups provide, and cautioned against treating setup complexity as a measure of engineering ability.</p><blockquote>I just open claude code or codex and ship.<cite>simplesocieties</cite></blockquote>
+<blockquote>Every time I talk to someone with an elaborate custom setup excitedly explaining things it can do, they seem confused or surprised when I point out that I can do those things with the basic tools, too.<cite>Aurornis</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Tailored automation can help with bounded work</strong> &mdash; Others reported gains from automation designed around recurring tasks, including parallel work and parts of the software delivery process. Some favored focused workflows rather than one all-purpose system.</p><blockquote>Harness: I increased my productivity by building a harness tailored to my use cases.<cite>sadilek</cite></blockquote>
+<blockquote>I still use the factory pattern to parallelize work on low-stakes tickets.<cite>CBLT</cite></blockquote>
+<blockquote>The latter has the benefit of being operated fully through mobile-optimized web ui&#x27;s so it can be done on-the-go.<cite>arcastroe</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Autonomy still needs human oversight</strong> &mdash; Commenters stressed that unattended systems can be difficult to keep robust and that humans still need to direct work, review results, or track what agents have completed.</p><blockquote>Trying to create an unattended factory doesn&#x27;t create something maintainable or robust.<cite>CBLT</cite></blockquote>
+<blockquote>Being able to stay focused on the sea of PRs/issues that agents open without losing track and turning into a rubber-stamp<cite>skwee357</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Question the outcomes and costs</strong> &mdash; Skeptics asked whether this setup has demonstrated better software or meaningful productivity gains. They also warned that coordination and token costs can exceed the value produced.</p><blockquote>I very much believe that a person with a claude subscription can massively out-ship a fully automated software factory despite the latter costing an order of magnitude more to run, especially if you measure shipping by actual features and outcomes rather than lines of code or PRs merged.<cite>eterm</cite></blockquote>
+<blockquote>Maybe this will never apply to SV but in the rest of the world a poorly setup software factory can easily dwarf the costs of an actual human team just in tokens spending.<cite>darkwater</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Automation and the future of teams</strong> &mdash; One view framed software factories as a management strategy for reducing teams, while others argued that personal projects often enable work rather than replace a hired worker.</p><blockquote>Because that is not for you, software factories like the real factories, are for management to replace a whole team, and leave only one or two persons behind, responsible to keep the factory going without major issues.<cite>pjmlp</cite></blockquote>
+<blockquote>For most home/personal projects, the alternative to no AI assistance wasn&#x27;t hiring humans. Instead, no AI means not bothering to do the work at all.<cite>jasode</cite></blockquote></div>
+    </article>
+    <article id="dossier-8" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 08 &nbsp;·&nbsp; Academic &nbsp;·&nbsp; Verified Computation</div>
+      <h3>So, how fast is numerical computation in Lean?</h3>
+      <p class="dossier-source">
+        <a href="https://robertboy18.github.io/TorchLean-Verified-Examples/week-09-floatlib-benchmarks/" target="_blank" rel="noopener">robertboy18.github.io</a>
+        &nbsp;·&nbsp; 34 pts &nbsp;·&nbsp; 2 comments
+         &nbsp;·&nbsp; <a href='https://news.ycombinator.com/item?id=50675526' target='_blank' rel='noopener'>discussion</a>
+      </p>
+      <h4>Analysis</h4>
+      <p>The article benchmarks FloatLib, a Lean library for verified floating-point arithmetic and numerical computation, across eleven external suites spanning control theory, SMT solving, neural-network verification, numerical analysis, and certified error bounds. It reports strong results, including 281 of 291 LLM2Cert proof obligations, all 39,994 SMT-LIB floating-point conformance tests, and useful roundoff analyses, while noting significant weaknesses on high-dimensional nonlinear real arithmetic and some transcendental problems. Kernel-checked computation is often practical—even 4,096-bit operations are relatively cheap—and FloatLib’s interval tactic can outperform LeanCert on overlapping goals, though compiled high-precision arithmetic remains slower than specialized libraries. The broader significance is showing how Lean could unify numerical experimentation and rigorous proof, while highlighting the need for better search algorithms, interoperability, efficient implementations, and precise treatment of floating-point semantics in applications such as neural-network verification.</p>
+      <h4>Reader Reactions</h4>
+<p class="camps-framing">The exchange concerns what “computation inside the kernel” means: one commenter reads it as floating-point operations in Lean’s kernel, while a reply clarifies that the kernel is primarily a typechecker.</p>
+<div class="camp"><p class="camp-label"><strong>Impressed by kernel-level floating-point computation</strong> &mdash; A commenter admires what they take to be the difficulty of implementing floating-point operations in a certified kernel.</p><blockquote>Whoa I did not know the Lean kernel had floating-point operations.<cite>lou1306</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Clarifying the kernel’s role</strong> &mdash; A reply corrects the interpretation, describing Lean’s kernel as primarily a typechecker rather than a floating-point arithmetic engine.</p><blockquote>The kernel is pretty much just a typechecker for a dependently typed lambda calculus with inductive types.<cite>tkz1312</cite></blockquote></div>
+    </article>
+    <article id="dossier-9" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 09 &nbsp;·&nbsp; Pastel Finale &nbsp;·&nbsp; Simulation Lab</div>
+      <h3>Cloth Simulation with XBPD</h3>
+      <p class="dossier-source">
+        <a href="https://ricar.do/2026/11/26/cloth-sim.html" target="_blank" rel="noopener">ricar.do</a>
+        &nbsp;·&nbsp; 12 pts &nbsp;·&nbsp; 3 comments
+         &nbsp;·&nbsp; <a href='https://news.ycombinator.com/item?id=50670668' target='_blank' rel='noopener'>discussion</a>
+      </p>
+      <h4>Analysis</h4>
+      <p>The article presents a cloth-simulation system built into the author’s small native 3D engine, using an XPBD solver implemented in compute shaders via WebGPU. It supports deterministic simulation, crease preservation, coarse simulation with finer rendering, two-way collisions, aerodynamic drag, and sleeping, with applications including draped furniture, banners, and interactive handkerchiefs. The main technical challenges are preventing cloth from tangling or merging and avoiding points slipping through sharp or thin geometry, problems the author is investigating with spatial hashing and signed-distance-field collisions. The project is notable as a practical, real-time implementation developed in C3 for both native and web targets, with LLM tools accelerating experimentation, though several physical-artifact issues remain unresolved.</p>
+      <h4>Reader Reactions</h4>
+<p class="camps-framing">The comments are mostly appreciative, with interest in the handkerchief demo and its lighting. They branch into brief technical explanations of the window-light effect, a clarification about the PBD/XPBD acronym, and a passing note about a related pinball link.</p>
+<div class="camp"><p class="camp-label"><strong>Demo appreciation and curiosity</strong> &mdash; A commenter praises the demos and asks how the window light and flare were made.</p><blockquote>The Handkerchiefs demo is pretty sweet. How could you do that light/flare through the windows? Nice demos, indeed.<cite>bitbonsai</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Rendering explanations</strong> &mdash; Two replies offer tentative technical explanations involving volumetric rendering, bloom, and tracing through a shadow map.</p><blockquote>light through the window looks like standard volumetric rendering, a custom lens flare effect, and some (not sure if physically accurate) blooming of image values beyond the dynamic range in this scene.<cite>worried_individ</cite></blockquote>
+<blockquote>If it&#x27;s shadowmap based lighting you can trace through it.<cite>whizzter</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Acronym clarification</strong> &mdash; A commenter flags the headline’s acronym, and a reply notes that the article discusses XPBD as an extension of PBD.</p><blockquote>Typo in the headline, PBD stands for Position Based Dynamics.<cite>pixelpoet</cite></blockquote>
+<blockquote>The article literally links a paper on XPBD, apparently some kind of extension of PBD with better behaviours (unless the headline has changed?).<cite>whizzter</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Related-link aside</strong> &mdash; A commenter shares a pinball project linked from the article as a peripheral FYI.</p><blockquote>FYI: this article drops a hotlink[1] which leads to pinball[2]; it&#x27;s fun.<cite>portroyal</cite></blockquote></div>
+    </article>
+    <article id="dossier-10" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 10 &nbsp;·&nbsp; Archive &nbsp;·&nbsp; Recovered Systems</div>
+      <h3>Emulator for Symbolics XL-1200 Lisp machine</h3>
+      <p class="dossier-source">
+        <a href="https://unya.github.io/xl1200-emu/" target="_blank" rel="noopener">unya.github.io</a>
+        &nbsp;·&nbsp; 52 pts &nbsp;·&nbsp; 6 comments
+         &nbsp;·&nbsp; <a href='https://news.ycombinator.com/item?id=50695689' target='_blank' rel='noopener'>discussion</a>
+      </p>
+      <h4>Analysis</h4>
+      <p>This story presents an open-source, register-level C11 emulator for Symbolics’ XL-1200 Lisp workstation and its 40-bit tagged Ivory processor. It can boot unmodified Symbolics IFEP kernels and Genera 8.3 through either a newly included open-source Boot PROM or user-supplied original ROM dumps and software distributions, without redistributing proprietary Symbolics binaries. The emulator models the workstation’s CPU, memory, SCSI, networking, serial interfaces, video, timers, and other peripherals, while adding modern conveniences such as snapshots, scripting, debugging, and cross-platform builds. It is important because it preserves access to a historically significant Lisp environment and provides a practical platform for studying, running, and extending software built for otherwise obsolete hardware.</p>
+      <h4>Reader Reactions</h4>
+<p class="camps-framing">The small thread is largely enthusiastic and technically curious, focusing on testing the emulator’s remaining gaps, possible Chaosnet connectivity, related Lisp-machine software, and one commenter’s personal recollection.</p>
+<div class="camp"><p class="camp-label"><strong>Practical enthusiasm and testing</strong> &mdash; The emulator’s author describes what currently works and invites others to try it and share results.</p><blockquote>Currently implemented is enough to run most software except those that require COLOR outputs, talk net (it&#x27;s there, just untested), and additional VME boards.<cite>p_l</cite></blockquote>
+<blockquote>If you do manage to run something with it, pretty please please post screenshots, possibly linked as github issue :)<cite>p_l</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Networking possibilities</strong> &mdash; Commenters discuss whether an XL-1200 could connect to global Chaosnet; the author describes this as a way to verify networking.</p><blockquote>is the cbridge work meant to put it on the golbal chaosnet? an XL1200 on there would be neat<cite>leosang</cite></blockquote>
+<blockquote>Yes, part of my &quot;verify networking works&quot; idea is to enable global chaosnet support, at least verify that with cbridge on local network it will work<cite>p_l</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Related-project context and caveats</strong> &mdash; A commenter points to the Open Genera VLM Linux port and notes uncertainty about its legal status; the emulator’s author distinguishes its architecture from physical Ivory machines.</p><blockquote>I am not sure of the legal status of this codebase.<cite>nxobject</cite></blockquote>
+<blockquote>It was part of my references when working on xl1200-emu, however VLM implements a slightly different, incompatible architecture - it won&#x27;t run unmodified binaries from physical Ivory series List Machines, which was ultimately the reason why I started digging how to build the emulator about decade ago?<cite>p_l</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Personal recollection</strong> &mdash; One commenter recalls using an XL-1200 or a similar machine.</p><blockquote>Wowo, I used one of these (or close enough).<cite>rcarmo</cite></blockquote></div>
+    </article>
+  </section>
+  <footer class="colophon">
+    <p class="sig">— that's the edition.</p>
+    <p class="meta">Set in Fraunces &amp; Inter · Compiled November 30, 2026</p>
+    <p class="classic-link"><a href="classic.html">Prefer the classic card view? →</a></p>
+  </footer>
+<script>
+(() => {
+  const key = "gtd:read_days:hn:v1";
+  const day = "2026-11-30";
+  let stored = [];
+  try {
+    stored = JSON.parse(localStorage.getItem(key) || "[]");
+    if (!Array.isArray(stored)) stored = [];
+  } catch (e) {}
+  if (!stored.includes(day)) {
+    stored.push(day);
+    stored.sort();
+    localStorage.setItem(key, JSON.stringify(stored));
+  }
+})();
+</script>
+<script src="../../preference.js?v=7a486f0f45" defer></script>
+<script>
+// Simple script to toggle the [+] and [-] labels on the drawers
+document.querySelectorAll('.analysis-drawer').forEach(drawer => {
+  drawer.addEventListener('toggle', () => {
+    const summary = drawer.querySelector('summary');
+    if (drawer.open) {
+      summary.textContent = '[ Analysis − ]';
+    } else {
+      summary.textContent = '[ Analysis + ]';
+    }
+  });
+});
+
+// Share link — native share or copy markdown to clipboard
+(function () {
+  const links = document.querySelectorAll('.share-link');
+  if (!links.length) return;
+
+  const toast = document.createElement('div');
+  toast.className = 'discuss-toast';
+  document.body.appendChild(toast);
+
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2500);
+  }
+
+  function buildMarkdown(link, spread) {
+    const title = link.dataset.shareTitle || '';
+    const url = link.dataset.shareUrl || '';
+    const meta = spread ? spread.querySelector('.story-meta') : null;
+    const lede = spread ? spread.querySelector('.lede') : null;
+    const analysis = spread ? spread.querySelector('.drawer-analysis') : null;
+    let md = '# ' + title + '\n';
+    md += 'Source: ' + url;
+    if (meta) md += ' | ' + meta.textContent.trim();
+    md += '\n';
+    if (lede) md += '\n' + lede.textContent.trim() + '\n';
+    if (analysis) md += '\n## Analysis\n' + analysis.textContent.trim() + '\n';
+    return md;
+  }
+
+  links.forEach((link) => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const spread = link.closest('section.spread');
+      const md = buildMarkdown(link, spread);
+      const text = "I'd like to discuss this with you. Here's a summary:\n\n" + md;
+      const title = 'Discuss: ' + (link.dataset.shareTitle || '');
+      if (navigator.share) {
+        navigator.share({ title: title, text: text }).catch(() => {});
+      } else {
+        navigator.clipboard.writeText(text).then(
+          () => showToast('Copied to clipboard \u2014 paste into your AI chat'),
+          () => showToast('Failed to copy')
+        );
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
