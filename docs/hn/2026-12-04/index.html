@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Morning Edition — December 4, 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..900,0..100;1,9..144,300..900,0..100&family=Inter:ital,wght@0,100..900;1,100..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../morning.css?v=26a27ee923">
+</head>
+<body id="top" data-gtd-edition="hn" data-gtd-date="2026-12-04">
+  <header class="masthead">
+    <div class="masthead-nav">
+      <a href="../">Hacker News Calendar</a>
+      <span>&nbsp;·&nbsp;</span>
+      <a href="../../2026-12-04/">GitHub Trending &nbsp;·&nbsp; Dec 4</a>
+      <span>&nbsp;·&nbsp;</span>
+      <a href="classic.html">Classic View</a>
+    </div>
+    <div class="tagline">The Morning Edition</div>
+    <h1 class="frnc">Ten stories, before your coffee.</h1>
+    <div class="issue-line">
+      <span>Vol. I</span>
+      <span>December 4, 2026</span>
+      <span>HN Front Page Digest</span>
+    </div>
+  </header>
+<section class="the-take"><details open><summary>The HN Take</summary><h3 class="take-head">Four</h3><p>A certificate authority&#x27;s private key is supposed to be a very large secret number. The security of much of the web depends on the number being secret and, importantly, very large.</p><p>The affected eMudhra keys did not fully embrace the second requirement:</p><p>&quot;The affected eMudhra keys, however, were small, one of them was simply &#x27;4&#x27;, the others were all small enough to fit into a single byte.&quot;</p><p>Sure. The conventional way to compromise a certificate authority is presumably to infiltrate its systems, steal its signing keys and use them to issue trusted certificates. The less conventional way is to ask whether its private key is 1, then 2, then 3, then 4. This is not so much breaking elliptic-curve cryptography as correctly guessing the world&#x27;s least ambitious password.</p><p>Hanno Bock develops badkeys, a tool for finding insecure cryptographic public keys, so this incident was exactly the sort of thing it was meant to catch. It did not catch it. It came impressively close.</p><p>Eleven months before the incident was discovered, someone filed a badkeys issue proposing a check for elliptic-curve public keys generated from small private values. Bock agreed that this was plausible. He wrote a script generating keys for private values up to 16 on common curves. This meant that he already had the eMudhra private key on his laptop.</p><p>He also had a collection of certificates from CCADB, including the relevant certificate-authority certificates, that he scanned regularly. So he had one list containing the bad private key and another list containing the matching public key. The remaining technical challenge was to compare the lists.</p><p>But simply adding the small keys to a blocklist felt inelegant. Perhaps there was a clever algorithmic approach that could detect a much larger range of small keys. Bock investigated Pollard&#x27;s Kangaroo and Baby Step Giant Step, got diverted by a different class of vulnerable RSA keys, found that some CompleteFTP keys used a private exponent of 65537, and implemented a check for those instead. Cryptographic research is like cleaning your apartment: You begin by looking for the number 4 and three hours later you are reverse-engineering an FTP server.</p><p>Meanwhile Google&#x27;s paranoid_crypto tool already had a Baby Step Giant Step implementation that checked for small elliptic-curve private keys. A researcher calling himself Wayne found a badkeys discussion of paranoid_crypto, ran that tool against the CCADB certificates, and it immediately found the eMudhra keys.</p><p>There is a useful security lesson here about overlapping tools, simple checks and the danger of postponing an ugly fix while searching for an elegant one. There is also a less dignified lesson, which is that one of the most serious possible failures in web cryptography could have been detected by checking whether the secret number was small enough to fit on a restaurant table sign.</p><p>Bock has now added every one-byte private value for common curves to the badkeys blocklist. Sometimes advanced cryptographic defense means checking 256 numbers.</p><h3 class="take-head">Better curves</h3><p>Chrome is preparing for a more sophisticated threat:</p><p>&quot;As of March 15, 2027, Chrome intends to stop trusting Certification Authority (CA) keys using ECDSA P-256.&quot;</p><p>Websites whose certificate chains include a P-256 certificate-authority key will need replacement certificates. Chrome recommends moving toward post-quantum authentication, hybrid ML-KEM key agreement and, eventually, Merkle Tree Certificates.</p><p>This is a different problem from eMudhra&#x27;s. Chrome is worried that future quantum computers could defeat widely used elliptic-curve cryptography. The eMudhra incident involved P-384, a larger curve, and did not require a quantum computer. It required counting to four.</p><p>Both precautions are sensible. The web&#x27;s trust infrastructure must prepare for machines powerful enough to overturn modern cryptography, while also remembering to check that nobody chose the private key from the first page of a children&#x27;s arithmetic book. A better curve does not make 4 more secret.</p><div class="take-sources"><span>Sources</span><ul><li><a href="https://blog.hboeck.de/archives/910-How-I-almost-found-the-eMudhra-d4-Private-Key.html" target="_blank" rel="noopener noreferrer">How I almost found the eMudhra d=4 Private Key</a></li><li><a href="https://blog.google/security/keeping-https-connections-safe-in-chrome/" target="_blank" rel="noopener noreferrer">Keeping HTTPS Connections Safe in Chrome</a></li></ul></div></details></section>
+  <section id="story-1" class="spread arc-caution-tape">
+    <div class="tag">SECURITY ADVISORY</div>
+    <div class="numeral">01</div>
+    <div class="kicker">Key Watch</div>
+    <h2>A Tiny Key Nearly Broke WebPKI</h2>
+    <p class="story-meta">blog.hboeck.de &nbsp;·&nbsp; 119 pts &nbsp;·&nbsp; 24 comments</p>
+    <p class="lede">An eMudhra certificate authority issued ECDSA keys with single-byte private values, including the notorious d=4. The flaw made impersonation feasible—and exposed how much certificate auditing still depends on someone thinking to look.</p>
+    <div class="spread-links"><a class="read-more" href="https://blog.hboeck.de/archives/910-How-I-almost-found-the-eMudhra-d4-Private-Key.html" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="How I almost found the eMudhra d=4 Private Key" data-share-url="https://blog.hboeck.de/archives/910-How-I-almost-found-the-eMudhra-d4-Private-Key.html">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>The article recounts how eMudhra issued trusted WebPKI certificates using disastrously small ECDSA private keys, including one with \(d=4\), making the corresponding keys effectively recoverable and enabling certificate impersonation. Hanno Böck’s badkeys project had proposed detecting such keys and even generated some matching test keys, but he delayed implementing an efficient scan while focusing on other weaknesses, including small RSA private exponents. The certificates were ultimately found when “Wayne” used Google’s paranoid_crypto tool, which applies a Baby Step Giant Step check to CCADB’s certificate collection, and reported them to browser root programs. The incident highlights the importance of systematically auditing certificate-authority keys and illustrates how overlooked tooling features and hindsight can nearly—but not quite—lead to discovering a major WebPKI compromise.</p>
+          </div>
+          <h4>Reader Reactions</h4>
+<p class="camps-framing">The comments largely treat the weak keys as a serious production failure. They debate whether the conspicuously small values suggest a joke or an accidental process error, with the incident report and the pattern across affected keys supporting the latter. Other threads discuss sources for finding weak certificates, tradeoffs between search methods, and parallels with familiar cryptographic failures and near-miss stories.</p>
+<div class="camp"><p class="camp-label"><strong>Accidental failure, not a deliberate joke</strong> &mdash; Several commenters point to the postmortem and the pattern across the affected keys as evidence that a script or process error truncated otherwise valid keys.</p><blockquote>There were 8 affected keys and only one was d=4, all were single-byte values. Very much looks like a byte-truncated value.<cite>hannob</cite></blockquote>
+<blockquote>That’s also what the post mortem said, they crushed the high-order bytes of “quality” keys.<cite>nraynaud</cite></blockquote>
+<blockquote>But the tl;dr is, it was a cock-up due to bad processes, a bug in a script and ignoring some red flags later on.<cite>Liquid_Fire</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>The joke hypothesis</strong> &mdash; Some commenters speculate that an obvious value was used as a joke and accidentally reached production, while another notes that hard-coded pseudo-random values can persist in production systems.</p><blockquote>There&#x27;s a chance some dev did this as a joke of sorts (referring to the comic) and somehow it landed in prod. So it might not even be a coincidence. But we might never find out.<cite>blauditore</cite></blockquote>
+<blockquote>Although &quot;some dev did this as a joke of sorts and somehow it landed in prod&quot; is still true, some years ago I added a get_pseudo_random_number function that returns 4 to at least one application currently running in production, I&#x27;m sure I&#x27;m not alone :)<cite>embedding-shape</cite></blockquote>
+<blockquote>Somebody trying to be funny https://xkcd.com/221/<cite>davbryn2</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Where to look for weak certificates</strong> &mdash; The discussion considers crawling HTTPS servers and distributing checks, then points to Certificate Transparency and CCADB as practical sources for certificates issued by trusted roots, with private or untrusted authorities potentially outside that coverage.</p><blockquote>Would it be feasible to run a crawler that connects to all HTTPS ips on the internet and tries to bruteforce the key with a time budget of a couple of seconds?<cite>fzeindl</cite></blockquote>
+<blockquote>Certificate Transparency makes the crawling unnecessary unless you want to look for keys that are not issued by standard CAs that browsers trust.<cite>tgsovlerkhgsel</cite></blockquote>
+<blockquote>They&#x27;re in CCADB, so that&#x27;s an easy source.<cite>hannob</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Search-method tradeoffs</strong> &mdash; Commenters clarify that the relative efficiency of brute force and Baby Step Giant Step depends on precomputation, lookup costs, and how many keys need to be covered.</p><blockquote>Per the article, the Baby Step Giant Step algorithm is more efficient than bruteforce for small keys.<cite>Retr0id</cite></blockquote>
+<blockquote>It&#x27;s more a tradeoff between how large your blocklist is versus how many keys you want to cover.<cite>hannob</cite></blockquote>
+<blockquote>Ah, what I meant to say was comparing bruteforce-without-lookup to BSGS-with-precomputation - which I suppose was comparing apples to oranges<cite>Retr0id</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Familiar crypto failures and near-miss analogies</strong> &mdash; A few comments connect the incident to other memorable technical stories, including the xkcd number-4 joke, the PS3&#x27;s repeated ECDSA nonce, and the story of wishing someone had thought of traceroute first.</p><blockquote>Reminded me of a story I read long ago, where inventor of ping was &quot;jealous&quot; (jokingly) that he didn&#x27;t think of traceroute.<cite>nopurpose</cite></blockquote>
+<blockquote>Still blows my mind how close to the bone this xkcd got too: https://www.xkcd.com/221/<cite>cobychapple</cite></blockquote>
+<blockquote>Also referenced by fail0verflow when the algebraically recovered the PS3 master private key. As Sony used the same k for each signature. https://youtu.be/LP1t_pzxKyE?t=236<cite>rustyhancock</cite></blockquote></div>
+          <p class="drawer-footer"><a href="#dossier-1">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="story-2" class="spread arc-mint-pattern">
+    <div class="numeral-block">
+      <div class="numeral">02</div>
+    </div>
+    <div class="kicker">System Design</div>
+    <h2>An Operating System Without Threads</h2>
+    <p class="story-meta">timdbg.com &nbsp;·&nbsp; 69 pts &nbsp;·&nbsp; 15 comments</p>
+    <p class="lede">DbgOS replaces shared-memory concurrency with isolated actors, message passing, and bounded handlers. The payoff is unusually clean hot swapping: pause an actor, migrate its state, and load new code without restarting the application.</p>
+    <div class="spread-links"><a class="read-more" href="https://www.timdbg.com/posts/dbgos-actor-model/" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="An OS with no threads: The Actor Model" data-share-url="https://www.timdbg.com/posts/dbgos-actor-model/">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>The article describes DbgOS, a Rust-based experimental operating system that replaces traditional threads with an actor model in which isolated actors communicate only through messages and own their writable state. This design avoids shared-memory races, locks, blocking, and re-entrancy, while using bounded message handlers and Rust async tasks for cooperative concurrency with low idle-memory overhead. Its most significant benefit is safe module-level hot swapping: the OS can pause affected actors, migrate serialized state using schema metadata, and load new code without restarting applications or losing state. The approach requires manually structuring CPU-intensive work to yield and is not proposed as a universal replacement for threads, but it demonstrates how radically different OS assumptions can simplify concurrency and enable live updates.</p>
+          </div>
+          <h4>Reader Reactions</h4>
+<p class="camps-framing">The reaction is mostly curious and engaged, with commenters connecting the design to familiar systems such as Unix processes, event loops, and BEAM. The main tension is whether actor-style isolation and hot swapping offer a meaningful simplification, or whether they shift complexity into message handling, scheduling, and guarantees around real hardware and side effects. Several commenters also use the post to compare architectural traditions or suggest related designs.</p>
+<div class="camp"><p class="camp-label"><strong>Connections to familiar process and actor systems</strong> &mdash; Commenters relate the design to Unix processes and event queues, while another compares its message-handling ergonomics with BEAM.</p><blockquote>Processes are similar to actor model.<cite>vbezhenar</cite></blockquote>
+<blockquote>Yep, and poll(2) (or later select(2)) to coalesce all possible events into one logical event queue.<cite>monocasa</cite></blockquote>
+<blockquote>For me it makes the basic model simpler to hold in my mind and it&#x27;s been a nice learning experience to look at how stuff on the BEAM gets from there to state machines and generic servers and supervisors and so on.<cite>cess11</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Clarifying the concurrency and hardware model</strong> &mdash; A technical exchange explains that actor counts need not track CPU cores and that implementations can schedule many actors over fewer hardware threads. The OS discussed appears single-threaded, while hardware resources can still be contested.</p><blockquote>Typically the number of actors and hardware threads are disconnected and it uses some MxN scheduler.<cite>monocasa</cite></blockquote>
+<blockquote>Though the implementation under discussion here only uses one hardware thread, and looks a lot like the single threaded models like how node wraps libuv.<cite>monocasa</cite></blockquote>
+<blockquote>3) Yep.<cite>monocasa</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Extending actor messaging with ownership transfer</strong> &mdash; One commenter proposes transferring ownership through messages to avoid copying data while preserving isolation and single-writer guarantees.</p><blockquote>You can extend this with &quot;linear type&quot; message passing where you transfer ownership of an object.<cite>tancop</cite></blockquote>
+<blockquote>That avoids physically copying memory and the sender loses write access to enforce the one writer at a time constraint.<cite>tancop</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Related actor-based system with persistence and capabilities</strong> &mdash; A commenter describes a separate actor-based project built around durable state, automatically hibernating applications, and capability-based access.</p><blockquote>You can have thousands and even millions of applications running, they hibernate automatically and only consume CPU when they receive a message.<cite>MarceColl</cite></blockquote>
+<blockquote>A capability is just the address of another actor.<cite>MarceColl</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Questions about correctness and kernel boundaries</strong> &mdash; A commenter raises unanswered questions about safe side effects, time-limited handlers, Linux multithreading, and what the kernel must know about hardware.</p><blockquote>If the actor was in the process of writing a file, what is left of the bytes on disk?<cite>frumiousirc</cite></blockquote>
+<blockquote>Do multi-threaded Linux programs starve the OS?<cite>frumiousirc</cite></blockquote>
+<blockquote>Maybe a follow up post covering these core OS issues?<cite>frumiousirc</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Microkernel debate and communication complexity</strong> &mdash; Commenters connect the design to the monolithic-versus-microkernel debate, noting both the prevalence of hybrid systems and concerns that message passing can shift complexity into communication channels.</p><blockquote>That has already been won, outside BSD/Linux universe, most OSes are hybrid, with tons of userspace processes and drivers, also microkernels have won on the embedded RTOS space.<cite>pjmlp</cite></blockquote>
+<blockquote>Yeah, the thrust of the pushback was something along the lines of &quot;great, your individual modules are small enough to reason about individually, but now you&#x27;ve dumped too much complexity into the communication channels instead&quot;<cite>mrkeen</cite></blockquote>
+<blockquote>message passing was the mechanism underneath the debate, and not the headline afaik.<cite>signa11</cite></blockquote></div>
+          <p class="drawer-footer"><a href="#dossier-2">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="story-3" class="spread arc-midnight">
+    <div class="numeral">03</div>
+    <div class="body">
+      <div class="kicker">// Trust Layer</div>
+      <h2>Chrome Sets a Post-Quantum Deadline</h2>
+      <p class="story-meta">blog.google &nbsp;·&nbsp; 291 pts &nbsp;·&nbsp; 157 comments</p>
+      <p class="lede">Chrome plans to stop trusting certificate-authority keys built on ECDSA P-256 in 2027. Operators must replace affected certificates while the browser ecosystem moves toward hybrid key exchange and post-quantum authentication.</p>
+      <div class="spread-links"><a class="read-more" href="https://blog.google/security/keeping-https-connections-safe-in-chrome/" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="Keeping HTTPS Connections Safe in Chrome" data-share-url="https://blog.google/security/keeping-https-connections-safe-in-chrome/">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>Google says Chrome plans to stop trusting certificate-authority keys using ECDSA P-256 beginning March 15, 2027, meaning affected websites will need replacement TLS certificates from CAs using different keys, preferably aligned with CNSA 1.0. Site operators are urged to inspect their certificate chains, update certificates, move server keys away from P-256, and adopt hybrid post-quantum key agreement such as X25519MLKEM768. The change is part of Chrome’s broader transition toward post-quantum cryptography, including planned support for Merkle Tree Certificates to provide post-quantum authentication. It matters because websites that do not migrate could trigger full-page security warnings in Chrome, while the broader effort aims to protect HTTPS traffic and authentication against future quantum-computing attacks.</p>
+          </div>
+          <h4>Reader Reactions</h4>
+<p class="camps-framing">The discussion centers on uncertainty about whether the move away from P-256 signals a newly practical cryptanalytic weakness, a precautionary post-quantum transition, or an overhyped warning. Commenters also debate the clarity of public messaging, the practical demands of migration, and whether Merkle Tree Certificates (MTCs) are a useful performance measure or a source of lock-in and centralization.</p>
+<div class="camp"><p class="camp-label"><strong>Treat the warning as evidence of a serious weakness</strong> &mdash; Some commenters read the short transition timeline and coordinated warnings as evidence that P-256 or a broader class of public-key systems may have suffered a meaningful cryptanalytic advance, while acknowledging that the details remain unknown.</p><blockquote>The short transition deadline by Chrome puts further weight behind the theory that there is a real problem.<cite>tgsovlerkhgsel</cite></blockquote>
+<blockquote>More evidence in the direction of a material weakening of ECC, bringing 256-bit curves into the danger zone of brute-force crackability.<cite>nr378</cite></blockquote>
+<blockquote>where there is smoke there always is a fire.<cite>mschuster91</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Explain the threat plainly</strong> &mdash; Commenters object to vague public messaging that encourages speculation. They want officials to identify what is affected and describe the risk clearly without necessarily disclosing attack details.</p><blockquote>But damn this is some terrible communication.<cite>mort96</cite></blockquote>
+<blockquote>All these vague statements are just causing panics and dumb people on X claiming that the sky is falling and all security is doomed.<cite>OskarS</cite></blockquote>
+<blockquote>It’s completely stupid how the news about this has been released.<cite>hbcdbff</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Skeptical of the panic or its motives</strong> &mdash; Some commenters doubt that the public evidence justifies the alarm or suspect that hype, institutional interests, or AI marketing are influencing the messaging. Others reject conspiracy theories and point to the breadth of organizations involved.</p><blockquote>The vagueness and players involved stinks of hype marketing..<cite>layoric</cite></blockquote>
+<blockquote>The over reaction has been very silly. I must say I am not trusting ML-KEM and it&#x27;s suspect how NSA is the only agency saying people should switch to pure ML-KEM.<cite>kodoman</cite></blockquote>
+<blockquote>This doesn’t mean the flaw isn’t real but it would explain the vagueness of it all.<cite>jurgenburgen</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Technical calibration and operational migration</strong> &mdash; Technically focused commenters distinguish a reduced security margin from a practical attack and explain algorithm and parameter choices. Others note that certificate transitions can be difficult for organizations and devices that are not easy to update.</p><blockquote>So if a cipher targeted 128 bits of security, and a new attack can be done with 2^120 operations, the cipher is &quot;broken&quot;. But our security margins are so large that many breaks are still infeasible.<cite>BoppreH</cite></blockquote>
+<blockquote>MLKEM-768 is considered good enough (192 bits of security level).<cite>Dagonfly</cite></blockquote>
+<blockquote>It may easy for browser to update the root certificate, but it is difficult in IoT, industrial equipments and car systems.<cite>sogoh</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>MTCs risk lock-in and interoperability</strong> &mdash; Critics argue that tying post-quantum certificates to MTCs creates compatibility burdens for existing software and non-browser clients, while concentrating influence over certificate infrastructure in browser vendors and a small number of providers.</p><blockquote>MTC has nothing to do with PQC. Tying them together is inappropriate in a crisis, especially since MTC ratchets us closer to a centralized internet.<cite>quotemstr</cite></blockquote>
+<blockquote>Totally different format, incompatible with existing software.<cite>buildfocus</cite></blockquote>
+<blockquote>But this sounds as if a core part of the PKI infrastructure will now be a proprietary data feed by browser vendors.<cite>xg15</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>MTCs may be a practical performance trade-off</strong> &mdash; Others argue that MTCs could limit the extra data and latency associated with post-quantum signatures, particularly for mobile users. Some also maintain that browser certificate rules are meant to serve browser security rather than every PKI use case.</p><blockquote>Google wants to avoid adding overhead to initializing connections because that&#x27;s a significant source of latency for mobile clients, the same reason they like technologies like QUIC.<cite>hxtk</cite></blockquote>
+<blockquote>This will lead to packet fragmentation on both TCP and UDP (h3).<cite>cryptonym</cite></blockquote>
+<blockquote>So any argument of &quot;this will improve non-browser uses&quot; will not be convincing to browsers. They view that as a downside.<cite>ketzu</cite></blockquote></div>
+          <p class="drawer-footer"><a href="#dossier-3">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+    </div>
+  </section>
+  <section id="story-4" class="spread arc-notebook">
+    <div class="numeral">04</div>
+    <div class="kicker">Working Life</div>
+    <h2>The Price of Never Looking Foolish</h2>
+    <p class="story-meta">tornikeo.com &nbsp;·&nbsp; 117 pts &nbsp;·&nbsp; 65 comments</p>
+    <p class="lede">A secure intellectual career can also be a shelter from selling, rejection, and visible failure. As AI erodes the value of routine desk work, the essay asks whether avoiding embarrassment is worth surrendering the chance to act amid uncertainty.</p>
+    <div class="spread-links"><a class="read-more" href="https://tornikeo.com/avoiding-embarrassment/" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="Avoiding embarrassment is getting expensive" data-share-url="https://tornikeo.com/avoiding-embarrassment/">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>The article argues that traditional intellectual careers offered not only financial security but also a way to avoid rejection, negotiation, public failure, and personal financial risk. AI is making these desk-based jobs less secure by automating or reducing the value of routine analytical and technical work, forcing workers to reconsider whether avoiding embarrassment is worth the risk of unemployment. It emphasizes that many lucrative opportunities depend less on discovering clever solutions than on executing amid uncertainty, selling, managing relationships, and accepting social or financial consequences. The broader point is that intelligence alone cannot resolve problems shaped by incentives and entrenched interests, so adaptability and willingness to engage with uncomfortable human situations may become more valuable.</p>
+          </div>
+          <h4>Reader Reactions</h4>
+<p class="camps-framing">Commenters differed on whether intellectual careers offer a refuge from selling and public exposure, or whether pay, financial security, and personal fit matter more. Many also argued that technical work already involves rejection and scrutiny. Other threads questioned whether tech is insulated from exploitation and whether AI will make people-facing work safer or more valuable.</p>
+<div class="camp"><p class="camp-label"><strong>Intellectual careers as shelter from exposure</strong> &mdash; Some commenters found the article’s central claim persuasive: technical work can offer a way to earn a living without directly selling, risking personal capital, or facing customers’ rejection.</p><blockquote>No, it is the embarrassment.<cite>bko</cite></blockquote>
+<blockquote>Anyone now can sit at a desk and vibe code an app, but who is willing to make a fool of themselves trying to sell it to real people in the world?<cite>vaskebjorn</cite></blockquote>
+<blockquote>Fear of embarrassment is a huge driver for a lot (most?) people in &quot;intellectual&quot; fields<cite>imeanwhatdoikno</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Risk and livelihood, not embarrassment</strong> &mdash; These commenters considered uncertain income and the risk of losing a livelihood more important than embarrassment when deciding whether to pursue sales or entrepreneurship.</p><blockquote>I do care about being able to pay my rent.<cite>krisoft</cite></blockquote>
+<blockquote>If I wouldn&#x27;t have to do that, or if I could do that despite failing in a business I would eat all the embarrassment in the world.<cite>krisoft</cite></blockquote>
+<blockquote>You don&#x27;t, but the author is ignoring risk. Not starting a business isn&#x27;t just about embarrassment, it&#x27;s about risk and losing your livelihood if you fail.<cite>poopingatwork</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Technical careers are already exposed</strong> &mdash; Many commenters said technical work involves social scrutiny and rejection, including in interviews, meetings, code reviews, and hiring processes.</p><blockquote>There&#x27;s no way for someone to progress as a software engineer without the risk of looking stupid in meetings, code reviews, design docs (writing or asking questions), etc.<cite>xenocratus</cite></blockquote>
+<blockquote>Very smart people are constantly being embarrassed and rejected; I believe most of the audience here would agree.<cite>creaktive</cite></blockquote>
+<blockquote>Yep, exactly. Every role I&#x27;ve interviewed for recently had 4 - 6 interviews minimum.<cite>Uptrenda</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Fit and preference, not avoidance</strong> &mdash; Some commenters said people often choose technical work because it suits their interests and strengths, rather than to avoid social exposure, and saw no reason to switch to a poor-fit role.</p><blockquote>I decided very quickly to get back into being an individual contributor where I could just focus on objective truths: does it function according to spec, how does it perform, etc.<cite>freetime2</cite></blockquote>
+<blockquote>Avoiding embarassment isn&#x27;t really what I&#x27;d call it (though I suppose it&#x27;s part of it), it&#x27;s finding a job that aligned well with my own strengths and weaknesses.<cite>freetime2</cite></blockquote>
+<blockquote>I wanted to become an engineer because I liked doing that.<cite>soon_to_be_sb</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Tech is not insulated from exploitation</strong> &mdash; Some commenters challenged the idea that laptop work avoids complicity in exploitation, pointing to harmful practices in tech firms and the ways work can obscure responsibility.</p><blockquote>Yes, most of us in the laptop class would rather keep the systems of exploitation we participate in out of sight and out of mind, and capitalism has thus far enabled this.<cite>akoboldfrying</cite></blockquote>
+<blockquote>Amazon is world famous for its poor treatment of warehouse workers, the gig economy companies have for years been fighting against workers’ rights, and Meta have helped perpetuate terrible abuses against human rights in places like Burma.<cite>bartread</cite></blockquote>
+<blockquote>Although obviously on a smaller ethical scale than the Holocaust, I think there&#x27;s plenty of that willful blindness in tech these days.<cite>frereubu</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>AI may not leave social work uniquely safe</strong> &mdash; Commenters questioned whether sales and other people-facing tasks will remain valuable as AI advances, while noting that AI may affect workers differently depending on their strengths and how they use it.</p><blockquote>Despite their tendency to deeply apologize, LLMs don’t seem to care very much about avoiding embarrassment.<cite>layer8</cite></blockquote>
+<blockquote>Many of the traits that have previously acted as part of our super powers (giving us workplace value) are likely to become somewhat devalued.<cite>georgemcbay</cite></blockquote>
+<blockquote>I feel like for me, who can be considered &quot;neurodivergent&quot;, AI has seemingly opened me to be able to provide much more value since I feel like I can control AI very well as I use it for what it is and as well as being &quot;hyperfocused&quot; on spending all my time on making it perform and scale.<cite>mewpmewp2</cite></blockquote></div>
+          <p class="drawer-footer"><a href="#dossier-4">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="story-5" class="spread arc-blueprint">
+    <div class="corner tl">+</div><div class="corner tr">+</div>
+    <div class="corner bl">+</div><div class="corner br">+</div>
+    <div class="numeral">05</div>
+    <div class="kicker">Build Log</div>
+    <h2>One Engineer Builds a Physics Tool With AI</h2>
+    <p class="story-meta">drawsolve.com &nbsp;·&nbsp; 641 pts &nbsp;·&nbsp; 312 comments</p>
+    <p class="lede">After leaving Big Tech, James Stryker used coding agents to build DrawSolve, a sketch-to-equation engineering system. The agents supplied implementation volume; architecture, validation, and the judgment to prevent drift remained human work.</p>
+    <div class="spread-links"><a class="read-more" href="https://drawsolve.com/blog/building-with-ai" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="I quit big tech to build with AI" data-share-url="https://drawsolve.com/blog/building-with-ai">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>Mechanical engineer James Stryker describes building DrawSolve, a general engineering physics tool, largely alone with AI coding agents after leaving Big Tech. Over five months, agents helped produce roughly 300,000 lines of code and extensive tests, while a deterministic solver handled mathematical computation and the models translated sketches and natural-language problems into equations. He argues that AI removes routine implementation work but leaves humans responsible for architecture, domain judgment, validation, and preventing drift across many agent sessions. The project’s 89-step pipeline was later reduced to 15 as newer models improved, illustrating both the leverage AI gives individuals and the risk that model advances can quickly obsolete supporting software.</p>
+          </div>
+          <h4>Reader Reactions</h4>
+<p class="camps-framing">Commenters broadly recognized the essay’s account of AI removing routine work while leaving people with more consequential decisions. They debated whether this shift creates manageable new responsibilities or instead brings fatigue, risky changes, and job losses; they also questioned how durable current AI limitations and AI-built products’ advantages will be.</p>
+<div class="camp"><p class="camp-label"><strong>Hard decisions and cognitive fatigue</strong> &mdash; Some commenters said that removing routine tasks can leave a relentless stream of difficult decisions, making the work mentally exhausting. They raised breaks and shorter schedules as possible responses.</p><blockquote>It felt more like having routine tasks removed from my day and being left with nothing but hard decisions.<cite>fathermarz</cite></blockquote>
+<blockquote>For a few weeks after that, my mind actively resists the same kind of problems.<cite>sheepscreek</cite></blockquote>
+<blockquote>I wonder if the answer is that we should move to either shorter workdays or shorter work weeks.<cite>tyre</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Leverage depends on supervision</strong> &mdash; Commenters acknowledged that agents can accelerate implementation, but argued that quality depends on human direction, review, and constraints. They described unnecessary changes and added complexity as reasons not to trust large, opaque outputs.</p><blockquote>You really need to put effort into keeping them on track, and to check their work if you care about the quality of your codebase.<cite>ayaros</cite></blockquote>
+<blockquote>I found that hand writing most code, and letting an agent do a line-by-line review (understand every line, collect evidence, look for any issues) and an architectural review in another session (the same as line by line but for larger decisions) is the best way.<cite>lionkor</cite></blockquote>
+<blockquote>We are having prod issues semi regularly because these massive risky changesets are being created constantly which are too hard to review.<cite>Gigachad</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Jobs are at serious risk</strong> &mdash; Several commenters argued that AI need not perform perfectly to displace workers: employers may accept adequate output or overlook flaws. Some warned that even partial displacement could have serious economic consequences.</p><blockquote>AI is making a lot of people irrelevant.<cite>01100011</cite></blockquote>
+<blockquote>If, as the author suggests, AI has the effect of filtering out tasks that require less intelligence, less insight, or less creativity, and leaving the more demanding tasks, then it stands to reason that people whose natural abilities fall below these levels will necessarily be left competing for an ever-shrinking pool of work.<cite>dare944</cite></blockquote>
+<blockquote>But when it sufficiently replaces even 20% of people in any given career, that&#x27;s already an economic calamity.<cite>georgemcbay</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Roles may evolve rather than disappear</strong> &mdash; Others expected people to remain responsible for priorities, accountability, and checking results, even as the task mix changes. Some viewed that shift as a chance to deliver more value; others described it as a move toward more oversight.</p><blockquote>They&#x27;ve still got to go through each ticket and decide on the priority and investigate the solutions and pick the right one and verify that it works.<cite>crazygringo</cite></blockquote>
+<blockquote>What I think will happen is the glueing will get easier and free up bandwidth to do much more and deliver greater value...<cite>James_Stryker_D</cite></blockquote>
+<blockquote>We hire humans to delegate accountability and come up with new ideas.<cite>sublinear</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Today’s AI limits may not last</strong> &mdash; Commenters challenged predictions based on current model weaknesses, pointing to rapid improvement. Others emphasized that AI remains uneven across tasks, making ordinary assumptions about competence and trust unreliable.</p><blockquote>I&#x27;m always surprised when I read something equivalent to &quot;AI will never do X&quot; with X being a thing done by humans now.<cite>trebaud</cite></blockquote>
+<blockquote>a few years ago, there were far more things that AI agents were unbelievably bad at than there are now.<cite>atleastoptimal</cite></blockquote>
+<blockquote>This matters because your normal assumptions about competency and trust are not reliable when dealing with AI.<cite>tensor</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>The product’s lasting advantage is uncertain</strong> &mdash; Some readers questioned whether an AI-enabled product can remain differentiated when models improve, competitors can reproduce its techniques, or customers can build tailored alternatives themselves.</p><blockquote>A future ai model will have more of that inbuilt knowledge and be able to replicate the work faster and cheaper<cite>SecretDreams</cite></blockquote>
+<blockquote>The next model eats all your edge.<cite>vasco</cite></blockquote>
+<blockquote>My point is, we all now can build the perfect product that our experience and imagination allows, but who is going to buy, when it is so easy to make their own product?<cite>whatever1</cite></blockquote></div>
+          <p class="drawer-footer"><a href="#dossier-5">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="story-6" class="spread arc-stat-hero">
+    <div class="numeral">2–6 months</div>
+    <div class="kicker">N<sup>o</sup> 06 · Model Gap</div>
+    <h2>Open Models Trail the Frontier by Months</h2>
+    <p class="story-meta">sebastianraschka.com &nbsp;·&nbsp; 687 pts &nbsp;·&nbsp; 551 comments</p>
+    <p class="lede">A benchmark comparison puts major open-weight releases two to six months behind proprietary models at equivalent scores. The gap is measurable, though its importance still depends on the task, the benchmark, and whether local control outweighs frontier capability.</p>
+    <div class="spread-links"><a class="read-more" href="https://sebastianraschka.com/blog/2026/how-far-behind-are-open-weight-models.html" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="How far behind are open-weight models?" data-share-url="https://sebastianraschka.com/blog/2026/how-far-behind-are-open-weight-models.html">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>The article measures how far open-weight AI models lag behind proprietary frontier models by comparing their benchmark scores at the time their weights become publicly available with the date a proprietary model first reached the same level. Using the Artificial Analysis Progress Index v1 to keep comparisons consistent over time, it finds that major open releases from May 2024 through December 2026 typically launched two to six months behind. As of December 2026, Kimi K3.1 Pro was roughly three months behind the leading proprietary score, while the leading US open-weight model, Amazon Ergo, was about six months behind. The comparison highlights a meaningful gap in public model access and development speed, while noting that private systems may have achieved these capabilities earlier and that benchmark results depend on the chosen evaluation framework.</p>
+          </div>
+          <h4>Reader Reactions</h4>
+<p class="camps-framing">The discussion considers what benchmark leads mean for real work: some commenters report a substantial capability gap on demanding tasks, while others find open models sufficient for narrower workloads and value their cost and control. Commenters also question whether benchmarks capture differences users experience, debate whether recursive self-improvement makes a temporary lead strategically urgent, and point to deployment systems and future release dynamics as factors that complicate comparisons.</p>
+<div class="camp"><p class="camp-label"><strong>The measured lag may understate the practical capability gap</strong> &mdash; Some commenters say frontier models succeed on demanding coding, research, or other complex work that open models still struggle with. For these users, the difference affects what can be accomplished, not merely speed.</p><blockquote>None of the open-source models so far are able to help me do what I could do with Fable 5.0 six months ago.<cite>jtrn</cite></blockquote>
+<blockquote>Opus 4.5 was the tipping point for me where models started to become useful for work.<cite>Aurornis</cite></blockquote>
+<blockquote>State-of-the-art models from 1 year ago are absolutely useless for that.<cite>amzok</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Open models can be sufficient, with cost and control as added benefits</strong> &mdash; Other commenters find open models capable enough for particular workloads, especially when price, local use, or a suitable harness matters. They note that adequacy depends on the task and the user&#x27;s tolerance for slower or less reliable results.</p><blockquote>In reality 2 year old models are perfectly adequate for certain tasks given the right guardrails.<cite>shermantanktop</cite></blockquote>
+<blockquote>Deepseek with a competent harness gives me output similar to Opus 5.5 for my use cases and is a fraction of the price.<cite>stego-tech</cite></blockquote>
+<blockquote>If your pipeline works on Qwen 3.8:27B, you can just squat on that forever and only have to deal with the surrounding scaffolding to support it.<cite>stego-tech</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Benchmarks are an imperfect guide to useful performance</strong> &mdash; Commenters question whether general-purpose scores represent performance across specific tasks, and point to benchmark gaming and discrepancies between scores and hands-on experience. Some favor evaluations tailored to the intended use case.</p><blockquote>Benchmarks are pretty much useless.<cite>DCKing</cite></blockquote>
+<blockquote>We should all be taking these benchmarks with a grain of salt.<cite>notenchange</cite></blockquote>
+<blockquote>In my opinion general-purpose &quot;score&quot; (which isn&#x27;t even defined in the article) is next to useless for a particular use case.<cite>drillsteps5</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>The urgency of the race depends on whether RSI compounds capability</strong> &mdash; Some commenters argue that a lead could become difficult to overcome if recursive self-improvement accelerates progress. Others see AI-assisted improvement as ordinary technological progress subject to bottlenecks, rather than a guaranteed intelligence explosion.</p><blockquote>If you are behind 6 months it&#x27;s okay, when your competition gets RSI and you don&#x27;t. 6 more months, you will behind 6 years.<cite>segmondy</cite></blockquote>
+<blockquote>There are always blocking points, your AI can improve itself until it can&#x27;t, and then you have to find a way to unblock the situation: human insight, more compute, etc...<cite>GuB-42</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>The deployed system matters alongside the model</strong> &mdash; Commenters say results depend on more than model weights: harnesses, inference speed, context, test-time compute, and hardware all shape what a system can do. They differ on how far extra time or agents can compensate for a weaker model.</p><blockquote>It’s really more about the harness than the model now.<cite>nemo44x</cite></blockquote>
+<blockquote>Once things get interactive, Claude wins hands down on speed alone.<cite>zh3</cite></blockquote>
+<blockquote>Can a weaker base model perform just as well if you give it more time to think and/or spin-up more agents to pounder on the problem?<cite>dachworker</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Future release and resource dynamics make the size of the gap uncertain</strong> &mdash; Commenters debate whether anti-distillation efforts and unequal compute investment will widen the gap, or whether better hardware and continued open releases will help close it. They also note that public releases may not reflect labs&#x27; strongest internal models.</p><blockquote>My gut feeling is that the gap will start to widen as the frontier labs implement more and more anti-distillation measures.<cite>mlmonkey</cite></blockquote>
+<blockquote>This makes it harder to estimate how far behind they are, because it’s hard to predict when they’ll hit that change.<cite>gpt5</cite></blockquote>
+<blockquote>Only true if the labs don&#x27;t figure out anti-distillation.<cite>xvector</cite></blockquote></div>
+          <p class="drawer-footer"><a href="#dossier-6">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="story-7" class="spread arc-product-plate">
+    <div class="product-chip">SPECS</div>
+    <div class="kicker">Product Release</div>
+    <h2>Rex Opens Its Persistent Terminal</h2>
+    <div class="product-rule"></div>
+    <p class="story-meta">superlogical.com &nbsp;·&nbsp; 908 pts &nbsp;·&nbsp; 303 comments</p>
+    <p class="lede">Rex is now available without an invite, offering accountless terminals and multiplexed sessions across desktops, phones, and self-hosted servers. Its APIs let scripts and agents create panes, inspect jobs, and interact with processes without screen scraping.</p>
+    <div class="spread-links"><a class="read-more" href="https://www.superlogical.com/updates/rex-available-to-everyone" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="Rex is now available to everyone" data-share-url="https://www.superlogical.com/updates/rex-available-to-everyone">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>Superlogical has removed the waitlist for Rex, a free, accountless terminal and multiplexer available for macOS, iOS/iPadOS, and self-hosted servers on Linux, Windows, and FreeBSD. Its sessions run on persistent Rex servers, allowing users to reconnect across devices over SSH, Unix sockets, or Tailscale while retaining processes, terminal state, and clipboard access. Rex also provides APIs and CLI tools for scripts and software agents to create panes, monitor jobs, read output, and interact with terminals without screen scraping. After a two-month public beta with nearly 140,000 invitees and extensive bug fixes, the release matters as an open, privacy-focused alternative for managing distributed development workflows, though the native Windows client remains in alpha and a Linux client is planned.</p>
+          </div>
+          <h4>Reader Reactions</h4>
+<p class="camps-framing">Commenters were divided between those who valued Rex’s polished, persistent sessions and agent-driven terminal workflows, and those whose existing tools or richer agent interfaces already fit their needs. Discussion also turned on whether Rex’s broader vision beyond terminals is compelling, how clearly the product is explained, and whether openness and platform coverage affect adoption.</p>
+<div class="camp"><p class="camp-label"><strong>Strong endorsement for seamless sessions</strong> &mdash; Some users praised Rex for making sessions easy to resume across devices and machines, especially for remote work and checking on running agents. Native clients and reduced setup friction made it a compelling replacement for their previous tools.</p><blockquote>I can kick off a command, lock my phone screen, drive to my kid&#x27;s daycare, and my session is right there waiting for me while I wait in line.<cite>eddieroger</cite></blockquote>
+<blockquote>Everything just works!<cite>markusw</cite></blockquote>
+<blockquote>I run Rex client and server on macOS + client on iOS + server on Windows (for windows builds). I switched from Herdr. I just want to say how much I love Rex and can’t wait to see where it goes.<cite>solatic</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Agent-driven terminal workflows</strong> &mdash; Some users found Rex useful as a workspace that agents can operate, including opening tabs, splitting panes, and organizing parallel jobs. For them, this capability can be valuable even before Rex supports non-terminal work.</p><blockquote>Gives Claude code (cli) the ability to launch new Claude instances in a new tab.<cite>theodoretliu</cite></blockquote>
+<blockquote>just having a terminal that my agent can drive is a killer feature by itself<cite>pjm331</cite></blockquote>
+<blockquote>Claude with the Rex skill initialised was able to get it working in about 20 minutes, despite the fact the Rex has no built in support for this feature.<cite>dtj1123</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Existing tools already fit the workflow</strong> &mdash; Some commenters saw Rex as polished but not compelling enough to replace established setups such as tmux, screen, zellij, or mosh. Others preferred competing tools with integrations or interfaces better suited to their workflows.</p><blockquote>So my remote sessions are always persistent due to screen, and the connection is fast due to mosh.<cite>sam_lowry_</cite></blockquote>
+<blockquote>Those other tools have many useful integrations, so stepping back into plain terminal feels like a massive downgrade.<cite>bananaquant</cite></blockquote>
+<blockquote>Moshi just seem like a better solution.<cite>jamesponddotco</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Interested in the broader all-work vision</strong> &mdash; Some commenters were drawn to the idea of managing more than terminals in one persistent workspace, including agents and web-based or GUI resources. Others were interested in that direction while questioning how a terminal-centered product fits into it.</p><blockquote>I am very excited about the “multiplexer for all work” idea (assuming I’ve understood the concept correctly).<cite>antleys</cite></blockquote>
+<blockquote>Like my perfect world would never be opening a terminal, so how does a (admittedly very good terminal) fit in if it&#x27;s not being used as another GUI.<cite>idoma</cite></blockquote>
+<blockquote>I&#x27;m also looking forward to more than Terminal.<cite>stillpointlab</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>The product’s purpose is not yet clear to everyone</strong> &mdash; Some commenters said they could not tell what Rex does or how it differs from a terminal, tmux, or agent-focused tools. They asked for a clearer explanation or demonstrations that show the use case in practice.</p><blockquote>Dumb question: What is this for?<cite>the__alchemist</cite></blockquote>
+<blockquote>I’ve installed Rex, had a poke around, but still don’t “get it”.<cite>hi_hi</cite></blockquote>
+<blockquote>Why am I expected to read a wall of word salad, just to still not understand what&#x27;s going on?<cite>ahmedfromtunis</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Openness and platform coverage are adoption concerns</strong> &mdash; Some users were reluctant to rely on a closed-source terminal-related tool, while others were held back by missing or limited client support for their operating systems. These concerns shaped whether they were willing or able to try Rex.</p><blockquote>Trusting someone with everything I type feels like a significant risk.<cite>naveensrini</cite></blockquote>
+<blockquote>I would&#x27;ve loved to use Rex but gonna continue using Ghostty if Sonama might be unsupported.<cite>Imustaskforhelp</cite></blockquote>
+<blockquote>Hmm no android app?<cite>Trung0246</cite></blockquote></div>
+          <p class="drawer-footer"><a href="#dossier-7">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="story-8" class="spread arc-terminal">
+    <div class="prompt-row">user@morning-edition:~$ cat story_08.md</div>
+    <div class="numeral">08</div>
+    <h2>Memtest86+ Brings NUMA to Memory Tests</h2>
+    <p class="story-meta">github.com &nbsp;·&nbsp; 103 pts &nbsp;·&nbsp; 3 comments</p>
+    <p class="lede">v9.10 adds parallel NUMA-aware testing for multi-socket and multi-node servers. It also expands ECC and memory-controller reporting, while tightening ARM64, USB, firmware, and boot reliability.<span class="cursor"></span></p>
+    <div class="spread-links"><a class="read-more" href="https://github.com/memtest86plus/memtest86plus/releases/tag/v9.10" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="Memtest86+ v9.10 adds NUMA support for multi-socket servers" data-share-url="https://github.com/memtest86plus/memtest86plus/releases/tag/v9.10">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>Memtest86+ v9.10 introduces NUMA support for multi-socket and multi-node servers, allowing memory tests to run in parallel across independent memory ranges and potentially reducing test time by up to twice. It also expands memory-controller reporting and ECC support across older Intel and AMD platforms, while disabling SMT threads by default. The release fixes several ARM64, USB, firmware-boot, and memory-mapping bugs, and includes an EV-signed Windows installer plus a signed x86-64 binary, though its certificate still requires BIOS enrollment. These changes improve testing speed, hardware visibility, compatibility, and boot reliability on modern and legacy systems.</p>
+          </div>
+          <h4>Reader Reactions</h4>
+<p class="camps-framing">The discussion focused on correcting the submission’s title to distinguish Memtest86+ from the separate Memtest86 product, rather than on the release’s technical changes.</p>
+<div class="camp"><p class="camp-label"><strong>Distinguish Memtest86+</strong> &mdash; Commenters clarified that the story concerns the open-source Memtest86+, not the separate Memtest86 product, and that the plus sign was missing from the title.</p><blockquote>Memtest86+ and Memtest86 are two separate products.<cite>mcraiha</cite></blockquote>
+<blockquote>this is Memtest86+ (the open source one)<cite>FiderHi</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Fix the submission title</strong> &mdash; Commenters discussed whether the submitter could edit or resubmit the title; the submitter said it was too late to edit and had contacted HN.</p><blockquote>IIRC the submitter can edit their own submission titles too.<cite>arcanemachiner</cite></blockquote>
+<blockquote>All the submitter has to do is edit their submission title, enter the proper title, and submit it again and HN won&#x27;t interfere.<cite>voxadam</cite></blockquote>
+<blockquote>too late to edit so I emailed hn@ to get it fixed.<cite>FiderHi</cite></blockquote></div>
+          <p class="drawer-footer"><a href="#dossier-8">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="story-9" class="spread arc-academic-drop-cap">
+    <div class="paper-head">
+      <span>Research Desk</span>
+      <span class="numeral-roman">IX</span>
+      <span>noemamag.com</span>
+    </div>
+    <h2>Generative AI Accumulates Intellectual Debt</h2>
+    <p class="story-meta">noemamag.com &nbsp;·&nbsp; 200 pts &nbsp;·&nbsp; 178 comments</p>
+    <div class="cols">
+      <div><p>Polished machine output can conceal a shrinking ability to evaluate, explain, and repair the work beneath it.</p></div>
+      <div><p>The evidence spans students, programmers, clinicians, and researchers, pointing toward a familiar obligation: productivity gains require deliberate verification and repayment.</p><div class="spread-links"><a class="read-more" href="https://www.noemamag.com/intellectual-debt-after-generative-ai/" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="Intellectual Debt After Generative AI" data-share-url="https://www.noemamag.com/intellectual-debt-after-generative-ai/">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>The article argues that generative AI is creating “intellectual debt”: people and institutions increasingly use polished, apparently correct outputs without developing or retaining the understanding needed to evaluate, explain, or repair them. Drawing on the analogy of technical debt, it notes that LLMs can improve short-term productivity and performance, but may reduce learning, independent judgment, and the ability to detect errors, while shifting responsibility away from accountable professionals. Research cited on students, programmers, clinicians, and researchers suggests that AI-assisted success can mask weaker underlying competence and create a cycle of growing dependence. This matters because organizations may pass the costs of unexamined AI decisions onto customers, citizens, and future workers, so AI use must preserve human scrutiny, explainability, accountability, and deliberate repayment through verification and learning.</p>
+          </div>
+          <h4>Reader Reactions</h4>
+<p class="camps-framing">The discussion centers on whether coding is merely implementation that AI can take over, or a practice that develops the understanding needed to make and maintain technical decisions. Many commenters favor delegating bounded or lower-stakes tasks while retaining human direction and review, though they differ on how easy that is and how much competitive pressure rewards greater AI use. Others question whether every lost skill is worth preserving, whether the consequences depend on the domain, or whether human technical competence may matter less as AI advances.</p>
+<div class="camp"><p class="camp-label"><strong>Coding builds understanding</strong> &mdash; Commenters in this camp see programming as a way of thinking through problems, encountering design choices, and developing the mental model needed to evaluate and maintain a system. They worry that delegating implementation can remove some of the practice that builds those abilities.</p><blockquote>By programming, you develop an understanding of the problem and your solution to that problem, and code can be seen as a mere artifact of that.<cite>urxvtcd</cite></blockquote>
+<blockquote>Coding is a process that involves active thinking about the problem, feedback loop and learning.<cite>iillexial</cite></blockquote>
+<blockquote>Still I preferred going through the steps manually because I would also surprise myself by how many decisions I need to take and how many questions would pop up.<cite>sedictious</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Delegate bounded work, retain direction and judgment</strong> &mdash; These commenters see a role for AI in routine implementation while people retain responsibility for architecture, core decisions, and review. They also stress that the acceptable degree of delegation depends on the project&#x27;s stakes and purpose.</p><blockquote>I disagree: I feel like it allows me to spend less time thinking on dumb things like a crud or upgrading a component from v3.x to v4.x, and instead have more time to think about bigger and harder things, architecture, long term, deployment.<cite>gregoriol</cite></blockquote>
+<blockquote>AI is not ready to make technical decisions for airplane software, but in an area where no lifes are on the line and shipping fast is what pays off, as long as it mostly works (like games) - then there is a different standard.<cite>lukan</cite></blockquote>
+<blockquote>It boils down to driving AI, not giving it full control over the thinking, deciding, AND implementing.<cite>submeta</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>AI adoption has economic consequences</strong> &mdash; Commenters disagree over whether avoiding AI risks professional or competitive disadvantage. Some argue that fundamentals remain more valuable and AI proficiency is quick to acquire; others emphasize that employers and competitors may reward increased output.</p><blockquote>There is clear competitive advantage with LLMs, not withstanding cognitive surrender, technical debt or slop-smell.<cite>ak39</cite></blockquote>
+<blockquote>You dont fall behind on AI proficiency but you fall behind on output quantity, and depending on your line of work that can add up quickly.<cite>ObnoxiousProxy</cite></blockquote>
+<blockquote>I firmly believe AI adoption is ridiculously easy compared to most things this hypothetical skillful person has had to learn along the way.<cite>inshortok</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>AI-assisted work can create hidden governance and maintenance costs</strong> &mdash; Some commenters describe AI enabling people to produce systems they do not understand, leaving others to assess, secure, deploy, or maintain the results. Others argue that experienced people can still guide AI-assisted work by asking questions and challenging its output.</p><blockquote>I&#x27;m getting this kind of report from friends: &quot;team X generated a poorly stitched together project that they don&#x27;t understand and now I&#x27;m supposed to make it deployable and safe.&quot;<cite>t43562</cite></blockquote>
+<blockquote>It takes a lot of effort to maintain understanding of the system.<cite>friendzis</cite></blockquote>
+<blockquote>Don&#x27;t just accept what the AI tool tells you. Ask follow up questions. Is this handled. What about that. Challenge everything.<cite>jillesvangurp</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Human technical competence may become less necessary</strong> &mdash; A smaller group sees AI improving rapidly enough that it may outperform people on many coding tasks or reduce the future need for human technical understanding. They frame this as a potentially transformative shift, not simply a temporary productivity aid.</p><blockquote>Now open-weight are better than me on most coding tasks.<cite>maelito</cite></blockquote>
+<blockquote>This summer i had a bit of mental break when I realized that AI beat me in almost every metric in coding even when working on my own code: speed, correctness you name it.<cite>xyzmrm</cite></blockquote>
+<blockquote>Find me some underlying principle that I, as a human with a fixed-intelligence brain, can cling to in a world where intelligence is not uniquely human anymore and grows exponentially.<cite>teekert</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Not all lost knowledge is a loss</strong> &mdash; These commenters question whether every manual skill or technical detail is worth preserving. They distinguish potentially disposable, framework-specific knowledge from more durable understanding, while others note that apparently routine coding can still develop useful judgment.</p><blockquote>Don’t fear losing junk knowledge.<cite>Stitch4223</cite></blockquote>
+<blockquote>It doesn&#x27;t make me a &#x27;non-understander&#x27;, it makes me someone who doesn&#x27;t need to actually write yet another CRUD endpoint to understand it just fine.<cite>Nursie</cite></blockquote>
+<blockquote>Which one is the intellectual work: understanding the customers&#x27; complains and decide what (or whether) to update your app&#x27;s spec? Or remembering the difference between substr() and substring() and able to select the correct one from autocomplete list 50% faster than average person?<cite>raincole</cite></blockquote></div>
+          <p class="drawer-footer"><a href="#dossier-9">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div></div>
+    </div>
+  </section>
+  <section id="story-10" class="spread arc-pastel-playful">
+    <div class="alpha-grid"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span><span>H</span><span>I</span><span>J</span><span>K</span><span>L</span><span>M</span></div>
+    <div class="alpha-grid" style="top: auto; bottom: 0;"><span>N</span><span>O</span><span>P</span><span>Q</span><span>R</span><span>S</span><span>T</span><span>U</span><span>V</span><span>W</span><span>X</span><span>Y</span><span>Z</span></div>
+    <div class="numeral">10</div>
+    <div class="kicker">Local AI</div>
+    <h2>A 748-Billion-Parameter Model Fits One GPU</h2>
+    <p class="story-meta">axel-labs.com &nbsp;·&nbsp; 349 pts &nbsp;·&nbsp; 81 comments</p>
+    <p class="lede">Axel Labs ran an unmodified DeepSeek-V4.1-Flash on a single RTX 4090 by keeping most weights in host memory. The result is a practical demonstration of hybrid inference, where bandwidth and latency—not merely model size—set the limits.</p>
+    <div class="spread-links"><a class="read-more" href="https://axel-labs.com/research/deepseek-v4-1-flash-on-one-rtx-4090" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="Unmodified 748B DeepSeek-v4.1-Flash on one RTX 4090" data-share-url="https://axel-labs.com/research/deepseek-v4-1-flash-on-one-rtx-4090">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>Axel Labs reports running DeepSeek-V4.1-Flash, a 748-billion-parameter model using its original FP8 and MXFP4 weights, on a single RTX 4090 with an AMD EPYC CPU and 468.1 GiB of host RAM. In a recorded SVG-generation test, it achieved 78.76 decode tokens per second, though shorter mixed prompts averaged 42.81 tokens per second, and a 128K-token retrieval task took about 197 seconds before producing an exact answer. The demonstration relies on an engine that keeps most model weights in system memory while using the 24 GB GPU, showing that very large models can be served interactively without a multi-GPU setup. The broader business goal is to develop Axel, a private personal and organizational AI system running on hardware users control, with future testing focused on lower-cost machines and the trade-offs between memory, latency, and throughput.</p>
+          </div>
+          <h4>Reader Reactions</h4>
+<p class="camps-framing">Commenters weighed the engineering achievement of serving an unmodified, very large model against the cost and specialized hardware behind the setup. They also disagreed about practical speed across different workloads, discussed memory movement between GPU, RAM, and storage, and compared the result with other local inference systems.</p>
+<div class="camp"><p class="camp-label"><strong>Hybrid inference is an impressive step</strong> &mdash; Some commenters viewed running the unmodified model on one GPU as a notable engineering result and welcomed progress on local inference.</p><blockquote>Running an unmodified 748B on a single 4090 is an impressive result.<cite>jonasbrunner</cite></blockquote>
+<blockquote>A full 748B model running unmodified on a single 4090 is a genuinely impressive result<cite>antoinegirard</cite></blockquote>
+<blockquote>This is cool and I like that you&#x27;re publishing the results here.<cite>kphorn</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>The headline obscures the real cost</strong> &mdash; Commenters pointed out that the system relies on substantial server RAM and a server-class CPU, making it far more expensive and specialized than an ordinary consumer PC.</p><blockquote>on one RTX 4090 and ~$20k worth of RAM*<cite>bz_bz_bz</cite></blockquote>
+<blockquote>12-channel RAM CPU, so more like $26000 USD these days if we&#x27;re looking at market rates for something like 12 * 48GB DDR5 ECC Registered.<cite>walrus01</cite></blockquote>
+<blockquote>with 500GB RAM, this kind of spec is not a regular consumer PC<cite>jackalBrowseNov</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Useful speed depends on the workload</strong> &mdash; Commenters differed on whether the reported token rates feel responsive enough, and noted that usefulness depends on context length and the intended interaction.</p><blockquote>While you technically use the model expect seconds per token levels of experience.<cite>zeroq</cite></blockquote>
+<blockquote>Depends how interactive you need it to be. But for vibe coding or interactive chat I want &gt;60 tok/s and ideally &gt;100.<cite>teaearlgraycold</cite></blockquote>
+<blockquote>For the fist 500 tokens of context, or when you are already 80k tokens deep?<cite>WarmWash</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Memory hierarchy is a key technical problem</strong> &mdash; Technically focused commenters discussed the bandwidth and latency tradeoffs involved in moving model data among GPU memory, system RAM, and NVMe storage.</p><blockquote>NVMe/PCIe 5.0 devices have a fair amount of race-to-sleep type builtin logic [2] so your replies can get into a really wonky space, just startup lag.<cite>hugmynutus</cite></blockquote>
+<blockquote>The EPYC 9534 in the article support 12-channel DDR5. That&#x27;s around 450GB/sec bandwidth.<cite>Aurornis</cite></blockquote>
+<blockquote>I&#x27;m guessing you can learn to time the DISK-&gt;RAM-&gt;GPU reads to make it feasible, which is probably the end-goal of many local-oriented inference engines.<cite>dietr1ch</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>DIY rigs and alternative platforms offer comparisons</strong> &mdash; Commenters shared experiments on older or unusual hardware and considered other platforms, while recognizing that model, quantization, and workload differences limit direct comparisons.</p><blockquote>This post inspired me to run the new Qwen4 28B (MoE) on my old 6GB 2060, with 64GB of DDR4.<cite>edg5000</cite></blockquote>
+<blockquote>Yeah for local inference Apple is one of the better options.<cite>teaearlgraycold</cite></blockquote>
+<blockquote>Somewhat related, there&#x27;s a PR sitting in the Maya repo that reportedly ran quantized DeepSeek on a single 7900XTX and a bunch of scrap Tesla T10s, with 64GB of DDR4, got 40 tps decode.<cite>ngl999</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Local inference has limits at team scale</strong> &mdash; Some commenters questioned whether a single local machine can match hosted services for parallel sessions and throughput, while acknowledging that cost is not the only consideration.</p><blockquote>you can’t run parallel agent sessions?<cite>inshard</cite></blockquote>
+<blockquote>But I concur there are other benefits outside just cost per token.<cite>ai_users_are_du</cite></blockquote></div>
+          <p class="drawer-footer"><a href="#dossier-10">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="dossier" class="dossier">
+    <div class="dossier-head">
+      <div class="tagline">Appendix</div>
+      <h2>The Dossier</h2>
+      <p class="intro">Full analysis and reactions for today's 10 stories. <a href="#top">↑ Back to the edition</a></p>
+    </div>
+    <article id="dossier-1" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 01 &nbsp;·&nbsp; Caution Tape &nbsp;·&nbsp; Key Watch</div>
+      <h3>How I almost found the eMudhra d=4 Private Key</h3>
+      <p class="dossier-source">
+        <a href="https://blog.hboeck.de/archives/910-How-I-almost-found-the-eMudhra-d4-Private-Key.html" target="_blank" rel="noopener">blog.hboeck.de</a>
+        &nbsp;·&nbsp; 119 pts &nbsp;·&nbsp; 24 comments
+         &nbsp;·&nbsp; <a href='https://news.ycombinator.com/item?id=50758376' target='_blank' rel='noopener'>discussion</a>
+      </p>
+      <h4>Analysis</h4>
+      <p>The article recounts how eMudhra issued trusted WebPKI certificates using disastrously small ECDSA private keys, including one with \(d=4\), making the corresponding keys effectively recoverable and enabling certificate impersonation. Hanno Böck’s badkeys project had proposed detecting such keys and even generated some matching test keys, but he delayed implementing an efficient scan while focusing on other weaknesses, including small RSA private exponents. The certificates were ultimately found when “Wayne” used Google’s paranoid_crypto tool, which applies a Baby Step Giant Step check to CCADB’s certificate collection, and reported them to browser root programs. The incident highlights the importance of systematically auditing certificate-authority keys and illustrates how overlooked tooling features and hindsight can nearly—but not quite—lead to discovering a major WebPKI compromise.</p>
+      <h4>Reader Reactions</h4>
+<p class="camps-framing">The comments largely treat the weak keys as a serious production failure. They debate whether the conspicuously small values suggest a joke or an accidental process error, with the incident report and the pattern across affected keys supporting the latter. Other threads discuss sources for finding weak certificates, tradeoffs between search methods, and parallels with familiar cryptographic failures and near-miss stories.</p>
+<div class="camp"><p class="camp-label"><strong>Accidental failure, not a deliberate joke</strong> &mdash; Several commenters point to the postmortem and the pattern across the affected keys as evidence that a script or process error truncated otherwise valid keys.</p><blockquote>There were 8 affected keys and only one was d=4, all were single-byte values. Very much looks like a byte-truncated value.<cite>hannob</cite></blockquote>
+<blockquote>That’s also what the post mortem said, they crushed the high-order bytes of “quality” keys.<cite>nraynaud</cite></blockquote>
+<blockquote>But the tl;dr is, it was a cock-up due to bad processes, a bug in a script and ignoring some red flags later on.<cite>Liquid_Fire</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>The joke hypothesis</strong> &mdash; Some commenters speculate that an obvious value was used as a joke and accidentally reached production, while another notes that hard-coded pseudo-random values can persist in production systems.</p><blockquote>There&#x27;s a chance some dev did this as a joke of sorts (referring to the comic) and somehow it landed in prod. So it might not even be a coincidence. But we might never find out.<cite>blauditore</cite></blockquote>
+<blockquote>Although &quot;some dev did this as a joke of sorts and somehow it landed in prod&quot; is still true, some years ago I added a get_pseudo_random_number function that returns 4 to at least one application currently running in production, I&#x27;m sure I&#x27;m not alone :)<cite>embedding-shape</cite></blockquote>
+<blockquote>Somebody trying to be funny https://xkcd.com/221/<cite>davbryn2</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Where to look for weak certificates</strong> &mdash; The discussion considers crawling HTTPS servers and distributing checks, then points to Certificate Transparency and CCADB as practical sources for certificates issued by trusted roots, with private or untrusted authorities potentially outside that coverage.</p><blockquote>Would it be feasible to run a crawler that connects to all HTTPS ips on the internet and tries to bruteforce the key with a time budget of a couple of seconds?<cite>fzeindl</cite></blockquote>
+<blockquote>Certificate Transparency makes the crawling unnecessary unless you want to look for keys that are not issued by standard CAs that browsers trust.<cite>tgsovlerkhgsel</cite></blockquote>
+<blockquote>They&#x27;re in CCADB, so that&#x27;s an easy source.<cite>hannob</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Search-method tradeoffs</strong> &mdash; Commenters clarify that the relative efficiency of brute force and Baby Step Giant Step depends on precomputation, lookup costs, and how many keys need to be covered.</p><blockquote>Per the article, the Baby Step Giant Step algorithm is more efficient than bruteforce for small keys.<cite>Retr0id</cite></blockquote>
+<blockquote>It&#x27;s more a tradeoff between how large your blocklist is versus how many keys you want to cover.<cite>hannob</cite></blockquote>
+<blockquote>Ah, what I meant to say was comparing bruteforce-without-lookup to BSGS-with-precomputation - which I suppose was comparing apples to oranges<cite>Retr0id</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Familiar crypto failures and near-miss analogies</strong> &mdash; A few comments connect the incident to other memorable technical stories, including the xkcd number-4 joke, the PS3&#x27;s repeated ECDSA nonce, and the story of wishing someone had thought of traceroute first.</p><blockquote>Reminded me of a story I read long ago, where inventor of ping was &quot;jealous&quot; (jokingly) that he didn&#x27;t think of traceroute.<cite>nopurpose</cite></blockquote>
+<blockquote>Still blows my mind how close to the bone this xkcd got too: https://www.xkcd.com/221/<cite>cobychapple</cite></blockquote>
+<blockquote>Also referenced by fail0verflow when the algebraically recovered the PS3 master private key. As Sony used the same k for each signature. https://youtu.be/LP1t_pzxKyE?t=236<cite>rustyhancock</cite></blockquote></div>
+    </article>
+    <article id="dossier-2" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 02 &nbsp;·&nbsp; Mint Pattern &nbsp;·&nbsp; System Design</div>
+      <h3>An OS with no threads: The Actor Model</h3>
+      <p class="dossier-source">
+        <a href="https://www.timdbg.com/posts/dbgos-actor-model/" target="_blank" rel="noopener">timdbg.com</a>
+        &nbsp;·&nbsp; 69 pts &nbsp;·&nbsp; 15 comments
+         &nbsp;·&nbsp; <a href='https://news.ycombinator.com/item?id=50758542' target='_blank' rel='noopener'>discussion</a>
+      </p>
+      <h4>Analysis</h4>
+      <p>The article describes DbgOS, a Rust-based experimental operating system that replaces traditional threads with an actor model in which isolated actors communicate only through messages and own their writable state. This design avoids shared-memory races, locks, blocking, and re-entrancy, while using bounded message handlers and Rust async tasks for cooperative concurrency with low idle-memory overhead. Its most significant benefit is safe module-level hot swapping: the OS can pause affected actors, migrate serialized state using schema metadata, and load new code without restarting applications or losing state. The approach requires manually structuring CPU-intensive work to yield and is not proposed as a universal replacement for threads, but it demonstrates how radically different OS assumptions can simplify concurrency and enable live updates.</p>
+      <h4>Reader Reactions</h4>
+<p class="camps-framing">The reaction is mostly curious and engaged, with commenters connecting the design to familiar systems such as Unix processes, event loops, and BEAM. The main tension is whether actor-style isolation and hot swapping offer a meaningful simplification, or whether they shift complexity into message handling, scheduling, and guarantees around real hardware and side effects. Several commenters also use the post to compare architectural traditions or suggest related designs.</p>
+<div class="camp"><p class="camp-label"><strong>Connections to familiar process and actor systems</strong> &mdash; Commenters relate the design to Unix processes and event queues, while another compares its message-handling ergonomics with BEAM.</p><blockquote>Processes are similar to actor model.<cite>vbezhenar</cite></blockquote>
+<blockquote>Yep, and poll(2) (or later select(2)) to coalesce all possible events into one logical event queue.<cite>monocasa</cite></blockquote>
+<blockquote>For me it makes the basic model simpler to hold in my mind and it&#x27;s been a nice learning experience to look at how stuff on the BEAM gets from there to state machines and generic servers and supervisors and so on.<cite>cess11</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Clarifying the concurrency and hardware model</strong> &mdash; A technical exchange explains that actor counts need not track CPU cores and that implementations can schedule many actors over fewer hardware threads. The OS discussed appears single-threaded, while hardware resources can still be contested.</p><blockquote>Typically the number of actors and hardware threads are disconnected and it uses some MxN scheduler.<cite>monocasa</cite></blockquote>
+<blockquote>Though the implementation under discussion here only uses one hardware thread, and looks a lot like the single threaded models like how node wraps libuv.<cite>monocasa</cite></blockquote>
+<blockquote>3) Yep.<cite>monocasa</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Extending actor messaging with ownership transfer</strong> &mdash; One commenter proposes transferring ownership through messages to avoid copying data while preserving isolation and single-writer guarantees.</p><blockquote>You can extend this with &quot;linear type&quot; message passing where you transfer ownership of an object.<cite>tancop</cite></blockquote>
+<blockquote>That avoids physically copying memory and the sender loses write access to enforce the one writer at a time constraint.<cite>tancop</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Related actor-based system with persistence and capabilities</strong> &mdash; A commenter describes a separate actor-based project built around durable state, automatically hibernating applications, and capability-based access.</p><blockquote>You can have thousands and even millions of applications running, they hibernate automatically and only consume CPU when they receive a message.<cite>MarceColl</cite></blockquote>
+<blockquote>A capability is just the address of another actor.<cite>MarceColl</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Questions about correctness and kernel boundaries</strong> &mdash; A commenter raises unanswered questions about safe side effects, time-limited handlers, Linux multithreading, and what the kernel must know about hardware.</p><blockquote>If the actor was in the process of writing a file, what is left of the bytes on disk?<cite>frumiousirc</cite></blockquote>
+<blockquote>Do multi-threaded Linux programs starve the OS?<cite>frumiousirc</cite></blockquote>
+<blockquote>Maybe a follow up post covering these core OS issues?<cite>frumiousirc</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Microkernel debate and communication complexity</strong> &mdash; Commenters connect the design to the monolithic-versus-microkernel debate, noting both the prevalence of hybrid systems and concerns that message passing can shift complexity into communication channels.</p><blockquote>That has already been won, outside BSD/Linux universe, most OSes are hybrid, with tons of userspace processes and drivers, also microkernels have won on the embedded RTOS space.<cite>pjmlp</cite></blockquote>
+<blockquote>Yeah, the thrust of the pushback was something along the lines of &quot;great, your individual modules are small enough to reason about individually, but now you&#x27;ve dumped too much complexity into the communication channels instead&quot;<cite>mrkeen</cite></blockquote>
+<blockquote>message passing was the mechanism underneath the debate, and not the headline afaik.<cite>signa11</cite></blockquote></div>
+    </article>
+    <article id="dossier-3" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 03 &nbsp;·&nbsp; Midnight &nbsp;·&nbsp; Trust Layer</div>
+      <h3>Keeping HTTPS Connections Safe in Chrome</h3>
+      <p class="dossier-source">
+        <a href="https://blog.google/security/keeping-https-connections-safe-in-chrome/" target="_blank" rel="noopener">blog.google</a>
+        &nbsp;·&nbsp; 291 pts &nbsp;·&nbsp; 157 comments
+         &nbsp;·&nbsp; <a href='https://news.ycombinator.com/item?id=50756729' target='_blank' rel='noopener'>discussion</a>
+      </p>
+      <h4>Analysis</h4>
+      <p>Google says Chrome plans to stop trusting certificate-authority keys using ECDSA P-256 beginning March 15, 2027, meaning affected websites will need replacement TLS certificates from CAs using different keys, preferably aligned with CNSA 1.0. Site operators are urged to inspect their certificate chains, update certificates, move server keys away from P-256, and adopt hybrid post-quantum key agreement such as X25519MLKEM768. The change is part of Chrome’s broader transition toward post-quantum cryptography, including planned support for Merkle Tree Certificates to provide post-quantum authentication. It matters because websites that do not migrate could trigger full-page security warnings in Chrome, while the broader effort aims to protect HTTPS traffic and authentication against future quantum-computing attacks.</p>
+      <h4>Reader Reactions</h4>
+<p class="camps-framing">The discussion centers on uncertainty about whether the move away from P-256 signals a newly practical cryptanalytic weakness, a precautionary post-quantum transition, or an overhyped warning. Commenters also debate the clarity of public messaging, the practical demands of migration, and whether Merkle Tree Certificates (MTCs) are a useful performance measure or a source of lock-in and centralization.</p>
+<div class="camp"><p class="camp-label"><strong>Treat the warning as evidence of a serious weakness</strong> &mdash; Some commenters read the short transition timeline and coordinated warnings as evidence that P-256 or a broader class of public-key systems may have suffered a meaningful cryptanalytic advance, while acknowledging that the details remain unknown.</p><blockquote>The short transition deadline by Chrome puts further weight behind the theory that there is a real problem.<cite>tgsovlerkhgsel</cite></blockquote>
+<blockquote>More evidence in the direction of a material weakening of ECC, bringing 256-bit curves into the danger zone of brute-force crackability.<cite>nr378</cite></blockquote>
+<blockquote>where there is smoke there always is a fire.<cite>mschuster91</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Explain the threat plainly</strong> &mdash; Commenters object to vague public messaging that encourages speculation. They want officials to identify what is affected and describe the risk clearly without necessarily disclosing attack details.</p><blockquote>But damn this is some terrible communication.<cite>mort96</cite></blockquote>
+<blockquote>All these vague statements are just causing panics and dumb people on X claiming that the sky is falling and all security is doomed.<cite>OskarS</cite></blockquote>
+<blockquote>It’s completely stupid how the news about this has been released.<cite>hbcdbff</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Skeptical of the panic or its motives</strong> &mdash; Some commenters doubt that the public evidence justifies the alarm or suspect that hype, institutional interests, or AI marketing are influencing the messaging. Others reject conspiracy theories and point to the breadth of organizations involved.</p><blockquote>The vagueness and players involved stinks of hype marketing..<cite>layoric</cite></blockquote>
+<blockquote>The over reaction has been very silly. I must say I am not trusting ML-KEM and it&#x27;s suspect how NSA is the only agency saying people should switch to pure ML-KEM.<cite>kodoman</cite></blockquote>
+<blockquote>This doesn’t mean the flaw isn’t real but it would explain the vagueness of it all.<cite>jurgenburgen</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Technical calibration and operational migration</strong> &mdash; Technically focused commenters distinguish a reduced security margin from a practical attack and explain algorithm and parameter choices. Others note that certificate transitions can be difficult for organizations and devices that are not easy to update.</p><blockquote>So if a cipher targeted 128 bits of security, and a new attack can be done with 2^120 operations, the cipher is &quot;broken&quot;. But our security margins are so large that many breaks are still infeasible.<cite>BoppreH</cite></blockquote>
+<blockquote>MLKEM-768 is considered good enough (192 bits of security level).<cite>Dagonfly</cite></blockquote>
+<blockquote>It may easy for browser to update the root certificate, but it is difficult in IoT, industrial equipments and car systems.<cite>sogoh</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>MTCs risk lock-in and interoperability</strong> &mdash; Critics argue that tying post-quantum certificates to MTCs creates compatibility burdens for existing software and non-browser clients, while concentrating influence over certificate infrastructure in browser vendors and a small number of providers.</p><blockquote>MTC has nothing to do with PQC. Tying them together is inappropriate in a crisis, especially since MTC ratchets us closer to a centralized internet.<cite>quotemstr</cite></blockquote>
+<blockquote>Totally different format, incompatible with existing software.<cite>buildfocus</cite></blockquote>
+<blockquote>But this sounds as if a core part of the PKI infrastructure will now be a proprietary data feed by browser vendors.<cite>xg15</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>MTCs may be a practical performance trade-off</strong> &mdash; Others argue that MTCs could limit the extra data and latency associated with post-quantum signatures, particularly for mobile users. Some also maintain that browser certificate rules are meant to serve browser security rather than every PKI use case.</p><blockquote>Google wants to avoid adding overhead to initializing connections because that&#x27;s a significant source of latency for mobile clients, the same reason they like technologies like QUIC.<cite>hxtk</cite></blockquote>
+<blockquote>This will lead to packet fragmentation on both TCP and UDP (h3).<cite>cryptonym</cite></blockquote>
+<blockquote>So any argument of &quot;this will improve non-browser uses&quot; will not be convincing to browsers. They view that as a downside.<cite>ketzu</cite></blockquote></div>
+    </article>
+    <article id="dossier-4" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 04 &nbsp;·&nbsp; Notebook &nbsp;·&nbsp; Working Life</div>
+      <h3>Avoiding embarrassment is getting expensive</h3>
+      <p class="dossier-source">
+        <a href="https://tornikeo.com/avoiding-embarrassment/" target="_blank" rel="noopener">tornikeo.com</a>
+        &nbsp;·&nbsp; 117 pts &nbsp;·&nbsp; 65 comments
+         &nbsp;·&nbsp; <a href='https://news.ycombinator.com/item?id=50757548' target='_blank' rel='noopener'>discussion</a>
+      </p>
+      <h4>Analysis</h4>
+      <p>The article argues that traditional intellectual careers offered not only financial security but also a way to avoid rejection, negotiation, public failure, and personal financial risk. AI is making these desk-based jobs less secure by automating or reducing the value of routine analytical and technical work, forcing workers to reconsider whether avoiding embarrassment is worth the risk of unemployment. It emphasizes that many lucrative opportunities depend less on discovering clever solutions than on executing amid uncertainty, selling, managing relationships, and accepting social or financial consequences. The broader point is that intelligence alone cannot resolve problems shaped by incentives and entrenched interests, so adaptability and willingness to engage with uncomfortable human situations may become more valuable.</p>
+      <h4>Reader Reactions</h4>
+<p class="camps-framing">Commenters differed on whether intellectual careers offer a refuge from selling and public exposure, or whether pay, financial security, and personal fit matter more. Many also argued that technical work already involves rejection and scrutiny. Other threads questioned whether tech is insulated from exploitation and whether AI will make people-facing work safer or more valuable.</p>
+<div class="camp"><p class="camp-label"><strong>Intellectual careers as shelter from exposure</strong> &mdash; Some commenters found the article’s central claim persuasive: technical work can offer a way to earn a living without directly selling, risking personal capital, or facing customers’ rejection.</p><blockquote>No, it is the embarrassment.<cite>bko</cite></blockquote>
+<blockquote>Anyone now can sit at a desk and vibe code an app, but who is willing to make a fool of themselves trying to sell it to real people in the world?<cite>vaskebjorn</cite></blockquote>
+<blockquote>Fear of embarrassment is a huge driver for a lot (most?) people in &quot;intellectual&quot; fields<cite>imeanwhatdoikno</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Risk and livelihood, not embarrassment</strong> &mdash; These commenters considered uncertain income and the risk of losing a livelihood more important than embarrassment when deciding whether to pursue sales or entrepreneurship.</p><blockquote>I do care about being able to pay my rent.<cite>krisoft</cite></blockquote>
+<blockquote>If I wouldn&#x27;t have to do that, or if I could do that despite failing in a business I would eat all the embarrassment in the world.<cite>krisoft</cite></blockquote>
+<blockquote>You don&#x27;t, but the author is ignoring risk. Not starting a business isn&#x27;t just about embarrassment, it&#x27;s about risk and losing your livelihood if you fail.<cite>poopingatwork</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Technical careers are already exposed</strong> &mdash; Many commenters said technical work involves social scrutiny and rejection, including in interviews, meetings, code reviews, and hiring processes.</p><blockquote>There&#x27;s no way for someone to progress as a software engineer without the risk of looking stupid in meetings, code reviews, design docs (writing or asking questions), etc.<cite>xenocratus</cite></blockquote>
+<blockquote>Very smart people are constantly being embarrassed and rejected; I believe most of the audience here would agree.<cite>creaktive</cite></blockquote>
+<blockquote>Yep, exactly. Every role I&#x27;ve interviewed for recently had 4 - 6 interviews minimum.<cite>Uptrenda</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Fit and preference, not avoidance</strong> &mdash; Some commenters said people often choose technical work because it suits their interests and strengths, rather than to avoid social exposure, and saw no reason to switch to a poor-fit role.</p><blockquote>I decided very quickly to get back into being an individual contributor where I could just focus on objective truths: does it function according to spec, how does it perform, etc.<cite>freetime2</cite></blockquote>
+<blockquote>Avoiding embarassment isn&#x27;t really what I&#x27;d call it (though I suppose it&#x27;s part of it), it&#x27;s finding a job that aligned well with my own strengths and weaknesses.<cite>freetime2</cite></blockquote>
+<blockquote>I wanted to become an engineer because I liked doing that.<cite>soon_to_be_sb</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Tech is not insulated from exploitation</strong> &mdash; Some commenters challenged the idea that laptop work avoids complicity in exploitation, pointing to harmful practices in tech firms and the ways work can obscure responsibility.</p><blockquote>Yes, most of us in the laptop class would rather keep the systems of exploitation we participate in out of sight and out of mind, and capitalism has thus far enabled this.<cite>akoboldfrying</cite></blockquote>
+<blockquote>Amazon is world famous for its poor treatment of warehouse workers, the gig economy companies have for years been fighting against workers’ rights, and Meta have helped perpetuate terrible abuses against human rights in places like Burma.<cite>bartread</cite></blockquote>
+<blockquote>Although obviously on a smaller ethical scale than the Holocaust, I think there&#x27;s plenty of that willful blindness in tech these days.<cite>frereubu</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>AI may not leave social work uniquely safe</strong> &mdash; Commenters questioned whether sales and other people-facing tasks will remain valuable as AI advances, while noting that AI may affect workers differently depending on their strengths and how they use it.</p><blockquote>Despite their tendency to deeply apologize, LLMs don’t seem to care very much about avoiding embarrassment.<cite>layer8</cite></blockquote>
+<blockquote>Many of the traits that have previously acted as part of our super powers (giving us workplace value) are likely to become somewhat devalued.<cite>georgemcbay</cite></blockquote>
+<blockquote>I feel like for me, who can be considered &quot;neurodivergent&quot;, AI has seemingly opened me to be able to provide much more value since I feel like I can control AI very well as I use it for what it is and as well as being &quot;hyperfocused&quot; on spending all my time on making it perform and scale.<cite>mewpmewp2</cite></blockquote></div>
+    </article>
+    <article id="dossier-5" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 05 &nbsp;·&nbsp; Blueprint &nbsp;·&nbsp; Build Log</div>
+      <h3>I quit big tech to build with AI</h3>
+      <p class="dossier-source">
+        <a href="https://drawsolve.com/blog/building-with-ai" target="_blank" rel="noopener">drawsolve.com</a>
+        &nbsp;·&nbsp; 641 pts &nbsp;·&nbsp; 312 comments
+         &nbsp;·&nbsp; <a href='https://news.ycombinator.com/item?id=50754860' target='_blank' rel='noopener'>discussion</a>
+      </p>
+      <h4>Analysis</h4>
+      <p>Mechanical engineer James Stryker describes building DrawSolve, a general engineering physics tool, largely alone with AI coding agents after leaving Big Tech. Over five months, agents helped produce roughly 300,000 lines of code and extensive tests, while a deterministic solver handled mathematical computation and the models translated sketches and natural-language problems into equations. He argues that AI removes routine implementation work but leaves humans responsible for architecture, domain judgment, validation, and preventing drift across many agent sessions. The project’s 89-step pipeline was later reduced to 15 as newer models improved, illustrating both the leverage AI gives individuals and the risk that model advances can quickly obsolete supporting software.</p>
+      <h4>Reader Reactions</h4>
+<p class="camps-framing">Commenters broadly recognized the essay’s account of AI removing routine work while leaving people with more consequential decisions. They debated whether this shift creates manageable new responsibilities or instead brings fatigue, risky changes, and job losses; they also questioned how durable current AI limitations and AI-built products’ advantages will be.</p>
+<div class="camp"><p class="camp-label"><strong>Hard decisions and cognitive fatigue</strong> &mdash; Some commenters said that removing routine tasks can leave a relentless stream of difficult decisions, making the work mentally exhausting. They raised breaks and shorter schedules as possible responses.</p><blockquote>It felt more like having routine tasks removed from my day and being left with nothing but hard decisions.<cite>fathermarz</cite></blockquote>
+<blockquote>For a few weeks after that, my mind actively resists the same kind of problems.<cite>sheepscreek</cite></blockquote>
+<blockquote>I wonder if the answer is that we should move to either shorter workdays or shorter work weeks.<cite>tyre</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Leverage depends on supervision</strong> &mdash; Commenters acknowledged that agents can accelerate implementation, but argued that quality depends on human direction, review, and constraints. They described unnecessary changes and added complexity as reasons not to trust large, opaque outputs.</p><blockquote>You really need to put effort into keeping them on track, and to check their work if you care about the quality of your codebase.<cite>ayaros</cite></blockquote>
+<blockquote>I found that hand writing most code, and letting an agent do a line-by-line review (understand every line, collect evidence, look for any issues) and an architectural review in another session (the same as line by line but for larger decisions) is the best way.<cite>lionkor</cite></blockquote>
+<blockquote>We are having prod issues semi regularly because these massive risky changesets are being created constantly which are too hard to review.<cite>Gigachad</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Jobs are at serious risk</strong> &mdash; Several commenters argued that AI need not perform perfectly to displace workers: employers may accept adequate output or overlook flaws. Some warned that even partial displacement could have serious economic consequences.</p><blockquote>AI is making a lot of people irrelevant.<cite>01100011</cite></blockquote>
+<blockquote>If, as the author suggests, AI has the effect of filtering out tasks that require less intelligence, less insight, or less creativity, and leaving the more demanding tasks, then it stands to reason that people whose natural abilities fall below these levels will necessarily be left competing for an ever-shrinking pool of work.<cite>dare944</cite></blockquote>
+<blockquote>But when it sufficiently replaces even 20% of people in any given career, that&#x27;s already an economic calamity.<cite>georgemcbay</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Roles may evolve rather than disappear</strong> &mdash; Others expected people to remain responsible for priorities, accountability, and checking results, even as the task mix changes. Some viewed that shift as a chance to deliver more value; others described it as a move toward more oversight.</p><blockquote>They&#x27;ve still got to go through each ticket and decide on the priority and investigate the solutions and pick the right one and verify that it works.<cite>crazygringo</cite></blockquote>
+<blockquote>What I think will happen is the glueing will get easier and free up bandwidth to do much more and deliver greater value...<cite>James_Stryker_D</cite></blockquote>
+<blockquote>We hire humans to delegate accountability and come up with new ideas.<cite>sublinear</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Today’s AI limits may not last</strong> &mdash; Commenters challenged predictions based on current model weaknesses, pointing to rapid improvement. Others emphasized that AI remains uneven across tasks, making ordinary assumptions about competence and trust unreliable.</p><blockquote>I&#x27;m always surprised when I read something equivalent to &quot;AI will never do X&quot; with X being a thing done by humans now.<cite>trebaud</cite></blockquote>
+<blockquote>a few years ago, there were far more things that AI agents were unbelievably bad at than there are now.<cite>atleastoptimal</cite></blockquote>
+<blockquote>This matters because your normal assumptions about competency and trust are not reliable when dealing with AI.<cite>tensor</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>The product’s lasting advantage is uncertain</strong> &mdash; Some readers questioned whether an AI-enabled product can remain differentiated when models improve, competitors can reproduce its techniques, or customers can build tailored alternatives themselves.</p><blockquote>A future ai model will have more of that inbuilt knowledge and be able to replicate the work faster and cheaper<cite>SecretDreams</cite></blockquote>
+<blockquote>The next model eats all your edge.<cite>vasco</cite></blockquote>
+<blockquote>My point is, we all now can build the perfect product that our experience and imagination allows, but who is going to buy, when it is so easy to make their own product?<cite>whatever1</cite></blockquote></div>
+    </article>
+    <article id="dossier-6" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 06 &nbsp;·&nbsp; Stat Hero &nbsp;·&nbsp; Model Gap</div>
+      <h3>How far behind are open-weight models?</h3>
+      <p class="dossier-source">
+        <a href="https://sebastianraschka.com/blog/2026/how-far-behind-are-open-weight-models.html" target="_blank" rel="noopener">sebastianraschka.com</a>
+        &nbsp;·&nbsp; 687 pts &nbsp;·&nbsp; 551 comments
+         &nbsp;·&nbsp; <a href='https://news.ycombinator.com/item?id=50748168' target='_blank' rel='noopener'>discussion</a>
+      </p>
+      <h4>Analysis</h4>
+      <p>The article measures how far open-weight AI models lag behind proprietary frontier models by comparing their benchmark scores at the time their weights become publicly available with the date a proprietary model first reached the same level. Using the Artificial Analysis Progress Index v1 to keep comparisons consistent over time, it finds that major open releases from May 2024 through December 2026 typically launched two to six months behind. As of December 2026, Kimi K3.1 Pro was roughly three months behind the leading proprietary score, while the leading US open-weight model, Amazon Ergo, was about six months behind. The comparison highlights a meaningful gap in public model access and development speed, while noting that private systems may have achieved these capabilities earlier and that benchmark results depend on the chosen evaluation framework.</p>
+      <h4>Reader Reactions</h4>
+<p class="camps-framing">The discussion considers what benchmark leads mean for real work: some commenters report a substantial capability gap on demanding tasks, while others find open models sufficient for narrower workloads and value their cost and control. Commenters also question whether benchmarks capture differences users experience, debate whether recursive self-improvement makes a temporary lead strategically urgent, and point to deployment systems and future release dynamics as factors that complicate comparisons.</p>
+<div class="camp"><p class="camp-label"><strong>The measured lag may understate the practical capability gap</strong> &mdash; Some commenters say frontier models succeed on demanding coding, research, or other complex work that open models still struggle with. For these users, the difference affects what can be accomplished, not merely speed.</p><blockquote>None of the open-source models so far are able to help me do what I could do with Fable 5.0 six months ago.<cite>jtrn</cite></blockquote>
+<blockquote>Opus 4.5 was the tipping point for me where models started to become useful for work.<cite>Aurornis</cite></blockquote>
+<blockquote>State-of-the-art models from 1 year ago are absolutely useless for that.<cite>amzok</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Open models can be sufficient, with cost and control as added benefits</strong> &mdash; Other commenters find open models capable enough for particular workloads, especially when price, local use, or a suitable harness matters. They note that adequacy depends on the task and the user&#x27;s tolerance for slower or less reliable results.</p><blockquote>In reality 2 year old models are perfectly adequate for certain tasks given the right guardrails.<cite>shermantanktop</cite></blockquote>
+<blockquote>Deepseek with a competent harness gives me output similar to Opus 5.5 for my use cases and is a fraction of the price.<cite>stego-tech</cite></blockquote>
+<blockquote>If your pipeline works on Qwen 3.8:27B, you can just squat on that forever and only have to deal with the surrounding scaffolding to support it.<cite>stego-tech</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Benchmarks are an imperfect guide to useful performance</strong> &mdash; Commenters question whether general-purpose scores represent performance across specific tasks, and point to benchmark gaming and discrepancies between scores and hands-on experience. Some favor evaluations tailored to the intended use case.</p><blockquote>Benchmarks are pretty much useless.<cite>DCKing</cite></blockquote>
+<blockquote>We should all be taking these benchmarks with a grain of salt.<cite>notenchange</cite></blockquote>
+<blockquote>In my opinion general-purpose &quot;score&quot; (which isn&#x27;t even defined in the article) is next to useless for a particular use case.<cite>drillsteps5</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>The urgency of the race depends on whether RSI compounds capability</strong> &mdash; Some commenters argue that a lead could become difficult to overcome if recursive self-improvement accelerates progress. Others see AI-assisted improvement as ordinary technological progress subject to bottlenecks, rather than a guaranteed intelligence explosion.</p><blockquote>If you are behind 6 months it&#x27;s okay, when your competition gets RSI and you don&#x27;t. 6 more months, you will behind 6 years.<cite>segmondy</cite></blockquote>
+<blockquote>There are always blocking points, your AI can improve itself until it can&#x27;t, and then you have to find a way to unblock the situation: human insight, more compute, etc...<cite>GuB-42</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>The deployed system matters alongside the model</strong> &mdash; Commenters say results depend on more than model weights: harnesses, inference speed, context, test-time compute, and hardware all shape what a system can do. They differ on how far extra time or agents can compensate for a weaker model.</p><blockquote>It’s really more about the harness than the model now.<cite>nemo44x</cite></blockquote>
+<blockquote>Once things get interactive, Claude wins hands down on speed alone.<cite>zh3</cite></blockquote>
+<blockquote>Can a weaker base model perform just as well if you give it more time to think and/or spin-up more agents to pounder on the problem?<cite>dachworker</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Future release and resource dynamics make the size of the gap uncertain</strong> &mdash; Commenters debate whether anti-distillation efforts and unequal compute investment will widen the gap, or whether better hardware and continued open releases will help close it. They also note that public releases may not reflect labs&#x27; strongest internal models.</p><blockquote>My gut feeling is that the gap will start to widen as the frontier labs implement more and more anti-distillation measures.<cite>mlmonkey</cite></blockquote>
+<blockquote>This makes it harder to estimate how far behind they are, because it’s hard to predict when they’ll hit that change.<cite>gpt5</cite></blockquote>
+<blockquote>Only true if the labs don&#x27;t figure out anti-distillation.<cite>xvector</cite></blockquote></div>
+    </article>
+    <article id="dossier-7" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 07 &nbsp;·&nbsp; Product Plate &nbsp;·&nbsp; Product Release</div>
+      <h3>Rex is now available to everyone</h3>
+      <p class="dossier-source">
+        <a href="https://www.superlogical.com/updates/rex-available-to-everyone" target="_blank" rel="noopener">superlogical.com</a>
+        &nbsp;·&nbsp; 908 pts &nbsp;·&nbsp; 303 comments
+         &nbsp;·&nbsp; <a href='https://news.ycombinator.com/item?id=50749139' target='_blank' rel='noopener'>discussion</a>
+      </p>
+      <h4>Analysis</h4>
+      <p>Superlogical has removed the waitlist for Rex, a free, accountless terminal and multiplexer available for macOS, iOS/iPadOS, and self-hosted servers on Linux, Windows, and FreeBSD. Its sessions run on persistent Rex servers, allowing users to reconnect across devices over SSH, Unix sockets, or Tailscale while retaining processes, terminal state, and clipboard access. Rex also provides APIs and CLI tools for scripts and software agents to create panes, monitor jobs, read output, and interact with terminals without screen scraping. After a two-month public beta with nearly 140,000 invitees and extensive bug fixes, the release matters as an open, privacy-focused alternative for managing distributed development workflows, though the native Windows client remains in alpha and a Linux client is planned.</p>
+      <h4>Reader Reactions</h4>
+<p class="camps-framing">Commenters were divided between those who valued Rex’s polished, persistent sessions and agent-driven terminal workflows, and those whose existing tools or richer agent interfaces already fit their needs. Discussion also turned on whether Rex’s broader vision beyond terminals is compelling, how clearly the product is explained, and whether openness and platform coverage affect adoption.</p>
+<div class="camp"><p class="camp-label"><strong>Strong endorsement for seamless sessions</strong> &mdash; Some users praised Rex for making sessions easy to resume across devices and machines, especially for remote work and checking on running agents. Native clients and reduced setup friction made it a compelling replacement for their previous tools.</p><blockquote>I can kick off a command, lock my phone screen, drive to my kid&#x27;s daycare, and my session is right there waiting for me while I wait in line.<cite>eddieroger</cite></blockquote>
+<blockquote>Everything just works!<cite>markusw</cite></blockquote>
+<blockquote>I run Rex client and server on macOS + client on iOS + server on Windows (for windows builds). I switched from Herdr. I just want to say how much I love Rex and can’t wait to see where it goes.<cite>solatic</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Agent-driven terminal workflows</strong> &mdash; Some users found Rex useful as a workspace that agents can operate, including opening tabs, splitting panes, and organizing parallel jobs. For them, this capability can be valuable even before Rex supports non-terminal work.</p><blockquote>Gives Claude code (cli) the ability to launch new Claude instances in a new tab.<cite>theodoretliu</cite></blockquote>
+<blockquote>just having a terminal that my agent can drive is a killer feature by itself<cite>pjm331</cite></blockquote>
+<blockquote>Claude with the Rex skill initialised was able to get it working in about 20 minutes, despite the fact the Rex has no built in support for this feature.<cite>dtj1123</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Existing tools already fit the workflow</strong> &mdash; Some commenters saw Rex as polished but not compelling enough to replace established setups such as tmux, screen, zellij, or mosh. Others preferred competing tools with integrations or interfaces better suited to their workflows.</p><blockquote>So my remote sessions are always persistent due to screen, and the connection is fast due to mosh.<cite>sam_lowry_</cite></blockquote>
+<blockquote>Those other tools have many useful integrations, so stepping back into plain terminal feels like a massive downgrade.<cite>bananaquant</cite></blockquote>
+<blockquote>Moshi just seem like a better solution.<cite>jamesponddotco</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Interested in the broader all-work vision</strong> &mdash; Some commenters were drawn to the idea of managing more than terminals in one persistent workspace, including agents and web-based or GUI resources. Others were interested in that direction while questioning how a terminal-centered product fits into it.</p><blockquote>I am very excited about the “multiplexer for all work” idea (assuming I’ve understood the concept correctly).<cite>antleys</cite></blockquote>
+<blockquote>Like my perfect world would never be opening a terminal, so how does a (admittedly very good terminal) fit in if it&#x27;s not being used as another GUI.<cite>idoma</cite></blockquote>
+<blockquote>I&#x27;m also looking forward to more than Terminal.<cite>stillpointlab</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>The product’s purpose is not yet clear to everyone</strong> &mdash; Some commenters said they could not tell what Rex does or how it differs from a terminal, tmux, or agent-focused tools. They asked for a clearer explanation or demonstrations that show the use case in practice.</p><blockquote>Dumb question: What is this for?<cite>the__alchemist</cite></blockquote>
+<blockquote>I’ve installed Rex, had a poke around, but still don’t “get it”.<cite>hi_hi</cite></blockquote>
+<blockquote>Why am I expected to read a wall of word salad, just to still not understand what&#x27;s going on?<cite>ahmedfromtunis</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Openness and platform coverage are adoption concerns</strong> &mdash; Some users were reluctant to rely on a closed-source terminal-related tool, while others were held back by missing or limited client support for their operating systems. These concerns shaped whether they were willing or able to try Rex.</p><blockquote>Trusting someone with everything I type feels like a significant risk.<cite>naveensrini</cite></blockquote>
+<blockquote>I would&#x27;ve loved to use Rex but gonna continue using Ghostty if Sonama might be unsupported.<cite>Imustaskforhelp</cite></blockquote>
+<blockquote>Hmm no android app?<cite>Trung0246</cite></blockquote></div>
+    </article>
+    <article id="dossier-8" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 08 &nbsp;·&nbsp; Terminal &nbsp;·&nbsp; Release Notes</div>
+      <h3>Memtest86+ v9.10 adds NUMA support for multi-socket servers</h3>
+      <p class="dossier-source">
+        <a href="https://github.com/memtest86plus/memtest86plus/releases/tag/v9.10" target="_blank" rel="noopener">github.com</a>
+        &nbsp;·&nbsp; 103 pts &nbsp;·&nbsp; 3 comments
+         &nbsp;·&nbsp; <a href='https://news.ycombinator.com/item?id=50756380' target='_blank' rel='noopener'>discussion</a>
+      </p>
+      <h4>Analysis</h4>
+      <p>Memtest86+ v9.10 introduces NUMA support for multi-socket and multi-node servers, allowing memory tests to run in parallel across independent memory ranges and potentially reducing test time by up to twice. It also expands memory-controller reporting and ECC support across older Intel and AMD platforms, while disabling SMT threads by default. The release fixes several ARM64, USB, firmware-boot, and memory-mapping bugs, and includes an EV-signed Windows installer plus a signed x86-64 binary, though its certificate still requires BIOS enrollment. These changes improve testing speed, hardware visibility, compatibility, and boot reliability on modern and legacy systems.</p>
+      <h4>Reader Reactions</h4>
+<p class="camps-framing">The discussion focused on correcting the submission’s title to distinguish Memtest86+ from the separate Memtest86 product, rather than on the release’s technical changes.</p>
+<div class="camp"><p class="camp-label"><strong>Distinguish Memtest86+</strong> &mdash; Commenters clarified that the story concerns the open-source Memtest86+, not the separate Memtest86 product, and that the plus sign was missing from the title.</p><blockquote>Memtest86+ and Memtest86 are two separate products.<cite>mcraiha</cite></blockquote>
+<blockquote>this is Memtest86+ (the open source one)<cite>FiderHi</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Fix the submission title</strong> &mdash; Commenters discussed whether the submitter could edit or resubmit the title; the submitter said it was too late to edit and had contacted HN.</p><blockquote>IIRC the submitter can edit their own submission titles too.<cite>arcanemachiner</cite></blockquote>
+<blockquote>All the submitter has to do is edit their submission title, enter the proper title, and submit it again and HN won&#x27;t interfere.<cite>voxadam</cite></blockquote>
+<blockquote>too late to edit so I emailed hn@ to get it fixed.<cite>FiderHi</cite></blockquote></div>
+    </article>
+    <article id="dossier-9" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 09 &nbsp;·&nbsp; Academic &nbsp;·&nbsp; Research Desk</div>
+      <h3>Intellectual Debt After Generative AI</h3>
+      <p class="dossier-source">
+        <a href="https://www.noemamag.com/intellectual-debt-after-generative-ai/" target="_blank" rel="noopener">noemamag.com</a>
+        &nbsp;·&nbsp; 200 pts &nbsp;·&nbsp; 178 comments
+         &nbsp;·&nbsp; <a href='https://news.ycombinator.com/item?id=50757517' target='_blank' rel='noopener'>discussion</a>
+      </p>
+      <h4>Analysis</h4>
+      <p>The article argues that generative AI is creating “intellectual debt”: people and institutions increasingly use polished, apparently correct outputs without developing or retaining the understanding needed to evaluate, explain, or repair them. Drawing on the analogy of technical debt, it notes that LLMs can improve short-term productivity and performance, but may reduce learning, independent judgment, and the ability to detect errors, while shifting responsibility away from accountable professionals. Research cited on students, programmers, clinicians, and researchers suggests that AI-assisted success can mask weaker underlying competence and create a cycle of growing dependence. This matters because organizations may pass the costs of unexamined AI decisions onto customers, citizens, and future workers, so AI use must preserve human scrutiny, explainability, accountability, and deliberate repayment through verification and learning.</p>
+      <h4>Reader Reactions</h4>
+<p class="camps-framing">The discussion centers on whether coding is merely implementation that AI can take over, or a practice that develops the understanding needed to make and maintain technical decisions. Many commenters favor delegating bounded or lower-stakes tasks while retaining human direction and review, though they differ on how easy that is and how much competitive pressure rewards greater AI use. Others question whether every lost skill is worth preserving, whether the consequences depend on the domain, or whether human technical competence may matter less as AI advances.</p>
+<div class="camp"><p class="camp-label"><strong>Coding builds understanding</strong> &mdash; Commenters in this camp see programming as a way of thinking through problems, encountering design choices, and developing the mental model needed to evaluate and maintain a system. They worry that delegating implementation can remove some of the practice that builds those abilities.</p><blockquote>By programming, you develop an understanding of the problem and your solution to that problem, and code can be seen as a mere artifact of that.<cite>urxvtcd</cite></blockquote>
+<blockquote>Coding is a process that involves active thinking about the problem, feedback loop and learning.<cite>iillexial</cite></blockquote>
+<blockquote>Still I preferred going through the steps manually because I would also surprise myself by how many decisions I need to take and how many questions would pop up.<cite>sedictious</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Delegate bounded work, retain direction and judgment</strong> &mdash; These commenters see a role for AI in routine implementation while people retain responsibility for architecture, core decisions, and review. They also stress that the acceptable degree of delegation depends on the project&#x27;s stakes and purpose.</p><blockquote>I disagree: I feel like it allows me to spend less time thinking on dumb things like a crud or upgrading a component from v3.x to v4.x, and instead have more time to think about bigger and harder things, architecture, long term, deployment.<cite>gregoriol</cite></blockquote>
+<blockquote>AI is not ready to make technical decisions for airplane software, but in an area where no lifes are on the line and shipping fast is what pays off, as long as it mostly works (like games) - then there is a different standard.<cite>lukan</cite></blockquote>
+<blockquote>It boils down to driving AI, not giving it full control over the thinking, deciding, AND implementing.<cite>submeta</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>AI adoption has economic consequences</strong> &mdash; Commenters disagree over whether avoiding AI risks professional or competitive disadvantage. Some argue that fundamentals remain more valuable and AI proficiency is quick to acquire; others emphasize that employers and competitors may reward increased output.</p><blockquote>There is clear competitive advantage with LLMs, not withstanding cognitive surrender, technical debt or slop-smell.<cite>ak39</cite></blockquote>
+<blockquote>You dont fall behind on AI proficiency but you fall behind on output quantity, and depending on your line of work that can add up quickly.<cite>ObnoxiousProxy</cite></blockquote>
+<blockquote>I firmly believe AI adoption is ridiculously easy compared to most things this hypothetical skillful person has had to learn along the way.<cite>inshortok</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>AI-assisted work can create hidden governance and maintenance costs</strong> &mdash; Some commenters describe AI enabling people to produce systems they do not understand, leaving others to assess, secure, deploy, or maintain the results. Others argue that experienced people can still guide AI-assisted work by asking questions and challenging its output.</p><blockquote>I&#x27;m getting this kind of report from friends: &quot;team X generated a poorly stitched together project that they don&#x27;t understand and now I&#x27;m supposed to make it deployable and safe.&quot;<cite>t43562</cite></blockquote>
+<blockquote>It takes a lot of effort to maintain understanding of the system.<cite>friendzis</cite></blockquote>
+<blockquote>Don&#x27;t just accept what the AI tool tells you. Ask follow up questions. Is this handled. What about that. Challenge everything.<cite>jillesvangurp</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Human technical competence may become less necessary</strong> &mdash; A smaller group sees AI improving rapidly enough that it may outperform people on many coding tasks or reduce the future need for human technical understanding. They frame this as a potentially transformative shift, not simply a temporary productivity aid.</p><blockquote>Now open-weight are better than me on most coding tasks.<cite>maelito</cite></blockquote>
+<blockquote>This summer i had a bit of mental break when I realized that AI beat me in almost every metric in coding even when working on my own code: speed, correctness you name it.<cite>xyzmrm</cite></blockquote>
+<blockquote>Find me some underlying principle that I, as a human with a fixed-intelligence brain, can cling to in a world where intelligence is not uniquely human anymore and grows exponentially.<cite>teekert</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Not all lost knowledge is a loss</strong> &mdash; These commenters question whether every manual skill or technical detail is worth preserving. They distinguish potentially disposable, framework-specific knowledge from more durable understanding, while others note that apparently routine coding can still develop useful judgment.</p><blockquote>Don’t fear losing junk knowledge.<cite>Stitch4223</cite></blockquote>
+<blockquote>It doesn&#x27;t make me a &#x27;non-understander&#x27;, it makes me someone who doesn&#x27;t need to actually write yet another CRUD endpoint to understand it just fine.<cite>Nursie</cite></blockquote>
+<blockquote>Which one is the intellectual work: understanding the customers&#x27; complains and decide what (or whether) to update your app&#x27;s spec? Or remembering the difference between substr() and substring() and able to select the correct one from autocomplete list 50% faster than average person?<cite>raincole</cite></blockquote></div>
+    </article>
+    <article id="dossier-10" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 10 &nbsp;·&nbsp; Pastel Finale &nbsp;·&nbsp; Local AI</div>
+      <h3>Unmodified 748B DeepSeek-v4.1-Flash on one RTX 4090</h3>
+      <p class="dossier-source">
+        <a href="https://axel-labs.com/research/deepseek-v4-1-flash-on-one-rtx-4090" target="_blank" rel="noopener">axel-labs.com</a>
+        &nbsp;·&nbsp; 349 pts &nbsp;·&nbsp; 81 comments
+         &nbsp;·&nbsp; <a href='https://news.ycombinator.com/item?id=50751970' target='_blank' rel='noopener'>discussion</a>
+      </p>
+      <h4>Analysis</h4>
+      <p>Axel Labs reports running DeepSeek-V4.1-Flash, a 748-billion-parameter model using its original FP8 and MXFP4 weights, on a single RTX 4090 with an AMD EPYC CPU and 468.1 GiB of host RAM. In a recorded SVG-generation test, it achieved 78.76 decode tokens per second, though shorter mixed prompts averaged 42.81 tokens per second, and a 128K-token retrieval task took about 197 seconds before producing an exact answer. The demonstration relies on an engine that keeps most model weights in system memory while using the 24 GB GPU, showing that very large models can be served interactively without a multi-GPU setup. The broader business goal is to develop Axel, a private personal and organizational AI system running on hardware users control, with future testing focused on lower-cost machines and the trade-offs between memory, latency, and throughput.</p>
+      <h4>Reader Reactions</h4>
+<p class="camps-framing">Commenters weighed the engineering achievement of serving an unmodified, very large model against the cost and specialized hardware behind the setup. They also disagreed about practical speed across different workloads, discussed memory movement between GPU, RAM, and storage, and compared the result with other local inference systems.</p>
+<div class="camp"><p class="camp-label"><strong>Hybrid inference is an impressive step</strong> &mdash; Some commenters viewed running the unmodified model on one GPU as a notable engineering result and welcomed progress on local inference.</p><blockquote>Running an unmodified 748B on a single 4090 is an impressive result.<cite>jonasbrunner</cite></blockquote>
+<blockquote>A full 748B model running unmodified on a single 4090 is a genuinely impressive result<cite>antoinegirard</cite></blockquote>
+<blockquote>This is cool and I like that you&#x27;re publishing the results here.<cite>kphorn</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>The headline obscures the real cost</strong> &mdash; Commenters pointed out that the system relies on substantial server RAM and a server-class CPU, making it far more expensive and specialized than an ordinary consumer PC.</p><blockquote>on one RTX 4090 and ~$20k worth of RAM*<cite>bz_bz_bz</cite></blockquote>
+<blockquote>12-channel RAM CPU, so more like $26000 USD these days if we&#x27;re looking at market rates for something like 12 * 48GB DDR5 ECC Registered.<cite>walrus01</cite></blockquote>
+<blockquote>with 500GB RAM, this kind of spec is not a regular consumer PC<cite>jackalBrowseNov</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Useful speed depends on the workload</strong> &mdash; Commenters differed on whether the reported token rates feel responsive enough, and noted that usefulness depends on context length and the intended interaction.</p><blockquote>While you technically use the model expect seconds per token levels of experience.<cite>zeroq</cite></blockquote>
+<blockquote>Depends how interactive you need it to be. But for vibe coding or interactive chat I want &gt;60 tok/s and ideally &gt;100.<cite>teaearlgraycold</cite></blockquote>
+<blockquote>For the fist 500 tokens of context, or when you are already 80k tokens deep?<cite>WarmWash</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Memory hierarchy is a key technical problem</strong> &mdash; Technically focused commenters discussed the bandwidth and latency tradeoffs involved in moving model data among GPU memory, system RAM, and NVMe storage.</p><blockquote>NVMe/PCIe 5.0 devices have a fair amount of race-to-sleep type builtin logic [2] so your replies can get into a really wonky space, just startup lag.<cite>hugmynutus</cite></blockquote>
+<blockquote>The EPYC 9534 in the article support 12-channel DDR5. That&#x27;s around 450GB/sec bandwidth.<cite>Aurornis</cite></blockquote>
+<blockquote>I&#x27;m guessing you can learn to time the DISK-&gt;RAM-&gt;GPU reads to make it feasible, which is probably the end-goal of many local-oriented inference engines.<cite>dietr1ch</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>DIY rigs and alternative platforms offer comparisons</strong> &mdash; Commenters shared experiments on older or unusual hardware and considered other platforms, while recognizing that model, quantization, and workload differences limit direct comparisons.</p><blockquote>This post inspired me to run the new Qwen4 28B (MoE) on my old 6GB 2060, with 64GB of DDR4.<cite>edg5000</cite></blockquote>
+<blockquote>Yeah for local inference Apple is one of the better options.<cite>teaearlgraycold</cite></blockquote>
+<blockquote>Somewhat related, there&#x27;s a PR sitting in the Maya repo that reportedly ran quantized DeepSeek on a single 7900XTX and a bunch of scrap Tesla T10s, with 64GB of DDR4, got 40 tps decode.<cite>ngl999</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Local inference has limits at team scale</strong> &mdash; Some commenters questioned whether a single local machine can match hosted services for parallel sessions and throughput, while acknowledging that cost is not the only consideration.</p><blockquote>you can’t run parallel agent sessions?<cite>inshard</cite></blockquote>
+<blockquote>But I concur there are other benefits outside just cost per token.<cite>ai_users_are_du</cite></blockquote></div>
+    </article>
+  </section>
+  <footer class="colophon">
+    <p class="sig">— that's the edition.</p>
+    <p class="meta">Set in Fraunces &amp; Inter · Compiled December 4, 2026</p>
+    <p class="classic-link"><a href="classic.html">Prefer the classic card view? →</a></p>
+  </footer>
+<script>
+(() => {
+  const key = "gtd:read_days:hn:v1";
+  const day = "2026-12-04";
+  let stored = [];
+  try {
+    stored = JSON.parse(localStorage.getItem(key) || "[]");
+    if (!Array.isArray(stored)) stored = [];
+  } catch (e) {}
+  if (!stored.includes(day)) {
+    stored.push(day);
+    stored.sort();
+    localStorage.setItem(key, JSON.stringify(stored));
+  }
+})();
+</script>
+<script src="../../preference.js?v=26a27ee923" defer></script>
+<script>
+// Simple script to toggle the [+] and [-] labels on the drawers
+document.querySelectorAll('.analysis-drawer').forEach(drawer => {
+  drawer.addEventListener('toggle', () => {
+    const summary = drawer.querySelector('summary');
+    if (drawer.open) {
+      summary.textContent = '[ Analysis − ]';
+    } else {
+      summary.textContent = '[ Analysis + ]';
+    }
+  });
+});
+
+// Share link — native share or copy markdown to clipboard
+(function () {
+  const links = document.querySelectorAll('.share-link');
+  if (!links.length) return;
+
+  const toast = document.createElement('div');
+  toast.className = 'discuss-toast';
+  document.body.appendChild(toast);
+
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2500);
+  }
+
+  function buildMarkdown(link, spread) {
+    const title = link.dataset.shareTitle || '';
+    const url = link.dataset.shareUrl || '';
+    const meta = spread ? spread.querySelector('.story-meta') : null;
+    const lede = spread ? spread.querySelector('.lede') : null;
+    const analysis = spread ? spread.querySelector('.drawer-analysis') : null;
+    let md = '# ' + title + '\n';
+    md += 'Source: ' + url;
+    if (meta) md += ' | ' + meta.textContent.trim();
+    md += '\n';
+    if (lede) md += '\n' + lede.textContent.trim() + '\n';
+    if (analysis) md += '\n## Analysis\n' + analysis.textContent.trim() + '\n';
+    return md;
+  }
+
+  links.forEach((link) => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const spread = link.closest('section.spread');
+      const md = buildMarkdown(link, spread);
+      const text = "I'd like to discuss this with you. Here's a summary:\n\n" + md;
+      const title = 'Discuss: ' + (link.dataset.shareTitle || '');
+      if (navigator.share) {
+        navigator.share({ title: title, text: text }).catch(() => {});
+      } else {
+        navigator.clipboard.writeText(text).then(
+          () => showToast('Copied to clipboard \u2014 paste into your AI chat'),
+          () => showToast('Failed to copy')
+        );
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
