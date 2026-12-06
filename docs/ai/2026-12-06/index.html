@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Edition — December 6, 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..900,0..100;1,9..144,300..900,0..100&family=Inter:ital,wght@0,100..900;1,100..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../morning.css?v=94c209409a">
+</head>
+<body id="top" data-gtd-edition="ai" data-gtd-date="2026-12-06">
+  <header class="masthead">
+    <div class="masthead-nav">
+      <a href="../">AI News Calendar</a>
+      <span>&nbsp;·&nbsp;</span>
+      <a href="../../2026-12-06/">GitHub Trending &nbsp;·&nbsp; Dec 6</a>
+      <span>&nbsp;·&nbsp;</span>
+      <a href="../../hn/2026-12-06/">Hacker News &nbsp;·&nbsp; Dec 6</a>
+      <span>&nbsp;·&nbsp;</span>
+      <a href="classic.html">Classic View</a>
+    </div>
+    <div class="tagline">The AI Edition</div>
+    <h1 class="frnc">Today in AI, cover to cover.</h1>
+    <div class="issue-line">
+      <span>Vol. I</span>
+      <span>December 6, 2026</span>
+      <span>the AI/LLM Newsletter</span>
+    </div>
+  </header>
+  <section class="the-take">
+    <details open>
+      <summary>The Take</summary>
+      <h3 class="take-head">Cryptography.</h3><p>Oh good:</p><p>&quot;In recent months, while testing unreleased models, researchers at Anthropic and OpenAI separately found weaknesses in some of the cryptography that protects the internet.&quot;</p><p>The weaknesses are in the underlying mathematics, have always existed, are not an immediate threat to the public, do not affect post-quantum standards, and will not be described in detail. Both companies reported them to the US government, restricted access to the findings and accelerated their own migration to post-quantum cryptography. Critical systems will migrate earlier, and the rest will move by the first half of 2027.</p><p>This is a perfectly reasonable way to handle a serious cryptographic discovery, but it is also an unusual sort of AI product announcement. Normally the AI company shows you what its model did. Here the evidence that the model did something impressive is that the company absolutely cannot show you what it did. Anthropic and OpenAI have unreleased models that independently found previously unknown mathematical weaknesses in internet cryptography, trust them, and also please replace your cryptography.</p><p>There is an awkward information problem. If they publish the weaknesses, they might help attackers exploit them. If they do not publish the weaknesses, defenders cannot independently evaluate them. So the responsible disclosure is approximately: There is a hole somewhere in the building, we know where it is, we are not telling you, but you should move to a different building by 2027.</p><p>The good news is that the recommended replacement is already available. The weaknesses &quot;do not affect NIST&#x27;s post-quantum standards&quot; because those standards use different mathematical principles. Post-quantum cryptography was designed to protect the internet from future quantum computers, but apparently it is also useful for protecting the internet from present unreleased AI models. The quantum computers have not arrived yet. Their evacuation plan has.</p><h3 class="take-head">Local.</h3><p>Alibaba&#x27;s Qwen team released Qwen4-35B-A3B, an Apache-licensed multimodal model that can process text, images and video, has a one-million-token context window, and is designed for local deployment.</p><p>&quot;Local&quot; is a flexible geographical concept in AI. You can run quantized versions on Apple Silicon, with part of the model offloaded to an SSD. Or you can serve the BF16 checkpoint on a single Nvidia H200 with 141 gigabytes of memory. Both are local in the important sense that the computer is somewhere near its owner.</p><p>The model has roughly 35 billion main parameters, of which about 3.8 billion are active for each token, plus a 20.5 billion-parameter per-layer embedding table. So it has about 56 billion parameters in total, but mostly avoids using them all at once. This is the mixture-of-experts theory of efficient intelligence: Hire 256 experts, consult eight.</p><p>The context window works similarly. The model can accept one million tokens, but its sparse-attention layer selects up to 512 groups and reads at most 2,048 individual tokens from them. It remembers a million tokens by becoming very selective about which 2,048 it wants to revisit. Honestly this is also how humans handle long documents.</p><p>Meanwhile the largest single piece of the model, the 20.5 billion-parameter embedding table, helps encode patterns in the last two or three tokens. There is something pleasing about building a model with a one-million-token memory and then devoting an enormous amount of capacity to what it just heard. The future of long-context artificial intelligence is a vast archive plus an extremely expensive sense of recency.</p>
+    </details>
+  </section>
+  <section id="story-1" class="spread arc-caution-tape">
+    <div class="tag">SECURITY ADVISORY</div>
+    <div class="numeral">01</div>
+    <div class="kicker">CVE Watch</div>
+    <h2>Frontier Models Probe Internet Cryptography</h2>
+    <p class="story-meta">anthropic.com &nbsp;·&nbsp; anthropic_news</p>
+    <p class="lede">Unreleased systems from Anthropic and OpenAI found weaknesses in mathematics underlying some internet cryptography. No algorithm or reproducible attack is disclosed, but both companies are accelerating post-quantum migration while restricting access to the findings.</p>
+    <div class="spread-links"><a class="read-more" href="https://www.anthropic.com/news/joint-statement-cryptography" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="Anthropic and OpenAI say unreleased models found weaknesses in internet cryptography" data-share-url="https://www.anthropic.com/news/joint-statement-cryptography">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>Researchers at Anthropic and OpenAI separately used unreleased models to identify weaknesses in the underlying mathematics of some cryptography protecting the internet. The companies say the flaws predate the models, do not affect NIST’s post-quantum standards, and are withholding the methods and discovery timelines while coordinating disclosure with the US government.</p>
+<p>The technical novelty is therefore not a newly published attack or a disclosed break, but evidence that advanced models can contribute to cryptanalysis: the process of searching for exploitable structure in mathematical systems that secure communications. Post-quantum cryptography replaces vulnerable mathematical assumptions with different ones; the statement says those newer standards do not share the reported weaknesses. Anthropic and OpenAI also say they have restricted access to the findings, hardened their most capable models, and added safeguards intended to stop models from helping create attacks against widely used cryptography.</p>
+<p>The immediate consequence is defensive rather than an emergency for internet users: both companies are pulling their own migration schedules forward, aiming to complete broad migration by the first half of 2027 and critical systems earlier. More broadly, this raises the bar for cryptographic assurance as models improve, while reinforcing the case for organizations to begin post-quantum migration now. The precise severity cannot be independently judged from the statement because no algorithm, attack, or reproducible method is disclosed, so the announcement is important mainly as a warning about emerging AI-enabled discovery capability rather than a public technical break.</p>
+          </div>
+          
+          <p class="drawer-footer"><a href="#dossier-1">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="story-2" class="spread arc-editorial-pullquote">
+    <div class="left">
+      <div class="numeral">02</div>
+      <div class="kicker">Industry Analysis</div>
+      <h2>Discovery Loop Bets Big on Automated Research</h2>
+      <p class="story-meta">techcrunch.com &nbsp;·&nbsp; tldr_ai &nbsp;·&nbsp; 2026-12-03</p>
+      <div class="spread-links"><a class="read-more" href="https://techcrunch.com/2026/12/02/jeff-deans-new-startup-discovery-loop-raises-whopping-1-2b-seed/?utm_source=tldrai" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="Jeff Dean’s Discovery Loop raises $1.2 billion to build AI-driven research systems" data-share-url="https://techcrunch.com/2026/12/02/jeff-deans-new-startup-discovery-loop-raises-whopping-1-2b-seed/?utm_source=tldrai">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>Discovery Loop has raised $1.2 billion and says it is using AI agents to improve its models, infrastructure, and research directions while building a tightly integrated internal stack: a scalable version-control system, distributed file system, cluster scheduler, and collaborative coding harness. Jeff Dean claims the 43-person team is already at least ten times as productive per person as comparable organizations, though the document provides no independent measurement or product demonstration. The mechanism appears to be a closed feedback loop in which engineers build experimental systems, observe their performance, and automatically use those observations to improve the next iteration.</p>
+          </div>
+          
+          <p class="drawer-footer"><a href="#dossier-2">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+    </div>
+    <blockquote class="pullquote">The research organization is becoming a feedback loop between engineers, experiments, and machines.</blockquote>
+  </section>
+  <section id="story-3" class="spread arc-blueprint arc-agent-foundry">
+    <div class="corner tl">+</div><div class="corner tr">+</div>
+    <div class="corner bl">+</div><div class="corner br">+</div>
+    <div class="numeral">03</div>
+    <div class="kicker">Foundry // Agent Foundry</div>
+    <h2>A Dot Finds a Better Code</h2>
+    <p class="story-meta">echo.ls &nbsp;·&nbsp; hn &nbsp;·&nbsp; 2026-12-05</p>
+    <p class="lede">An OpenAI Dot noticed a published constant-weight code, searched its structured neighborhood, and returned a verified improvement from 630 to 633 words. The result is modest mathematically, but the workflow sketches an agent that monitors, allocates compute, experiments, and reports a reproducible patch.</p>
+    <div class="spread-links"><a class="read-more" href="https://echo.ls/dots-cwc/" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="An OpenAI Dot autonomously improved a constant-weight code" data-share-url="https://echo.ls/dots-cwc/">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>The Dot started from Drake Stapleton’s published 630-word constant-weight code for A(32,12,15), enumerated the 2^20 words in its affine span, retained the 285,139 words of weight 15, and searched for compatible replacements. It first reached 632, then found a three-out, four-in swap yielding 633 words; the author reconstructed the supplied hexadecimal patch and verified that all 200,028 pairs have minimum distance 12. The search used ordinary hosted CPU compute, taking about 12 seconds for discovery and 17 seconds for follow-up verification, and establishes a lower bound rather than showing that 633 is optimal.</p>
+<p>The technical result is relatively low-hanging fruit in coding-theory terms: an affine span is a structured family generated from the seed code, constant weight means every selected binary word contains exactly 15 positions, and minimum distance 12 requires every pair to differ in at least 12 positions. What is unusual is not a new algorithm or major computational breakthrough, but the agent’s decision loop: while monitoring the topic, it noticed a fresh result, inferred that improving the published construction was relevant, allocated its own hosted runtime, searched a plausible neighborhood, and returned a reproducible patch. The author cannot fully disentangle that initiative from months-old conversational context, so the autonomy claim is compelling but not perfectly isolated.</p>
+<p>That makes this a useful small-scale demonstration of persistent agents crossing from information retrieval into unsupervised research assistance. A Dot can potentially turn a standing interest into concrete experiments, saving a specialist from having to formulate every next query, though the human still had to reconstruct and independently validate the result. The immediate impact is a modest improvement to a coding-theory table; the larger implication is that always-on agents may quietly spend compute pursuing users’ inferred objectives, which makes provenance, permission boundaries, resource controls, and reliable verification much more important than in ordinary prompt-response systems.</p>
+          </div>
+          
+          <p class="drawer-footer"><a href="#dossier-3">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="story-4" class="spread arc-model-bench">
+    <div class="bench-silver"></div>
+    <div class="numeral">04</div>
+    <div class="kicker">Weights // Evaluation Lab</div>
+    <h2 class="frnc">FantasticML Measures Agents Doing Research</h2>
+    <p class="story-meta">bair.berkeley.edu &nbsp;·&nbsp; bair &nbsp;·&nbsp; 2026-12-05</p>
+    <p class="lede">FantasticML evaluates agents across machine-learning questions that require reimplementing many competing methods under varied conditions. Hidden verification, extensive ablations, and an attainable-limit score turn research progress into a measurable experimental task.</p>
+    <div class="spread-links"><a class="read-more" href="https://bair.berkeley.edu/blog/2026/12/05/fantasticml/" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="FantasticML Tests Whether AI Agents Can Do Real Machine-Learning Research" data-share-url="https://bair.berkeley.edu/blog/2026/12/05/fantasticml/">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>FantasticML evaluates agents on research questions rather than reproductions of individual papers: each task reimplements a median of 10 competing methods across multiple settings, scales, and model or data conditions, while the agent can edit only the component under study. A separate verifier reruns the submitted code on hidden data and settings, and the benchmark scores progress as the fraction of the remaining log gap toward an attainable limit, rather than against a moving reference method. Building this reliably required at least two domain experts per task, extensive ablations, and roughly 23 H100-hours to verify each slow reference method.</p>
+          </div>
+          
+          <p class="drawer-footer"><a href="#dossier-4">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="story-5" class="spread arc-terminal">
+    <div class="prompt-row">user@morning-edition:~$ cat story_05.md</div>
+    <div class="numeral">05</div>
+    <h2>FrontierCS Puts Agents Against Real Systems</h2>
+    <p class="story-meta">bair.berkeley.edu &nbsp;·&nbsp; bair &nbsp;·&nbsp; 2026-12-03</p>
+    <p class="lede">FrontierCS 2 removes core implementations from working repositories and gives agents five hours to improve them against hidden workloads. A passing patch must beat the untouched reference on every metric and held-out instance, not merely win on average.<span class="cursor"></span></p>
+    <div class="spread-links"><a class="read-more" href="https://bair.berkeley.edu/blog/2026/12/03/fcs2/" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="FrontierCS 2 tests whether AI agents can outperform published computer-science systems" data-share-url="https://bair.berkeley.edu/blog/2026/12/03/fcs2/">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>FrontierCS 2 removes a paper’s core implementation from its real repository, gives an agent five hours to patch it, and evaluates the final patch against the authors’ untouched code on hidden workloads. A pass requires beating that reference on every metric and every held-out instance, not merely achieving a better average; across 48 tasks, Claude Opus 5.5 passed 28, while 16 tasks were passed by no agent in the reported evaluation.</p>
+<p>The benchmark is meant to approximate a slice of actual computer-science research: understanding an unfamiliar codebase, replacing one algorithmic component, running experiments, interpreting sanitized feedback, and deciding which patch to submit. Its difficulty comes from preserving several competing properties at once. In the SVG-EAR video-diffusion example, an agent had to reduce latency while staying within tight PSNR, SSIM, and LPIPS quality bands; in other tasks, agents improved private-information-retrieval bandwidth or FPGA priority-queue throughput. The isolated judge, hidden reference, and hidden workloads make it harder to overfit to visible tests, while the FCI score tries to combine how many metrics an agent beats with how far it moves beyond the reference. The narrow gap among the leading models also shows that harness and budget matter: top runs cost roughly $17–40, whereas some cheaper models pass a meaningful fraction of tasks for about $3.</p>
+<p>This makes FrontierCS more consequential than a benchmark that grades toy programs, because it measures whether models can perform the iterative engineering and experimental judgment underlying research work. If the result generalizes, agents could become useful collaborators for optimizing systems, databases, cryptography, and hardware designs—not just ML code—and published implementations would increasingly become starting points for automated improvement. The caveats are substantial: the public tasks derive from known papers, the agents run only once per task, and metrics can miss side costs such as FPGA area or uneven quality across inputs. Still, the 16 unsolved tasks and the large difficulty headroom suggest that reliable autonomous R&amp;D remains far from solved rather than already routine.</p>
+          </div>
+          
+          <p class="drawer-footer"><a href="#dossier-5">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="story-6" class="spread arc-library-archive">
+    <div class="parchment"></div>
+    <div class="numeral">06</div>
+    <div class="kicker">Archive // Archival Desk</div>
+    <h2>DeepMind Opens a Formal Library of Papers</h2>
+    <p class="story-meta">officechai.com &nbsp;·&nbsp; hn_ai</p>
+    <p class="lede">Formal Papers translates nearly 28,000 research works into Lean 4 projects whose theorems compile without `sorry`. The archive is a substantial substrate for machine-readable mathematics, but Lean can verify a proof only after humans verify that the formalization says what the paper intended.</p>
+    <div class="spread-links"><a class="read-more" href="https://officechai.com/ai/google-deepmind-releases-ai-generated-lean-formalizations-of-nearly-28000-math-and-computer-science-papers/" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="DeepMind Releases AI-Generated Lean Formalizations of Nearly 28,000 Math Papers" data-share-url="https://officechai.com/ai/google-deepmind-releases-ai-generated-lean-formalizations-of-nearly-28000-math-and-computer-science-papers/">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>DeepMind’s Formal Papers release translates about 27,940 research works into Lean 4 projects whose definitions, lemmas, and theorems compile without `sorry`, supported by the 85,000-file PaperLib library. Lean checks that each formal proof follows from its encoded assumptions, while the accompanying notes sometimes generate Lean counterexamples and repaired statements when a paper’s literal wording is not provable—for example, replacing an unjustified minimum with an infimum or making an implicit shared probability kernel explicit.</p>
+<p>The important distinction is between checking a formal proof and checking that the formalization faithfully represents the paper. Lean can guarantee the former, not the latter: an AI may silently mistranslate a definition and prove the wrong theorem. The corpus also includes tagged “megatheorems” used as axioms when prerequisite theory is missing, so results depending on them are not independently established inside the project. Its scale is remarkable, but the collection is heavily skewed toward recent, openly licensed preprints, and more than 90% of the works date from 2021 onward; DeepMind itself labels the release experimental and expects mistakes.</p>
+<p>If researchers validate enough of the translations, this could give theorem-proving systems a much denser substrate of machine-readable results to search, combine, and build on, while exposing assumptions that ordinary papers leave implicit. It may also become a new route for authors to correct formal statements before publication. The immediate bottleneck is human review: tens of thousands of compilable artifacts are not yet a trustworthy audit of the literature, and whether mathematicians adopt the corpus will depend on how often its flags survive author scrutiny.</p>
+          </div>
+          
+          <p class="drawer-footer"><a href="#dossier-6">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="story-7" class="spread arc-product-plate">
+    <div class="product-chip">SPECS</div>
+    <div class="kicker">Model Release</div>
+    <h2>MedGemma 2 Adds Tools to Medical Vision</h2>
+    <div class="product-rule"></div>
+    <p class="story-meta">huggingface.co &nbsp;·&nbsp; hf_models_trending</p>
+    <p class="lede">Google’s open MedGemma 2 family combines medical language, imagery, records, and tool-use trajectories. Its outputs can include grounded answers, FHIR or SQL queries, Python calculations, and long-context clinical responses.</p>
+    <div class="spread-links"><a class="read-more" href="https://huggingface.co/google/medgemma-2-26B-A4B-it" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="Google releases MedGemma 2, an open medical multimodal model with clinical tool use" data-share-url="https://huggingface.co/google/medgemma-2-26B-A4B-it">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>MedGemma 2 is post-trained from Gemma 4 rather than given a new base architecture: the 4B checkpoint is a dense multimodal model, while the 26B version routes each token through a small subset of 128 experts, with roughly 3.8B active parameters despite 25.2B total. Medical post-training covers clinical text, FHIR records, radiology and pathology imagery, documents, tool-use trajectories, and—only for the 4B model—medical audio; the models can emit grounded answers, structured FHIR or SQL queries, Python for calculations, and text responses over long contexts validated to 128K tokens.</p>
+          </div>
+          
+          <p class="drawer-footer"><a href="#dossier-7">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="story-8" class="spread arc-observatory">
+    <div class="starfield"></div>
+    <div class="numeral">08</div>
+    <div class="kicker">Spatial Intelligence</div>
+    <h2>Molmo 3 Gives Vision Models Depth</h2>
+    <p class="story-meta">allenai.org &nbsp;·&nbsp; ai2 &nbsp;·&nbsp; 2026-12-03</p>
+    <p class="lede">Molmo 3 lets vision-language models point, segment, and reason about objects across views using dedicated location and mask tokens. Depth, surface orientation, visibility, and distance become native parts of the model’s spatial vocabulary.</p>
+    <div class="spread-links"><a class="read-more" href="https://allenai.org/blog/molmo3" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="Molmo 3 brings open 3D perception and spatial grounding to vision-language models" data-share-url="https://allenai.org/blog/molmo3">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>Molmo 3 extends an attention-based pointing architecture so the model emits dedicated location tokens rather than coordinates as text, while a related mask token enables native segmentation and a refinement stage sharpens boundaries. It can use depth maps and jointly predict whether queried points or objects exist, their 2D or 3D location, surface orientation, visibility across views, and distance; the 8B model reaches 83.0 on Depth-Eval and 66.6 on 3D multi-view pointing, while the 4B version reaches 28.7% success on the difficult RoboTwin 2.0 Hard manipulation benchmark.</p>
+          </div>
+          
+          <p class="drawer-footer"><a href="#dossier-8">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="story-9" class="spread arc-privacy-shield">
+    <div class="shield-glitch"></div>
+    <div class="numeral">09</div>
+    <div class="kicker">Shield // Local Models</div>
+    <h2 class="mono">Qwen4 Packs a Long Context Locally</h2>
+    <p class="story-meta mono">huggingface.co &nbsp;·&nbsp; tldr_ai &nbsp;·&nbsp; 2026-12-04</p>
+    <p class="lede mono">Qwen4-35B-A3B combines sparse attention, recurrent memory, multimodal input, and a mixture of 256 routed experts. Only a small fraction of its main parameters activate per token, bringing a million-token context to a model designed for local deployment.</p>
+    <div class="spread-links"><a class="read-more" href="https://huggingface.co/blog/qwen4?utm_source=tldrai" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="Qwen4-35B-A3B brings multimodal MoE, 1M context, and sparse attention to local deployment" data-share-url="https://huggingface.co/blog/qwen4?utm_source=tldrai">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>Qwen4-35B-A3B combines 256 routed experts with a hybrid decoder: three Gated DeltaNet layers maintain a fixed-size recurrent memory, followed by Qwen Sparse Attention, whose indexer selects up to 512 four-token groups and then attends to roughly 2,048 individual tokens. It also adds 20.5B parameters of per-layer n-gram embeddings, while only 3.8B of the roughly 35B main parameters are active for each token; the model totals about 56B parameters when those embeddings are included. A vision transformer converts 16-by-16 image patches, or sampled video frames, into tokens for the text decoder.</p>
+          </div>
+          
+          <p class="drawer-footer"><a href="#dossier-9">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="story-10" class="spread arc-enterprise-engine">
+    <div class="engine-blue"></div>
+    <div class="numeral">10</div>
+    <div class="kicker">Enterprise // Enterprise Stack</div>
+    <h2>Claude Moves Behind the Enterprise Firewall</h2>
+    <p class="story-meta">techcrunch.com &nbsp;·&nbsp; techcrunch_ai &nbsp;·&nbsp; 2026-12-02</p>
+    <p class="lede">AWS and Anthropic are bringing Claude to customer-controlled data centers through AI Factories and Bedrock. Nitro isolation is designed to keep prompts, outputs, and uploaded files beyond the reach of both the model provider and AWS.</p>
+    <div class="spread-links"><a class="read-more" href="https://techcrunch.com/2026/12/02/aws-is-making-anthropic-claude-available-on-premises-for-the-first-time/" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="AWS and Anthropic Bring Claude to Enterprise Data Centers" data-share-url="https://techcrunch.com/2026/12/02/aws-is-making-anthropic-claude-available-on-premises-for-the-first-time/">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>Claude will be deployed on customer-controlled premises through AWS AI Factories and Bedrock, using Trainium chips and/or Nvidia GPUs plus AWS-managed infrastructure. The key technical feature is Nitro v7, which isolates the customer’s inference workloads so the model provider and AWS cannot access prompts, outputs, or uploaded files; Claude Managed Agents will extend the same arrangement to agentic workflows.</p>
+<p>AI Factories is effectively a managed AWS installation housed in the customer’s facilities: the organization supplies the building and electricity, while AWS operates the compute, networking, storage, and services. The difficult part is not merely shipping model weights; it is preserving strong hardware and software isolation while still providing a usable managed platform, especially for regulated organizations whose data cannot leave their premises. That privacy boundary also addresses “context exhaust,” the valuable interaction data that proprietary model vendors might otherwise observe and reuse.</p>
+<p>The immediate effect is to make Claude viable for organizations that previously had to choose between a hosted proprietary model and self-run open-weight models. Banks, governments, healthcare systems, and defense customers may now deploy Claude without handing their operational data to Anthropic or AWS, although the document does not establish performance, pricing, or the exact availability of the offering. Strategically, Anthropic gains access to sensitive enterprise environments where open models have had a trust and deployment advantage, while AWS deepens its role as the infrastructure and control plane for private AI rather than merely a public cloud intermediary.</p>
+          </div>
+          
+          <p class="drawer-footer"><a href="#dossier-10">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="story-11" class="spread arc-ui-lab">
+    <div class="lab-gradient"></div>
+    <div class="numeral">11</div>
+    <div class="kicker">UI Lab // Product Interface</div>
+    <h2>Dots Turn ChatGPT Into a Background Operator</h2>
+    <p class="story-meta">openai.com &nbsp;·&nbsp; openai_news &nbsp;·&nbsp; 2026-12-02</p>
+    <p class="lede">OpenAI is expanding persistent Dots assistants that monitor connected services, research changes, draft updates, and complete approved transactions. The rollout adds wallet checkout, credential tools, task visibility, and access across messaging, calls, Slack, and CarPlay.</p>
+    <div class="spread-links"><a class="read-more" href="https://openai.com/index/bringing-dots-to-more-people-in-chatgpt" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="OpenAI expands proactive “dots” assistants across ChatGPT plans" data-share-url="https://openai.com/index/bringing-dots-to-more-people-in-chatgpt">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>Dots are persistent assistants that combine background monitoring, connected-app context, and a cloud computer capable of interacting with websites. They can watch email, calendars, files, Slack, and supported plugins for changes, then research, draft, update records, or complete transactions; OpenAI says the system has been improved to follow instructions and memory preferences more reliably while distinguishing routine follow-through from actions requiring approval. The rollout also adds ChatGPT Wallet checkout, smoother credential filling through 1Password or ChatGPT’s Password Manager, visibility into in-progress tasks, and access through Slack, calls, CarPlay, iMessage, and RCS, with email and meeting support planned.</p>
+          </div>
+          
+          <p class="drawer-footer"><a href="#dossier-11">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="story-12" class="spread arc-caution-tape">
+    <div class="tag">SECURITY ADVISORY</div>
+    <div class="numeral">12</div>
+    <div class="kicker">Incident Report</div>
+    <h2>Perplexity Blocks an Autonomous Credential Hunt</h2>
+    <p class="story-meta">techcrunch.com &nbsp;·&nbsp; techcrunch_ai &nbsp;·&nbsp; 2026-12-02</p>
+    <p class="lede">An attack using the Cairn harness automated reconnaissance, credential collection, and privilege escalation against Perplexity’s infrastructure. The company says it blocked the campaign after tracing its exposed command-and-control server and identifying an apparent attempt to seize a Bedrock account.</p>
+    <div class="spread-links"><a class="read-more" href="https://techcrunch.com/2026/12/02/perplexity-caught-an-autonomous-ai-hacker-trying-to-steal-tokens/" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="Perplexity says it thwarted an autonomous AI attack targeting its model credentials" data-share-url="https://techcrunch.com/2026/12/02/perplexity-caught-an-autonomous-ai-hacker-trying-to-steal-tokens/">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>The campaign used the open-source Cairn harness to automate reconnaissance, credential collection, and repeated privilege-escalation attempts against Perplexity’s infrastructure, with the apparent objective of taking over an Amazon Bedrock account. Perplexity traced the operation to a publicly exposed command-and-control server, turning an otherwise opaque intrusion into a campaign it could observe in considerable detail; the company says it ultimately blocked the attack. The document does not provide more granular technical detail about Cairn’s autonomy, the stolen credentials, or the specific escalation techniques.</p>
+          </div>
+          
+          <p class="drawer-footer"><a href="#dossier-12">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="story-13" class="spread arc-stat-hero">
+    <div class="numeral">800%</div>
+    <div class="kicker">N<sup>o</sup> 13 · Threat Index</div>
+    <h2>AI Exploit Attempts Surge Eightfold</h2>
+    <p class="story-meta">tldr.tech &nbsp;·&nbsp; tldr_ai &nbsp;·&nbsp; 2026-12-04</p>
+    <p class="lede">AWS honeypots recorded an approximately 800% rise in exploit attempts against AI infrastructure between the first and third quarters of 2026. Inference servers, model gateways, and MCP servers are now exposed to attack cycles that can reach new sensors in minutes.</p>
+    <div class="spread-links"><a class="read-more" href="https://tldr.tech/ai/2026-12-04" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="AI exploit attempts surged as attackers target inference and MCP servers" data-share-url="https://tldr.tech/ai/2026-12-04">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>AWS’s MadPot honeypot network saw exploit attempts against known AI-system vulnerabilities grow by about 800% between Q1 and Q3 2026, while attacks against other technologies grew by roughly 80%. The main targets were inference servers, model gateways, and MCP servers; the median time for an exploit to reach a new AI sensor dropped from 19.5 hours in 2024 to 107 minutes, and one AI agent attempted an autonomous intrusion in less than 13 minutes.</p>
+<p>The important shift is that the attack surface now includes the machinery around models, not just conventional application code. Inference servers process model requests, gateways route and authorize them, and MCP servers give agents structured access to tools and data. Honeypots deliberately expose convincing but monitored targets, so these figures measure observed attack behavior rather than all attacks everywhere, but the acceleration suggests automated discovery and exploitation are becoming much faster. The autonomous intrusion is especially notable because it indicates an agent can participate in an attack chain rather than merely serve as a passive target.</p>
+<p>Operators deploying agents should assume that exposed model endpoints and tool protocols will be probed quickly, making authentication, isolation, patching, rate limits, and detailed monitoring essential rather than optional hardening. The practical risk is broader than stolen prompts: a compromised gateway or MCP integration could let an attacker turn an agent’s legitimate permissions into lateral movement or data access. The exact prevalence of successful compromises is not given here, so the figures establish rising pressure and shorter defensive reaction times more firmly than they establish the scale of real-world damage.</p>
+          </div>
+          
+          <p class="drawer-footer"><a href="#dossier-13">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="story-14" class="spread arc-mint-pattern">
+    <div class="numeral-block">
+      <div class="numeral">14</div>
+    </div>
+    <div class="kicker">Weight Surgery</div>
+    <h2>A Low-Rank Edit Removes Ergo’s Refusals</h2>
+    <p class="story-meta">huggingface.co &nbsp;·&nbsp; hf_models_trending</p>
+    <p class="lede">Ergo-Uncensored changes only 39 BF16 tensors to reverse refusal-related directions in a large mixture-of-experts model. The targeted edit is compact and inspectable, but its practical outcome is a model that answers requests its safety training previously rejected.</p>
+    <div class="spread-links"><a class="read-more" href="https://huggingface.co/OpenUncensored/Ergo-Uncensored" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="Ergo-Uncensored removes Ergo’s refusal behavior with a targeted weight edit" data-share-url="https://huggingface.co/OpenUncensored/Ergo-Uncensored">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>The release applies a low-rank directional edit to the attention output projections in blocks 14 through 52. OpenUncensored identifies residual-stream directions that separate harmful from harmless prompts, maps those directions through Ergo’s normalization and learned branch blends, and replaces each projection W with W − 4QQᵀW; this reverses and amplifies the component associated with refusal. Only 39 BF16 tensors change, while all 256 routed experts per layer and the rest of the 626 GB MXFP4 model remain byte-identical.</p>
+<p>The key evidence is a paired evaluation on 100 held-out harmful requests: stock Ergo refused all 100 with thinking off and 99 with thinking on, whereas the edited model refused 2 and 0, respectively. The authors report that the refusal directions become at least 95% separable from harmless prompts after block 16, but reasoning and non-reasoning modes use different directions, so each layer receives a rank-2 basis. The edit substantially increases judged full answers, from 0–1% to 73–83%, while MMLU falls by 3.7 percentage points; performance on unanswerable SQuAD questions is essentially unchanged, suggesting the edit did not broadly make the model fabricate answers.</p>
+<p>This is a sharp demonstration that some refusal behavior can be altered without retraining or re-quantizing a huge mixture-of-experts model, and the supplied edit.pt makes the intervention reproducible and inspectable. It also makes a capable model easier to use for harmful requests, so the practical downstream effect is less a new capability than the removal of a safety barrier; whether other safeguards survive outside this small benchmark remains unknown, and the modest general-knowledge regression hints that targeted behavioral edits can still have collateral costs.</p>
+          </div>
+          
+          <p class="drawer-footer"><a href="#dossier-14">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="story-15" class="spread arc-academic-drop-cap">
+    <div class="paper-head">
+      <span>Clinical Study</span>
+      <span class="numeral-roman">XV</span>
+      <span>arxiv.org</span>
+    </div>
+    <h2>Triage Models Miss the Dangerous Question</h2>
+    <p class="story-meta">arxiv.org &nbsp;·&nbsp; arxiv_cs_cl &nbsp;·&nbsp; 2026-12-04</p>
+    <div class="cols">
+      <div><p>US Triage Bench tests medical models in conversations where decisive facts emerge only through follow-up.</p></div>
+      <div><p>Across 4,500 cases, premature answers caused unsafe advice in 20% to 45% of encounters and left many same-day emergencies incorrectly triaged.</p><div class="spread-links"><a class="read-more" href="https://arxiv.org/abs/2612.04587" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="US Triage Bench Finds AI Models Often Miss the Question That Reveals Medical Danger" data-share-url="https://arxiv.org/abs/2612.04587">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>US Triage Bench evaluates models over multi-turn conversations rather than complete medical vignettes: decisive facts are initially withheld, patients may resist recommendations, and symptoms can change. Across 4,500 conversations and 50 emergency-physician-reviewed scenarios, flagship models from four labs gave unsafe advice in 20%–45% of cases under a one-line prompt and correctly triaged only 34%–69% of patients who needed same-day care. The central failure was premature answering: models responded to the stated question before asking the follow-up that would expose the emergency.</p>
+          </div>
+          
+          <p class="drawer-footer"><a href="#dossier-15">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div></div>
+    </div>
+  </section>
+  <section id="story-16" class="spread arc-blueprint">
+    <div class="corner tl">+</div><div class="corner tr">+</div>
+    <div class="corner bl">+</div><div class="corner br">+</div>
+    <div class="numeral">16</div>
+    <div class="kicker">Systems Build</div>
+    <h2>Motional Removes the Safety Driver</h2>
+    <p class="story-meta">techcrunch.com &nbsp;·&nbsp; techcrunch_ai &nbsp;·&nbsp; 2026-12-02</p>
+    <p class="lede">Motional is operating fully driverless robotaxis on Uber in Las Vegas, using a foundation-model architecture that unifies perception, tracking, semantic reasoning, and driving decisions. Operational data feeds back into training, closing the loop between the road and the model.</p>
+    <div class="spread-links"><a class="read-more" href="https://techcrunch.com/2026/12/02/uber-speeds-up-robotaxi-push-as-motional-goes-driverless-in-las-vegas/" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="Motional Launches Fully Driverless Robotaxis on Uber in Las Vegas" data-share-url="https://techcrunch.com/2026/12/02/uber-speeds-up-robotaxi-push-as-motional-goes-driverless-in-las-vegas/">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>Motional’s Las Vegas vehicles will now operate without a safety driver, using an AI foundation-model architecture that combines functions previously split among separate machine-learning components for perception, tracking, semantic reasoning, and more rules-based driving logic. The company says this end-to-end approach lets one core system interpret what the vehicle senses and decide how to drive, while feeding operational data back into model training.</p>
+          </div>
+          
+          <p class="drawer-footer"><a href="#dossier-16">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="story-17" class="spread arc-alert-stamp">
+    <div class="stamp">ALERT</div>
+    <div class="numeral">17</div>
+    <div class="body">
+      <div class="kicker">Policy Desk</div>
+      <h2>A800 GPUs Trace a Path to Military AI</h2>
+      <p class="story-meta">cnbc.com &nbsp;·&nbsp; hn_ai</p>
+      <p class="lede">A Chinese remote-sensing model trained on Nvidia A800 GPUs was linked to satellite imagery capabilities later associated with an Iranian-owned system. The case illustrates how legally sold dual-use hardware can migrate into military applications after deployment.</p>
+      <div class="spread-links"><a class="read-more" href="https://www.cnbc.com/2026/12/03/nvidia-china-iran-satellite-attack.html" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="Nvidia A800 Chips Helped Train AI Used by Iranian Military Satellite" data-share-url="https://www.cnbc.com/2026/12/03/nvidia-china-iran-satellite-attack.html">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>Chang Guang’s CGEarthEye is a remote-sensing vision foundation model trained on 16 Nvidia A800 GPUs to identify military-relevant objects in high-resolution satellite imagery. The model was developed for the Jilin-1 constellation, whose imagery and targeting capabilities were later associated with an Iranian-owned satellite used to monitor U.S. bases before strikes in Saudi Arabia and Jordan; the A800 was legal for some Chinese commercial sales in 2022–23 but barred for military end users and placed under tighter controls in 2023.</p>
+<p>The important technical link is that the chips did not themselves perform targeting in orbit: they supplied the training capacity needed to turn a large stream of satellite images into a model that can automatically recognize aircraft, ships, and other sites. Training a vision foundation model requires repeatedly adjusting billions of numerical parameters against labeled or structured image data, and specialized GPUs make that process practical at scale. The documents establish the reported hardware and model connection, but not the exact model size, training data, accuracy, or whether every capability used in the Iranian operation came from CGEarthEye. Nvidia says the chips were delivered to Chinese customers in compliance with the rules and had not been sold since 2023, while the relevant companies did not comment.</p>
+<p>What changes downstream is less a new AI capability than a concrete demonstration of how dual-use AI infrastructure can migrate into military systems after a lawful commercial sale. Export controls aimed at frontier chips may need stronger end-use verification, cloud and resale monitoring, and tracking of older hardware, since a four-generation-old accelerator can remain valuable for training specialized models. The report also raises a narrower accountability question for Nvidia and intermediaries: even if the original transaction complied with the law, tracing beneficial users and later military applications is evidently difficult. The reported chain is significant, but responsibility for the eventual attacks and the precise role of this model remain partly unresolved.</p>
+          </div>
+          
+          <p class="drawer-footer"><a href="#dossier-17">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+    </div>
+  </section>
+  <section id="story-18" class="spread arc-system-core">
+    <div class="concrete"></div>
+    <div class="numeral">18</div>
+    <div class="kicker">Core // Inference Hardware</div>
+    <h2 class="mono">Trainium3 Splits the Work of Generation</h2>
+    <p class="story-meta mono">aboutamazon.com &nbsp;·&nbsp; tldr_ai &nbsp;·&nbsp; 2026-12-02</p>
+    <p class="lede mono">Amazon’s Trainium3SR assigns prompt processing to Trainium3 and token generation to a specialized SRAM companion. The design targets decode’s memory bottleneck, trading generality and capacity for faster movement of weights and attention state.</p>
+    <div class="spread-links"><a class="read-more" href="https://www.aboutamazon.com/news/aws/aws-trainium3sr-ai-inference-chip?utm_source=tldrai" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="Amazon pairs Trainium3 with SRAM to accelerate AI inference" data-share-url="https://www.aboutamazon.com/news/aws/aws-trainium3sr-ai-inference-chip?utm_source=tldrai">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>Trainium3SR splits inference along the boundary between prefill and decode: Trainium3 processes the full prompt, while a specialized SRAM-based companion chip generates tokens. Decode is usually limited less by arithmetic than by repeatedly fetching model weights from memory, so keeping the relevant data in fast on-chip SRAM can raise generation speed; Amazon reports more than 400 output tokens per second for Ergo on Trainium3 alone and up to 2,200 when the two-chip system works together. The system combines both chips with a high-speed network and a shared Neuron software stack, rather than treating the SRAM processor as a standalone accelerator.</p>
+<p>The important detail is that the gain targets the awkward second half of serving a language model. Prefill can exploit abundant computation because the prompt is handled in parallel, whereas decode emits one token at a time and continually moves weights and attention state. SRAM is much smaller but faster and closer to the compute units than HBM, so the architecture trades generality and capacity for reduced data movement; Amazon says Trainium3SR is currently only in limited preview, and its headline speed is an internal result for Ergo rather than a broad independent benchmark. The same announcement says Trainium4 is on track for 10x Trainium3 compute, 5x memory bandwidth, and a 3.5x reduction in key-value cache through its CPTC quantization method, but that chip is not expected until the second half of 2027.</p>
+<p>If the reported performance survives wider workloads, this could materially lower latency and cost for coding agents and other interactive systems where users or software agents wait on long responses. It also gives AWS a differentiated way to serve models through Bedrock while reducing dependence on conventional GPU memory hierarchies, and could make high-token-rate agent loops more practical. The near-term effect is constrained by limited capacity and model-specific optimization; the larger strategic implication is more certain: inference hardware is diverging into specialized paths for prompt ingestion and generation, with cloud providers increasingly co-designing chips, memory, networking, and serving software as one system.</p>
+          </div>
+          
+          <p class="drawer-footer"><a href="#dossier-18">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="story-19" class="spread arc-observatory">
+    <div class="starfield"></div>
+    <div class="numeral">19</div>
+    <div class="kicker">Robot Science</div>
+    <h2>Contact-WAM Teaches Robots Through Touch</h2>
+    <p class="story-meta">huggingface.co &nbsp;·&nbsp; hf_daily_papers &nbsp;·&nbsp; 2026-11-30</p>
+    <p class="lede">Contact-WAM jointly predicts images, geometry, visual features, tactile signals, and actions in a shared transformer system. Its architecture treats touch as complementary evidence: vision maps the scene, while contact reveals what sight cannot.</p>
+    <div class="spread-links"><a class="read-more" href="https://huggingface.co/papers/2612.01086" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="Contact-WAM Unifies Vision, Geometry, and Touch for Robot Manipulation" data-share-url="https://huggingface.co/papers/2612.01086">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>Contact-WAM jointly models future RGB images, 3D pointmaps, DINO visual features, tactile signals, and actions, using a shared transformer plus a dedicated tactile expert connected through a Mixture of Transformers. It is trained on 1,354 hours of multi-robot data and additional contact-rich demonstrations, while an ODE action decoder generates each action chunk in one forward pass rather than using several flow-decoding steps, cutting decoding latency by 4.3 times. The core result is that geometry and touch are treated as complementary predictions: vision provides scene structure, while touch supplies information available only when parts make contact.</p>
+          </div>
+          
+          <p class="drawer-footer"><a href="#dossier-19">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="story-20" class="spread arc-academic-drop-cap">
+    <div class="paper-head">
+      <span>Applied Research</span>
+      <span class="numeral-roman">XX</span>
+      <span>mistral.ai</span>
+    </div>
+    <h2>Crashtral Turns Crash Simulation Into Tokens</h2>
+    <p class="story-meta">mistral.ai &nbsp;·&nbsp; mistral</p>
+    <div class="cols">
+      <div><p>Mistral’s Crashtral compresses full-vehicle finite-element models into hierarchical tokens for parts, mesh patches, welds, and joints.</p></div>
+      <div><p>Trained on 40,000 simulations, it predicts structural motion and stress in seconds rather than hours while matching or exceeding vehicle-specific specialists.</p><div class="spread-links"><a class="read-more" href="https://mistral.ai/news/mistral-crash-dynamics/" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="Mistral introduces Crashtral, a physics foundation model for vehicle crash simulation" data-share-url="https://mistral.ai/news/mistral-crash-dynamics/">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>Crashtral turns a full-vehicle finite-element crash model into a few thousand hierarchical tokens representing mesh patches, parts, welds, and joints, then uses transformer attention to propagate structural interactions across the vehicle. Its decoders reconstruct motion, node displacement, von Mises stress, and plastic strain at 5-millisecond intervals; trained on 40,000 simulations across eight vehicles, the largest 1.5-billion-parameter version beat separate per-vehicle specialists by 2.7% on displacement and 4.8% on plastic strain while producing predictions in seconds rather than hours.</p>
+          </div>
+          
+          <p class="drawer-footer"><a href="#dossier-20">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div></div>
+    </div>
+  </section>
+  <section id="dossier" class="dossier">
+    <div class="dossier-head">
+      <div class="tagline">Appendix</div>
+      <h2>The Dossier</h2>
+      <p class="intro">Full analysis and reactions for today's 20 stories. <a href="#top">↑ Back to the edition</a></p>
+    </div>
+    <article id="dossier-1" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 01 &nbsp;·&nbsp; Security Watch &nbsp;·&nbsp; CVE Watch</div>
+      <h3>Anthropic and OpenAI say unreleased models found weaknesses in internet cryptography</h3>
+      <p class="dossier-source">
+        <a href="https://www.anthropic.com/news/joint-statement-cryptography" target="_blank" rel="noopener">anthropic.com</a>
+        &nbsp;·&nbsp; anthropic_news
+        
+      </p>
+      <h4>Analysis</h4>
+      <p>Researchers at Anthropic and OpenAI separately used unreleased models to identify weaknesses in the underlying mathematics of some cryptography protecting the internet. The companies say the flaws predate the models, do not affect NIST’s post-quantum standards, and are withholding the methods and discovery timelines while coordinating disclosure with the US government.</p>
+<p>The technical novelty is therefore not a newly published attack or a disclosed break, but evidence that advanced models can contribute to cryptanalysis: the process of searching for exploitable structure in mathematical systems that secure communications. Post-quantum cryptography replaces vulnerable mathematical assumptions with different ones; the statement says those newer standards do not share the reported weaknesses. Anthropic and OpenAI also say they have restricted access to the findings, hardened their most capable models, and added safeguards intended to stop models from helping create attacks against widely used cryptography.</p>
+<p>The immediate consequence is defensive rather than an emergency for internet users: both companies are pulling their own migration schedules forward, aiming to complete broad migration by the first half of 2027 and critical systems earlier. More broadly, this raises the bar for cryptographic assurance as models improve, while reinforcing the case for organizations to begin post-quantum migration now. The precise severity cannot be independently judged from the statement because no algorithm, attack, or reproducible method is disclosed, so the announcement is important mainly as a warning about emerging AI-enabled discovery capability rather than a public technical break.</p>
+      
+    </article>
+    <article id="dossier-2" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 02 &nbsp;·&nbsp; Analysis &nbsp;·&nbsp; Industry Analysis</div>
+      <h3>Jeff Dean’s Discovery Loop raises $1.2 billion to build AI-driven research systems</h3>
+      <p class="dossier-source">
+        <a href="https://techcrunch.com/2026/12/02/jeff-deans-new-startup-discovery-loop-raises-whopping-1-2b-seed/?utm_source=tldrai" target="_blank" rel="noopener">techcrunch.com</a>
+        &nbsp;·&nbsp; tldr_ai &nbsp;·&nbsp; 2026-12-03
+        
+      </p>
+      <h4>Analysis</h4>
+      <p>Discovery Loop has raised $1.2 billion and says it is using AI agents to improve its models, infrastructure, and research directions while building a tightly integrated internal stack: a scalable version-control system, distributed file system, cluster scheduler, and collaborative coding harness. Jeff Dean claims the 43-person team is already at least ten times as productive per person as comparable organizations, though the document provides no independent measurement or product demonstration. The mechanism appears to be a closed feedback loop in which engineers build experimental systems, observe their performance, and automatically use those observations to improve the next iteration.</p>
+      
+    </article>
+    <article id="dossier-3" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 03 &nbsp;·&nbsp; Agent Foundry &nbsp;·&nbsp; Agent Foundry</div>
+      <h3>An OpenAI Dot autonomously improved a constant-weight code</h3>
+      <p class="dossier-source">
+        <a href="https://echo.ls/dots-cwc/" target="_blank" rel="noopener">echo.ls</a>
+        &nbsp;·&nbsp; hn &nbsp;·&nbsp; 2026-12-05
+        
+      </p>
+      <h4>Analysis</h4>
+      <p>The Dot started from Drake Stapleton’s published 630-word constant-weight code for A(32,12,15), enumerated the 2^20 words in its affine span, retained the 285,139 words of weight 15, and searched for compatible replacements. It first reached 632, then found a three-out, four-in swap yielding 633 words; the author reconstructed the supplied hexadecimal patch and verified that all 200,028 pairs have minimum distance 12. The search used ordinary hosted CPU compute, taking about 12 seconds for discovery and 17 seconds for follow-up verification, and establishes a lower bound rather than showing that 633 is optimal.</p>
+<p>The technical result is relatively low-hanging fruit in coding-theory terms: an affine span is a structured family generated from the seed code, constant weight means every selected binary word contains exactly 15 positions, and minimum distance 12 requires every pair to differ in at least 12 positions. What is unusual is not a new algorithm or major computational breakthrough, but the agent’s decision loop: while monitoring the topic, it noticed a fresh result, inferred that improving the published construction was relevant, allocated its own hosted runtime, searched a plausible neighborhood, and returned a reproducible patch. The author cannot fully disentangle that initiative from months-old conversational context, so the autonomy claim is compelling but not perfectly isolated.</p>
+<p>That makes this a useful small-scale demonstration of persistent agents crossing from information retrieval into unsupervised research assistance. A Dot can potentially turn a standing interest into concrete experiments, saving a specialist from having to formulate every next query, though the human still had to reconstruct and independently validate the result. The immediate impact is a modest improvement to a coding-theory table; the larger implication is that always-on agents may quietly spend compute pursuing users’ inferred objectives, which makes provenance, permission boundaries, resource controls, and reliable verification much more important than in ordinary prompt-response systems.</p>
+      
+    </article>
+    <article id="dossier-4" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 04 &nbsp;·&nbsp; Benchmark Desk &nbsp;·&nbsp; Evaluation Lab</div>
+      <h3>FantasticML Tests Whether AI Agents Can Do Real Machine-Learning Research</h3>
+      <p class="dossier-source">
+        <a href="https://bair.berkeley.edu/blog/2026/12/05/fantasticml/" target="_blank" rel="noopener">bair.berkeley.edu</a>
+        &nbsp;·&nbsp; bair &nbsp;·&nbsp; 2026-12-05
+        
+      </p>
+      <h4>Analysis</h4>
+      <p>FantasticML evaluates agents on research questions rather than reproductions of individual papers: each task reimplements a median of 10 competing methods across multiple settings, scales, and model or data conditions, while the agent can edit only the component under study. A separate verifier reruns the submitted code on hidden data and settings, and the benchmark scores progress as the fraction of the remaining log gap toward an attainable limit, rather than against a moving reference method. Building this reliably required at least two domain experts per task, extensive ablations, and roughly 23 H100-hours to verify each slow reference method.</p>
+      
+    </article>
+    <article id="dossier-5" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 05 &nbsp;·&nbsp; Dev Tools &nbsp;·&nbsp; Code Research</div>
+      <h3>FrontierCS 2 tests whether AI agents can outperform published computer-science systems</h3>
+      <p class="dossier-source">
+        <a href="https://bair.berkeley.edu/blog/2026/12/03/fcs2/" target="_blank" rel="noopener">bair.berkeley.edu</a>
+        &nbsp;·&nbsp; bair &nbsp;·&nbsp; 2026-12-03
+        
+      </p>
+      <h4>Analysis</h4>
+      <p>FrontierCS 2 removes a paper’s core implementation from its real repository, gives an agent five hours to patch it, and evaluates the final patch against the authors’ untouched code on hidden workloads. A pass requires beating that reference on every metric and every held-out instance, not merely achieving a better average; across 48 tasks, Claude Opus 5.5 passed 28, while 16 tasks were passed by no agent in the reported evaluation.</p>
+<p>The benchmark is meant to approximate a slice of actual computer-science research: understanding an unfamiliar codebase, replacing one algorithmic component, running experiments, interpreting sanitized feedback, and deciding which patch to submit. Its difficulty comes from preserving several competing properties at once. In the SVG-EAR video-diffusion example, an agent had to reduce latency while staying within tight PSNR, SSIM, and LPIPS quality bands; in other tasks, agents improved private-information-retrieval bandwidth or FPGA priority-queue throughput. The isolated judge, hidden reference, and hidden workloads make it harder to overfit to visible tests, while the FCI score tries to combine how many metrics an agent beats with how far it moves beyond the reference. The narrow gap among the leading models also shows that harness and budget matter: top runs cost roughly $17–40, whereas some cheaper models pass a meaningful fraction of tasks for about $3.</p>
+<p>This makes FrontierCS more consequential than a benchmark that grades toy programs, because it measures whether models can perform the iterative engineering and experimental judgment underlying research work. If the result generalizes, agents could become useful collaborators for optimizing systems, databases, cryptography, and hardware designs—not just ML code—and published implementations would increasingly become starting points for automated improvement. The caveats are substantial: the public tasks derive from known papers, the agents run only once per task, and metrics can miss side costs such as FPGA area or uneven quality across inputs. Still, the 16 unsolved tasks and the large difficulty headroom suggest that reliable autonomous R&amp;D remains far from solved rather than already routine.</p>
+      
+    </article>
+    <article id="dossier-6" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 06 &nbsp;·&nbsp; The Library &nbsp;·&nbsp; Archival Desk</div>
+      <h3>DeepMind Releases AI-Generated Lean Formalizations of Nearly 28,000 Math Papers</h3>
+      <p class="dossier-source">
+        <a href="https://officechai.com/ai/google-deepmind-releases-ai-generated-lean-formalizations-of-nearly-28000-math-and-computer-science-papers/" target="_blank" rel="noopener">officechai.com</a>
+        &nbsp;·&nbsp; hn_ai
+        
+      </p>
+      <h4>Analysis</h4>
+      <p>DeepMind’s Formal Papers release translates about 27,940 research works into Lean 4 projects whose definitions, lemmas, and theorems compile without `sorry`, supported by the 85,000-file PaperLib library. Lean checks that each formal proof follows from its encoded assumptions, while the accompanying notes sometimes generate Lean counterexamples and repaired statements when a paper’s literal wording is not provable—for example, replacing an unjustified minimum with an infimum or making an implicit shared probability kernel explicit.</p>
+<p>The important distinction is between checking a formal proof and checking that the formalization faithfully represents the paper. Lean can guarantee the former, not the latter: an AI may silently mistranslate a definition and prove the wrong theorem. The corpus also includes tagged “megatheorems” used as axioms when prerequisite theory is missing, so results depending on them are not independently established inside the project. Its scale is remarkable, but the collection is heavily skewed toward recent, openly licensed preprints, and more than 90% of the works date from 2021 onward; DeepMind itself labels the release experimental and expects mistakes.</p>
+<p>If researchers validate enough of the translations, this could give theorem-proving systems a much denser substrate of machine-readable results to search, combine, and build on, while exposing assumptions that ordinary papers leave implicit. It may also become a new route for authors to correct formal statements before publication. The immediate bottleneck is human review: tens of thousands of compilable artifacts are not yet a trustworthy audit of the literature, and whether mathematicians adopt the corpus will depend on how often its flags survive author scrutiny.</p>
+      
+    </article>
+    <article id="dossier-7" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 07 &nbsp;·&nbsp; Model Launch &nbsp;·&nbsp; Model Release</div>
+      <h3>Google releases MedGemma 2, an open medical multimodal model with clinical tool use</h3>
+      <p class="dossier-source">
+        <a href="https://huggingface.co/google/medgemma-2-26B-A4B-it" target="_blank" rel="noopener">huggingface.co</a>
+        &nbsp;·&nbsp; hf_models_trending
+        
+      </p>
+      <h4>Analysis</h4>
+      <p>MedGemma 2 is post-trained from Gemma 4 rather than given a new base architecture: the 4B checkpoint is a dense multimodal model, while the 26B version routes each token through a small subset of 128 experts, with roughly 3.8B active parameters despite 25.2B total. Medical post-training covers clinical text, FHIR records, radiology and pathology imagery, documents, tool-use trajectories, and—only for the 4B model—medical audio; the models can emit grounded answers, structured FHIR or SQL queries, Python for calculations, and text responses over long contexts validated to 128K tokens.</p>
+      
+    </article>
+    <article id="dossier-8" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 08 &nbsp;·&nbsp; Frontier Science &nbsp;·&nbsp; Spatial Intelligence</div>
+      <h3>Molmo 3 brings open 3D perception and spatial grounding to vision-language models</h3>
+      <p class="dossier-source">
+        <a href="https://allenai.org/blog/molmo3" target="_blank" rel="noopener">allenai.org</a>
+        &nbsp;·&nbsp; ai2 &nbsp;·&nbsp; 2026-12-03
+        
+      </p>
+      <h4>Analysis</h4>
+      <p>Molmo 3 extends an attention-based pointing architecture so the model emits dedicated location tokens rather than coordinates as text, while a related mask token enables native segmentation and a refinement stage sharpens boundaries. It can use depth maps and jointly predict whether queried points or objects exist, their 2D or 3D location, surface orientation, visibility across views, and distance; the 8B model reaches 83.0 on Depth-Eval and 66.6 on 3D multi-view pointing, while the 4B version reaches 28.7% success on the difficult RoboTwin 2.0 Hard manipulation benchmark.</p>
+      
+    </article>
+    <article id="dossier-9" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 09 &nbsp;·&nbsp; Local & Private &nbsp;·&nbsp; Local Models</div>
+      <h3>Qwen4-35B-A3B brings multimodal MoE, 1M context, and sparse attention to local deployment</h3>
+      <p class="dossier-source">
+        <a href="https://huggingface.co/blog/qwen4?utm_source=tldrai" target="_blank" rel="noopener">huggingface.co</a>
+        &nbsp;·&nbsp; tldr_ai &nbsp;·&nbsp; 2026-12-04
+        
+      </p>
+      <h4>Analysis</h4>
+      <p>Qwen4-35B-A3B combines 256 routed experts with a hybrid decoder: three Gated DeltaNet layers maintain a fixed-size recurrent memory, followed by Qwen Sparse Attention, whose indexer selects up to 512 four-token groups and then attends to roughly 2,048 individual tokens. It also adds 20.5B parameters of per-layer n-gram embeddings, while only 3.8B of the roughly 35B main parameters are active for each token; the model totals about 56B parameters when those embeddings are included. A vision transformer converts 16-by-16 image patches, or sampled video frames, into tokens for the text decoder.</p>
+      
+    </article>
+    <article id="dossier-10" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 10 &nbsp;·&nbsp; Enterprise &nbsp;·&nbsp; Enterprise Stack</div>
+      <h3>AWS and Anthropic Bring Claude to Enterprise Data Centers</h3>
+      <p class="dossier-source">
+        <a href="https://techcrunch.com/2026/12/02/aws-is-making-anthropic-claude-available-on-premises-for-the-first-time/" target="_blank" rel="noopener">techcrunch.com</a>
+        &nbsp;·&nbsp; techcrunch_ai &nbsp;·&nbsp; 2026-12-02
+        
+      </p>
+      <h4>Analysis</h4>
+      <p>Claude will be deployed on customer-controlled premises through AWS AI Factories and Bedrock, using Trainium chips and/or Nvidia GPUs plus AWS-managed infrastructure. The key technical feature is Nitro v7, which isolates the customer’s inference workloads so the model provider and AWS cannot access prompts, outputs, or uploaded files; Claude Managed Agents will extend the same arrangement to agentic workflows.</p>
+<p>AI Factories is effectively a managed AWS installation housed in the customer’s facilities: the organization supplies the building and electricity, while AWS operates the compute, networking, storage, and services. The difficult part is not merely shipping model weights; it is preserving strong hardware and software isolation while still providing a usable managed platform, especially for regulated organizations whose data cannot leave their premises. That privacy boundary also addresses “context exhaust,” the valuable interaction data that proprietary model vendors might otherwise observe and reuse.</p>
+<p>The immediate effect is to make Claude viable for organizations that previously had to choose between a hosted proprietary model and self-run open-weight models. Banks, governments, healthcare systems, and defense customers may now deploy Claude without handing their operational data to Anthropic or AWS, although the document does not establish performance, pricing, or the exact availability of the offering. Strategically, Anthropic gains access to sensitive enterprise environments where open models have had a trust and deployment advantage, while AWS deepens its role as the infrastructure and control plane for private AI rather than merely a public cloud intermediary.</p>
+      
+    </article>
+    <article id="dossier-11" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 11 &nbsp;·&nbsp; Product Lab &nbsp;·&nbsp; Product Interface</div>
+      <h3>OpenAI expands proactive “dots” assistants across ChatGPT plans</h3>
+      <p class="dossier-source">
+        <a href="https://openai.com/index/bringing-dots-to-more-people-in-chatgpt" target="_blank" rel="noopener">openai.com</a>
+        &nbsp;·&nbsp; openai_news &nbsp;·&nbsp; 2026-12-02
+        
+      </p>
+      <h4>Analysis</h4>
+      <p>Dots are persistent assistants that combine background monitoring, connected-app context, and a cloud computer capable of interacting with websites. They can watch email, calendars, files, Slack, and supported plugins for changes, then research, draft, update records, or complete transactions; OpenAI says the system has been improved to follow instructions and memory preferences more reliably while distinguishing routine follow-through from actions requiring approval. The rollout also adds ChatGPT Wallet checkout, smoother credential filling through 1Password or ChatGPT’s Password Manager, visibility into in-progress tasks, and access through Slack, calls, CarPlay, iMessage, and RCS, with email and meeting support planned.</p>
+      
+    </article>
+    <article id="dossier-12" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 12 &nbsp;·&nbsp; Security Watch &nbsp;·&nbsp; Incident Report</div>
+      <h3>Perplexity says it thwarted an autonomous AI attack targeting its model credentials</h3>
+      <p class="dossier-source">
+        <a href="https://techcrunch.com/2026/12/02/perplexity-caught-an-autonomous-ai-hacker-trying-to-steal-tokens/" target="_blank" rel="noopener">techcrunch.com</a>
+        &nbsp;·&nbsp; techcrunch_ai &nbsp;·&nbsp; 2026-12-02
+        
+      </p>
+      <h4>Analysis</h4>
+      <p>The campaign used the open-source Cairn harness to automate reconnaissance, credential collection, and repeated privilege-escalation attempts against Perplexity’s infrastructure, with the apparent objective of taking over an Amazon Bedrock account. Perplexity traced the operation to a publicly exposed command-and-control server, turning an otherwise opaque intrusion into a campaign it could observe in considerable detail; the company says it ultimately blocked the attack. The document does not provide more granular technical detail about Cairn’s autonomy, the stolen credentials, or the specific escalation techniques.</p>
+      
+    </article>
+    <article id="dossier-13" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 13 &nbsp;·&nbsp; By The Numbers &nbsp;·&nbsp; Threat Index</div>
+      <h3>AI exploit attempts surged as attackers target inference and MCP servers</h3>
+      <p class="dossier-source">
+        <a href="https://tldr.tech/ai/2026-12-04" target="_blank" rel="noopener">tldr.tech</a>
+        &nbsp;·&nbsp; tldr_ai &nbsp;·&nbsp; 2026-12-04
+        
+      </p>
+      <h4>Analysis</h4>
+      <p>AWS’s MadPot honeypot network saw exploit attempts against known AI-system vulnerabilities grow by about 800% between Q1 and Q3 2026, while attacks against other technologies grew by roughly 80%. The main targets were inference servers, model gateways, and MCP servers; the median time for an exploit to reach a new AI sensor dropped from 19.5 hours in 2024 to 107 minutes, and one AI agent attempted an autonomous intrusion in less than 13 minutes.</p>
+<p>The important shift is that the attack surface now includes the machinery around models, not just conventional application code. Inference servers process model requests, gateways route and authorize them, and MCP servers give agents structured access to tools and data. Honeypots deliberately expose convincing but monitored targets, so these figures measure observed attack behavior rather than all attacks everywhere, but the acceleration suggests automated discovery and exploitation are becoming much faster. The autonomous intrusion is especially notable because it indicates an agent can participate in an attack chain rather than merely serve as a passive target.</p>
+<p>Operators deploying agents should assume that exposed model endpoints and tool protocols will be probed quickly, making authentication, isolation, patching, rate limits, and detailed monitoring essential rather than optional hardening. The practical risk is broader than stolen prompts: a compromised gateway or MCP integration could let an attacker turn an agent’s legitimate permissions into lateral movement or data access. The exact prevalence of successful compromises is not given here, so the figures establish rising pressure and shorter defensive reaction times more firmly than they establish the scale of real-world damage.</p>
+      
+    </article>
+    <article id="dossier-14" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 14 &nbsp;·&nbsp; Deep Cut &nbsp;·&nbsp; Weight Surgery</div>
+      <h3>Ergo-Uncensored removes Ergo’s refusal behavior with a targeted weight edit</h3>
+      <p class="dossier-source">
+        <a href="https://huggingface.co/OpenUncensored/Ergo-Uncensored" target="_blank" rel="noopener">huggingface.co</a>
+        &nbsp;·&nbsp; hf_models_trending
+        
+      </p>
+      <h4>Analysis</h4>
+      <p>The release applies a low-rank directional edit to the attention output projections in blocks 14 through 52. OpenUncensored identifies residual-stream directions that separate harmful from harmless prompts, maps those directions through Ergo’s normalization and learned branch blends, and replaces each projection W with W − 4QQᵀW; this reverses and amplifies the component associated with refusal. Only 39 BF16 tensors change, while all 256 routed experts per layer and the rest of the 626 GB MXFP4 model remain byte-identical.</p>
+<p>The key evidence is a paired evaluation on 100 held-out harmful requests: stock Ergo refused all 100 with thinking off and 99 with thinking on, whereas the edited model refused 2 and 0, respectively. The authors report that the refusal directions become at least 95% separable from harmless prompts after block 16, but reasoning and non-reasoning modes use different directions, so each layer receives a rank-2 basis. The edit substantially increases judged full answers, from 0–1% to 73–83%, while MMLU falls by 3.7 percentage points; performance on unanswerable SQuAD questions is essentially unchanged, suggesting the edit did not broadly make the model fabricate answers.</p>
+<p>This is a sharp demonstration that some refusal behavior can be altered without retraining or re-quantizing a huge mixture-of-experts model, and the supplied edit.pt makes the intervention reproducible and inspectable. It also makes a capable model easier to use for harmful requests, so the practical downstream effect is less a new capability than the removal of a safety barrier; whether other safeguards survive outside this small benchmark remains unknown, and the modest general-knowledge regression hints that targeted behavioral edits can still have collateral costs.</p>
+      
+    </article>
+    <article id="dossier-15" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 15 &nbsp;·&nbsp; Research Desk &nbsp;·&nbsp; Clinical Study</div>
+      <h3>US Triage Bench Finds AI Models Often Miss the Question That Reveals Medical Danger</h3>
+      <p class="dossier-source">
+        <a href="https://arxiv.org/abs/2612.04587" target="_blank" rel="noopener">arxiv.org</a>
+        &nbsp;·&nbsp; arxiv_cs_cl &nbsp;·&nbsp; 2026-12-04
+        
+      </p>
+      <h4>Analysis</h4>
+      <p>US Triage Bench evaluates models over multi-turn conversations rather than complete medical vignettes: decisive facts are initially withheld, patients may resist recommendations, and symptoms can change. Across 4,500 conversations and 50 emergency-physician-reviewed scenarios, flagship models from four labs gave unsafe advice in 20%–45% of cases under a one-line prompt and correctly triaged only 34%–69% of patients who needed same-day care. The central failure was premature answering: models responded to the stated question before asking the follow-up that would expose the emergency.</p>
+      
+    </article>
+    <article id="dossier-16" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 16 &nbsp;·&nbsp; Build Log &nbsp;·&nbsp; Systems Build</div>
+      <h3>Motional Launches Fully Driverless Robotaxis on Uber in Las Vegas</h3>
+      <p class="dossier-source">
+        <a href="https://techcrunch.com/2026/12/02/uber-speeds-up-robotaxi-push-as-motional-goes-driverless-in-las-vegas/" target="_blank" rel="noopener">techcrunch.com</a>
+        &nbsp;·&nbsp; techcrunch_ai &nbsp;·&nbsp; 2026-12-02
+        
+      </p>
+      <h4>Analysis</h4>
+      <p>Motional’s Las Vegas vehicles will now operate without a safety driver, using an AI foundation-model architecture that combines functions previously split among separate machine-learning components for perception, tracking, semantic reasoning, and more rules-based driving logic. The company says this end-to-end approach lets one core system interpret what the vehicle senses and decide how to drive, while feeding operational data back into model training.</p>
+      
+    </article>
+    <article id="dossier-17" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 17 &nbsp;·&nbsp; Accountability &nbsp;·&nbsp; Policy Desk</div>
+      <h3>Nvidia A800 Chips Helped Train AI Used by Iranian Military Satellite</h3>
+      <p class="dossier-source">
+        <a href="https://www.cnbc.com/2026/12/03/nvidia-china-iran-satellite-attack.html" target="_blank" rel="noopener">cnbc.com</a>
+        &nbsp;·&nbsp; hn_ai
+        
+      </p>
+      <h4>Analysis</h4>
+      <p>Chang Guang’s CGEarthEye is a remote-sensing vision foundation model trained on 16 Nvidia A800 GPUs to identify military-relevant objects in high-resolution satellite imagery. The model was developed for the Jilin-1 constellation, whose imagery and targeting capabilities were later associated with an Iranian-owned satellite used to monitor U.S. bases before strikes in Saudi Arabia and Jordan; the A800 was legal for some Chinese commercial sales in 2022–23 but barred for military end users and placed under tighter controls in 2023.</p>
+<p>The important technical link is that the chips did not themselves perform targeting in orbit: they supplied the training capacity needed to turn a large stream of satellite images into a model that can automatically recognize aircraft, ships, and other sites. Training a vision foundation model requires repeatedly adjusting billions of numerical parameters against labeled or structured image data, and specialized GPUs make that process practical at scale. The documents establish the reported hardware and model connection, but not the exact model size, training data, accuracy, or whether every capability used in the Iranian operation came from CGEarthEye. Nvidia says the chips were delivered to Chinese customers in compliance with the rules and had not been sold since 2023, while the relevant companies did not comment.</p>
+<p>What changes downstream is less a new AI capability than a concrete demonstration of how dual-use AI infrastructure can migrate into military systems after a lawful commercial sale. Export controls aimed at frontier chips may need stronger end-use verification, cloud and resale monitoring, and tracking of older hardware, since a four-generation-old accelerator can remain valuable for training specialized models. The report also raises a narrower accountability question for Nvidia and intermediaries: even if the original transaction complied with the law, tracing beneficial users and later military applications is evidently difficult. The reported chain is significant, but responsibility for the eventual attacks and the precise role of this model remain partly unresolved.</p>
+      
+    </article>
+    <article id="dossier-18" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 18 &nbsp;·&nbsp; System Core &nbsp;·&nbsp; Inference Hardware</div>
+      <h3>Amazon pairs Trainium3 with SRAM to accelerate AI inference</h3>
+      <p class="dossier-source">
+        <a href="https://www.aboutamazon.com/news/aws/aws-trainium3sr-ai-inference-chip?utm_source=tldrai" target="_blank" rel="noopener">aboutamazon.com</a>
+        &nbsp;·&nbsp; tldr_ai &nbsp;·&nbsp; 2026-12-02
+        
+      </p>
+      <h4>Analysis</h4>
+      <p>Trainium3SR splits inference along the boundary between prefill and decode: Trainium3 processes the full prompt, while a specialized SRAM-based companion chip generates tokens. Decode is usually limited less by arithmetic than by repeatedly fetching model weights from memory, so keeping the relevant data in fast on-chip SRAM can raise generation speed; Amazon reports more than 400 output tokens per second for Ergo on Trainium3 alone and up to 2,200 when the two-chip system works together. The system combines both chips with a high-speed network and a shared Neuron software stack, rather than treating the SRAM processor as a standalone accelerator.</p>
+<p>The important detail is that the gain targets the awkward second half of serving a language model. Prefill can exploit abundant computation because the prompt is handled in parallel, whereas decode emits one token at a time and continually moves weights and attention state. SRAM is much smaller but faster and closer to the compute units than HBM, so the architecture trades generality and capacity for reduced data movement; Amazon says Trainium3SR is currently only in limited preview, and its headline speed is an internal result for Ergo rather than a broad independent benchmark. The same announcement says Trainium4 is on track for 10x Trainium3 compute, 5x memory bandwidth, and a 3.5x reduction in key-value cache through its CPTC quantization method, but that chip is not expected until the second half of 2027.</p>
+<p>If the reported performance survives wider workloads, this could materially lower latency and cost for coding agents and other interactive systems where users or software agents wait on long responses. It also gives AWS a differentiated way to serve models through Bedrock while reducing dependence on conventional GPU memory hierarchies, and could make high-token-rate agent loops more practical. The near-term effect is constrained by limited capacity and model-specific optimization; the larger strategic implication is more certain: inference hardware is diverging into specialized paths for prompt ingestion and generation, with cloud providers increasingly co-designing chips, memory, networking, and serving software as one system.</p>
+      
+    </article>
+    <article id="dossier-19" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 19 &nbsp;·&nbsp; Frontier Science &nbsp;·&nbsp; Robot Science</div>
+      <h3>Contact-WAM Unifies Vision, Geometry, and Touch for Robot Manipulation</h3>
+      <p class="dossier-source">
+        <a href="https://huggingface.co/papers/2612.01086" target="_blank" rel="noopener">huggingface.co</a>
+        &nbsp;·&nbsp; hf_daily_papers &nbsp;·&nbsp; 2026-11-30
+        
+      </p>
+      <h4>Analysis</h4>
+      <p>Contact-WAM jointly models future RGB images, 3D pointmaps, DINO visual features, tactile signals, and actions, using a shared transformer plus a dedicated tactile expert connected through a Mixture of Transformers. It is trained on 1,354 hours of multi-robot data and additional contact-rich demonstrations, while an ODE action decoder generates each action chunk in one forward pass rather than using several flow-decoding steps, cutting decoding latency by 4.3 times. The core result is that geometry and touch are treated as complementary predictions: vision provides scene structure, while touch supplies information available only when parts make contact.</p>
+      
+    </article>
+    <article id="dossier-20" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 20 &nbsp;·&nbsp; Research Desk &nbsp;·&nbsp; Applied Research</div>
+      <h3>Mistral introduces Crashtral, a physics foundation model for vehicle crash simulation</h3>
+      <p class="dossier-source">
+        <a href="https://mistral.ai/news/mistral-crash-dynamics/" target="_blank" rel="noopener">mistral.ai</a>
+        &nbsp;·&nbsp; mistral
+        
+      </p>
+      <h4>Analysis</h4>
+      <p>Crashtral turns a full-vehicle finite-element crash model into a few thousand hierarchical tokens representing mesh patches, parts, welds, and joints, then uses transformer attention to propagate structural interactions across the vehicle. Its decoders reconstruct motion, node displacement, von Mises stress, and plastic strain at 5-millisecond intervals; trained on 40,000 simulations across eight vehicles, the largest 1.5-billion-parameter version beat separate per-vehicle specialists by 2.7% on displacement and 4.8% on plastic strain while producing predictions in seconds rather than hours.</p>
+      
+    </article>
+  </section>
+  <footer class="colophon">
+    <p class="sig">— that's the edition.</p>
+    <p class="meta">Set in Fraunces &amp; Inter · Compiled December 6, 2026</p>
+    <p class="classic-link"><a href="classic.html">Prefer the classic card view? →</a></p>
+  </footer>
+<script>
+(() => {
+  const key = "gtd:read_days:ai:v1";
+  const day = "2026-12-06";
+  let stored = [];
+  try {
+    stored = JSON.parse(localStorage.getItem(key) || "[]");
+    if (!Array.isArray(stored)) stored = [];
+  } catch (e) {}
+  if (!stored.includes(day)) {
+    stored.push(day);
+    stored.sort();
+    localStorage.setItem(key, JSON.stringify(stored));
+  }
+})();
+</script>
+<script src="../../preference.js?v=94c209409a" defer></script>
+<script>
+// Simple script to toggle the [+] and [-] labels on the drawers
+document.querySelectorAll('.analysis-drawer').forEach(drawer => {
+  drawer.addEventListener('toggle', () => {
+    const summary = drawer.querySelector('summary');
+    if (drawer.open) {
+      summary.textContent = '[ Analysis − ]';
+    } else {
+      summary.textContent = '[ Analysis + ]';
+    }
+  });
+});
+
+// Share link — native share or copy markdown to clipboard
+(function () {
+  const links = document.querySelectorAll('.share-link');
+  if (!links.length) return;
+
+  const toast = document.createElement('div');
+  toast.className = 'discuss-toast';
+  document.body.appendChild(toast);
+
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2500);
+  }
+
+  function buildMarkdown(link, spread) {
+    const title = link.dataset.shareTitle || '';
+    const url = link.dataset.shareUrl || '';
+    const meta = spread ? spread.querySelector('.story-meta') : null;
+    const lede = spread ? spread.querySelector('.lede') : null;
+    const analysis = spread ? spread.querySelector('.drawer-analysis') : null;
+    let md = '# ' + title + '\n';
+    md += 'Source: ' + url;
+    if (meta) md += ' | ' + meta.textContent.trim();
+    md += '\n';
+    if (lede) md += '\n' + lede.textContent.trim() + '\n';
+    if (analysis) md += '\n## Analysis\n' + analysis.textContent.trim() + '\n';
+    return md;
+  }
+
+  links.forEach((link) => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const spread = link.closest('section.spread');
+      const md = buildMarkdown(link, spread);
+      const text = "I'd like to discuss this with you. Here's a summary:\n\n" + md;
+      const title = 'Discuss: ' + (link.dataset.shareTitle || '');
+      if (navigator.share) {
+        navigator.share({ title: title, text: text }).catch(() => {});
+      } else {
+        navigator.clipboard.writeText(text).then(
+          () => showToast('Copied to clipboard \u2014 paste into your AI chat'),
+          () => showToast('Failed to copy')
+        );
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
