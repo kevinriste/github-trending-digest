@@ -33,7 +33,7 @@ def get_git_sha():
 REPO_ROOT = Path(__file__).parent
 MODEL = openai_text.SUMMARY_MODEL
 NUM_STORIES = 10
-RISING_START = date(2026, 12, 8)
+RISING_START = date(2026, 12, 7)
 
 
 def _daily_gain(item):

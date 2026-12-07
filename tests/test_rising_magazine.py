@@ -112,7 +112,7 @@ def test_magazine_markup_and_dynamic_count():
 
 
 def test_old_gh_and_hn_render_have_no_new_markup():
-    for source, day in [('gh', DAY-timedelta(days=1)), ('hn', DAY)]:
+    for source, day in [('gh', magazine.RISING_START-timedelta(days=1)), ('hn', DAY)]:
         config = magazine.CONFIGS[source]
         html = magazine.generate_morning_edition_html(config, day, [], [])
         assert 'gh-contents' not in html
