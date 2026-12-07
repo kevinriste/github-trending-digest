@@ -11,14 +11,15 @@ import argparse
 import html as html_mod
 import json
 import logging
-import os
 import re
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Literal
 
 import hn_comment_camps
+import openai_text
+from pydantic import BaseModel
 from editions import EDITIONS, cross_edition_links
 
 # Import get_git_sha for cache busting
@@ -29,12 +30,62 @@ def get_git_sha():
     except ImportError:
         return "latest"
 
-import openai_text
-from pydantic import BaseModel
-
 REPO_ROOT = Path(__file__).parent
 MODEL = openai_text.SUMMARY_MODEL
 NUM_STORIES = 10
+RISING_START = date(2026, 12, 8)
+
+
+def _daily_gain(item):
+    if item.get("source") == "rising":
+        return float(item.get("gain_7d") or 0) / 7
+    match = re.search(r"[+]?([\d,]+)", str(item.get("period_stars") or ""))
+    return int(match.group(1).replace(",", "")) if match else 0
+
+
+def select_gh_magazine(conn, day, trending_rows, rising_rows):
+    """Choose fresh spreads and retain repeat, flagged, and overflow rows for the fold."""
+    from psycopg.rows import dict_row
+    pool = {}
+    for row in trending_rows:
+        item = dict(row, source="trending", _rising_magazine=True)
+        pool[item["name"].lower()] = item
+    for row in rising_rows or []:
+        key = row["name"].lower()
+        if key in pool:
+            pool[key].update({k: row[k] for k in
+                ("age_days", "gain_7d", "gain_estimated", "suspicious", "deleted_share", "bad_share", "farm_n")
+                if k in row})
+        else:
+            pool[key] = dict(row, source="rising", _rising_magazine=True)
+    with conn.cursor(row_factory=dict_row) as cur:
+        cur.execute("""SELECT full_name, MIN(day) AS first_day FROM gh_featured
+            WHERE day >= %s AND day < %s GROUP BY full_name""", (day-timedelta(days=30), day))
+        featured = {r["full_name"].lower(): r["first_day"] for r in cur.fetchall()}
+        cur.execute("""SELECT r.full_name, MIN(gr.run_date) AS first_day FROM gh_entries ge
+            JOIN gh_runs gr ON gr.id=ge.run_id JOIN gh_repos r ON r.id=ge.repo_id
+            WHERE gr.period='daily' AND ge.rank<=10 AND gr.run_date >= %s AND gr.run_date < %s
+            GROUP BY r.full_name""", (day-timedelta(days=30), day))
+        for row in cur.fetchall():
+            key = row["full_name"].lower()
+            featured[key] = min(featured.get(key, row["first_day"]), row["first_day"])
+    ordered = sorted(pool.values(), key=lambda r: (-_daily_gain(r), r["name"].lower()))
+    spreads, fold = [], []
+    for item in ordered:
+        item["first_featured"] = featured.get(item["name"].lower())
+        if item["first_featured"] or item.get("suspicious") or len(spreads) >= 10:
+            fold.append(item)
+        else:
+            spreads.append(item)
+    return spreads, fold
+
+
+def record_gh_featured(conn, day, items):
+    with conn.cursor() as cur:
+        cur.execute("DELETE FROM gh_featured WHERE day=%s", (day,))
+        for item in items:
+            cur.execute("INSERT INTO gh_featured(day,full_name,source) VALUES (%s,%s,%s)",
+                        (day, item["name"], item["source"]))
 
 
 class _EditorialItem(BaseModel):
@@ -238,7 +289,10 @@ def _build_prompt(config: EditionConfig, items: list[dict]) -> str:
             stats = f"{item.get('score') or 0} pts · {item.get('comment_count') or 0} comments"
         elif config.id == "gh":
             period = (item.get("period_stars") or "").strip() or "no new stars today"
-            stats = f"{item.get('stars') or '0'} stars · {period}"
+            if item.get("source") == "rising":
+                stats = f'{item.get("stars") or "0"} stars · rising: {item.get("age_days", 0)} days old, +{_daily_gain(item):,.0f}/day 7-day avg'
+            else:
+                stats = f"{item.get('stars') or '0'} stars · {period}"
         else:  # ai edition: no engagement metrics; source + date instead
             src = (item.get("source") or "").strip()
             pub = (item.get("published") or "").strip()
@@ -335,14 +389,15 @@ def _h(text: str) -> str:
     return html_mod.escape(text)
 
 def _extract_domain(url: str) -> str:
-    if not url: return ""
+    if not url:
+        return ""
     try:
         from urllib.parse import urlparse
         domain = urlparse(url).netloc
         if domain.startswith("www."):
             return domain[4:]
         return domain
-    except:
+    except Exception:
         return ""
 
 def _read_href(item: dict) -> str:
@@ -352,6 +407,17 @@ _DOMAIN_FALLBACKS = {"hn": "news.ycombinator.com", "gh": "github.com", "ai": "ai
 
 def _meta_line(config: EditionConfig, item: dict) -> str:
     domain = _extract_domain(item.get("url") or "") or _DOMAIN_FALLBACKS[config.id]
+    if config.id == "gh" and item.get("_rising_magazine"):
+        name = _h(item.get("name") or "")
+        url = _h(item.get("url") or "")
+        stars = _h(str(item.get("stars") or "0"))
+        if item.get("source") == "rising":
+            gain = _h(f'{_daily_gain(item):,.0f}')
+            age = item.get("age_days", 0)
+            label = f'Rising · {age} day{"" if age == 1 else "s"} old · +{gain}/day ★ {stars}'
+        else:
+            label = f'Trending · +{_daily_gain(item):,.0f} today · {stars} ★'
+        return f'<a href="{url}" target="_blank" rel="noopener">{name}</a> &nbsp;·&nbsp; {label}'
     if config.id == "hn":
         score = item.get("score") or 0
         comments = item.get("comment_count") or 0
@@ -450,7 +516,7 @@ def _links(config: EditionConfig, item: dict, n: int) -> str:
         f'</div>'
     )
 
-def _render_masthead(config: EditionConfig, day: date, known_dates=None) -> str:
+def _render_masthead(config: EditionConfig, day: date, known_dates=None, story_count=None, contents_html: str = "") -> str:
     ed = EDITIONS[config.id]
     nav_parts = [f'<a href="../">{ed.calendar_label}</a>']
     for href, label in cross_edition_links(config.id, day.isoformat(), known_dates):
@@ -458,16 +524,23 @@ def _render_masthead(config: EditionConfig, day: date, known_dates=None) -> str:
     nav_parts.append('<a href="classic.html">Classic View</a>')
     nav_html = "\n      <span>&nbsp;·&nbsp;</span>\n      ".join(nav_parts)
 
+    headline = config.headline
+    if config.id == "gh" and story_count is not None:
+        words = {0: "Zero", 1: "One", 2: "Two", 3: "Three", 4: "Four", 5: "Five",
+                 6: "Six", 7: "Seven", 8: "Eight", 9: "Nine", 10: "Ten"}
+        headline = f'{words.get(story_count, str(story_count))} {"story" if story_count == 1 else "stories"}, before your coffee.'
+    issue_label = "GitHub Trending + Rising" if config.id == "gh" and story_count is not None else config.tagline
+    contents_block = f"\n    {contents_html}" if contents_html else ""
     return f"""  <header class="masthead">
     <div class="masthead-nav">
       {nav_html}
-    </div>
+    </div>{contents_block}
     <div class="tagline">The {config.name}</div>
-    <h1 class="frnc">{config.headline}</h1>
+    <h1 class="frnc">{headline}</h1>
     <div class="issue-line">
       <span>Vol. I</span>
       <span>{day.strftime("%B %-d, %Y")}</span>
-      <span>{config.tagline}</span>
+      <span>{issue_label}</span>
     </div>
   </header>"""
 
@@ -537,6 +610,32 @@ def _render_colophon(day: date) -> str:
     <p class="meta">Set in Fraunces &amp; Inter · Compiled {day.strftime('%B %-d, %Y')}</p>
     <p class="classic-link"><a href="classic.html">Prefer the classic card view? →</a></p>
   </footer>"""
+
+
+def _render_gh_contents(items):
+    links = []
+    for i, item in enumerate(items, 1):
+        links.append(f'<a href="#story-{i}"><span>{i:02d}</span> {_h(item["name"])} <em>{_h(item["source"].title())}</em></a>')
+    return ('<nav class="gh-contents" aria-label="Issue contents"><span class="contents-label">In this issue</span>'
+            + ''.join(links) + '</nav>')
+
+
+def _render_gh_fold(items):
+    lines = []
+    for item in items:
+        first = item.get("first_featured")
+        featured = (f' · first featured <a href="../{first}/">{first.strftime("%b %-d")}</a>'
+                    if first else '')
+        gain = (f'+{_daily_gain(item):,.0f}/day 7-day avg' if item["source"] == "rising"
+                else f'+{_daily_gain(item):,.0f} today')
+        warning = ''
+        if item.get("suspicious"):
+            warning = (f' <strong class="farm-warning">⚠ suspicious stars: '
+                       f'{item.get("bad_share", 0):.0%} of {item.get("farm_n", 0)} sampled stargazers deleted/new/empty</strong>')
+        lines.append(f'<li><a href="{_h(item["url"])}">{_h(item["name"])}</a> '
+                     f'· {_h(item["source"].title())} · {gain}{featured}{warning}</li>')
+    return (f'<details class="still-charting"><summary>Still on the charts · {len(items)} repos</summary>'
+            f'<ul>{"".join(lines)}</ul></details>')
 
 def _render_readtracker(config: EditionConfig, day: date) -> str:
     day_str = day.isoformat()
@@ -1280,6 +1379,23 @@ CSS_TEMPLATE = r"""
   .arc-library-archive h2 { font-family: 'Fraunces', serif; font-weight: 500; font-style: italic; font-size: clamp(3rem, 7vw, 6rem); line-height: 1.06; letter-spacing: -0.01em; max-width: 24ch; position: relative; z-index: 2; }
   .arc-library-archive .lede { font-family: 'Fraunces', serif; font-size: 1.2rem; line-height: 1.7; max-width: 780px; font-weight: 400; position: relative; z-index: 2; }
 
+  .gh-contents { display: flex; flex-wrap: wrap; justify-content: center; gap: .45rem 1.2rem; padding: .9rem 6vw; margin: -1rem -6vw 2rem;
+    background: #eee9dd; border-top: 1px solid #b5ab9a; border-bottom: 1px solid #b5ab9a; font: 600 .82rem 'Inter', sans-serif; text-align: left; }
+  .gh-contents .contents-label { color: #766e62; font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; margin-right: .4rem; }
+  .gh-contents a { color: #302d27; text-decoration: none; white-space: nowrap; }
+  .gh-contents a:hover, .still-charting a:hover { text-decoration: underline; }
+  .gh-contents span { color: #8a271b; margin-right: .25rem; }
+  .gh-contents em { color: #766e62; font-size: .68rem; font-style: normal; text-transform: uppercase; margin-left: .25rem; }
+  .still-charting { background: #eee9dd; color: #302d27; padding: 1.4rem 6vw 1.8rem;
+    border-top: 1px solid #a69b8a; font: 400 .9rem/1.7 'Inter', sans-serif; }
+  .still-charting summary { cursor: pointer; font: 700 1.05rem 'Fraunces', serif; }
+  .still-charting ul { list-style: none; margin: 1rem 0 0; padding: 0; columns: 2; column-gap: 2rem; }
+  .still-charting li { break-inside: avoid; padding: .35rem 0; border-bottom: 1px solid #d5cbbb; }
+  .still-charting a { color: #67251c; }
+  .farm-warning { color: #a33420; font-weight: 700; }
+  .spread .story-meta a { color: inherit; text-decoration: underline; text-underline-offset: .18em; }
+  @media (max-width: 800px) { .still-charting ul { columns: 1; } .gh-contents { gap: .6rem 1rem; } }
+
   /* ───── DOSSIER ───── */
   .dossier { background: #f5f1e8; color: #1b1a14; padding: 10rem 8vw 8rem; border-top: 10px solid #121212; }
   .dossier .dossier-head { text-align: center; margin-bottom: 6rem; }
@@ -1340,6 +1456,7 @@ def generate_morning_edition_html(
     known_dates=None,
     synthesis: str = "",
     take_html: str = "",
+    fold_items=None,
 ) -> str:
     title = f"{config.name} — {day.strftime('%B %-d, %Y')}"
 
@@ -1350,6 +1467,10 @@ def generate_morning_edition_html(
         spreads.append(renderer(config, i, a, item))
 
     spreads_html = "\n".join(spreads)
+    magazine = config.id == "gh" and day >= RISING_START and fold_items is not None
+    contents_html = _render_gh_contents(items) if magazine and items else ""
+    fold_html = "\n" + _render_gh_fold(fold_items) if magazine else ""
+    dossier_html = _render_dossier(config, items, assignments) if items or not magazine else ""
     v = get_git_sha()
     # gh lives at docs/<date>/ (one level under docs); hn and ai at docs/<src>/<date>/ (two).
     rel_prefix = ".." if config.id == "gh" else "../.."
@@ -1368,10 +1489,10 @@ def generate_morning_edition_html(
   <link rel="stylesheet" href="{css_href}">
 </head>
 <body id="top" data-gtd-edition="{config.id}" data-gtd-date="{day.isoformat()}">
-{_render_masthead(config, day, known_dates)}
+{_render_masthead(config, day, known_dates, len(items) if magazine else None, contents_html)}
 {take_html or _render_the_take(synthesis)}
-{spreads_html}
-{_render_dossier(config, items, assignments)}
+{spreads_html}{fold_html}
+{dossier_html}
 {_render_colophon(day)}
 {_render_readtracker(config, day)}
 <script src="{pref_src}" defer></script>
@@ -1468,8 +1589,16 @@ def generate_morning_edition(
     known_dates=None,
     synthesis: str = "",
     take_html: str = "",
+    rising_rows=None,
+    conn=None,
 ) -> str:
     config = CONFIGS[source]
+    magazine = source == "gh" and day >= RISING_START
+    fold_items = None
+    if magazine:
+        if conn is None:
+            raise ValueError("A database connection is required for the Rising magazine")
+        items, fold_items = select_gh_magazine(conn, day, items, rising_rows or [])
     # HN/GitHub cap at 10; the AI edition (max_stories=None) uses every item passed in.
     items = items[: config.max_stories] if config.max_stories else list(items)
     output_dir = config.output_dir / day.isoformat()
@@ -1484,15 +1613,20 @@ def generate_morning_edition(
     if not force_regenerate and assignments_file.exists():
         try:
             with open(assignments_file, "r") as f:
-                assignments = json.load(f)
+                cached = json.load(f)
+            if magazine:
+                if isinstance(cached, dict) and cached.get("names") == [item["name"] for item in items]:
+                    assignments = cached.get("assignments")
+            else:
+                assignments = cached
             logging.info("%s: using cached assignments for %s", config.name, day)
         except Exception:
             pass
             
-    if not assignments:
+    if assignments is None:
         logging.info("%s: calling the LLM for %s", config.name, day)
         try:
-            assignments = pick_editorial(config, items)
+            assignments = pick_editorial(config, items) if items else []
         except Exception as exc:
             # Never leave the page without an index.html. The classic view
             # (classic.html) is always written before this point, so fall back
@@ -1505,13 +1639,16 @@ def generate_morning_edition(
             _write_classic_redirect(index_file)
             raise
         with open(assignments_file, "w") as f:
-            json.dump(assignments, f, indent=2)
+            json.dump({"names": [item["name"] for item in items], "assignments": assignments}
+                      if magazine else assignments, f, indent=2)
             
     html = generate_morning_edition_html(config, day, items, assignments, known_dates,
-                                         synthesis=synthesis, take_html=take_html)
+                                         synthesis=synthesis, take_html=take_html, fold_items=fold_items)
     
     with open(index_file, "w") as f:
         f.write(html)
+    if magazine:
+        record_gh_featured(conn, day, items)
         
     logging.info("%s: wrote %s", config.name, index_file)
     return str(index_file)
@@ -1528,22 +1665,25 @@ if __name__ == "__main__":
     
     day = date.fromisoformat(args.date)
     
-    import psycopg
-    from psycopg.rows import dict_row
     from trending_digest import build_hn_view_rows, build_gh_view_rows, get_db_connection
     
     conn = get_db_connection()
     try:
         if args.source == "hn":
             items = build_hn_view_rows(conn, day, allow_summary_generation=False)
+            rising_view = []
         else:
             items = build_gh_view_rows(conn, day, allow_summary_generation=False)
+            if day >= RISING_START:
+                import rising
+                rising_view = rising.rising_rows(conn, day, allow_summary_generation=False)
+            else:
+                rising_view = []
+        if not items:
+            print(f"No items found for {day}")
+            sys.exit(1)
+        path = generate_morning_edition(day, items, source=args.source, force_regenerate=args.force,
+                                        rising_rows=rising_view, conn=conn)
     finally:
         conn.close()
-        
-    if not items:
-        print(f"No items found for {day}")
-        sys.exit(1)
-        
-    path = generate_morning_edition(day, items, source=args.source, force_regenerate=args.force)
     print(path)

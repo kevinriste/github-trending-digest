@@ -32,8 +32,9 @@ from youtube_transcript_api import YouTubeTranscriptApi
 import hn_comment_camps
 import hn_take
 import openai_text
+import rising
 
-from morning_edition import generate_morning_edition, first_paragraph, limit_bullets, parse_bullets
+from morning_edition import RISING_START, generate_morning_edition, parse_bullets
 from editions import EDITIONS, cross_edition_links, write_dates_manifest
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
@@ -752,6 +753,7 @@ def init_db(conn: psycopg.Connection) -> None:
     with conn.cursor() as cur:
         for statement in statements:
             cur.execute(statement)
+    rising.init_tables(conn)
 
 
 def get_app_meta(conn: psycopg.Connection, key: str) -> str | None:
@@ -2912,12 +2914,14 @@ def regenerate_gh_daily_pages(conn: psycopg.Connection, gh_dates: list[date], kn
 
     for render_day in sorted(gh_dates):
         gh_rows = build_gh_view_rows(conn, render_day, allow_summary_generation=False)
+        rising_view = rising.rising_rows(conn, render_day, allow_summary_generation=False) if render_day >= RISING_START else []
         slow_burners = build_gh_slow_burner_rows(conn, render_day, allow_summary_generation=False)
         gh_daily_html = generate_gh_daily_page(gh_rows, render_day, known_dates, slow_burners=slow_burners)
         gh_daily_file = DOCS_DIR / render_day.isoformat() / "classic.html"
         write_text(gh_daily_file, gh_daily_html)
         try:
-            generate_morning_edition(render_day, gh_rows, source="gh", force_regenerate=False)
+            generate_morning_edition(render_day, gh_rows, source="gh", force_regenerate=False,
+                                     rising_rows=rising_view, conn=conn)
         except Exception as exc:
             logging.exception("Open Source Edition render failed for %s: %s", render_day, exc)
 
@@ -3393,6 +3397,7 @@ def build_gh_view_rows(
     """Load GitHub rows for rendering and enrich with history and summaries."""
     rows = list_gh_daily_entries(conn, run_day)
     for row in rows:
+        row["source"] = "trending"
         earliest_seen, streak_days, seen_before = get_gh_history_stats(conn, int(row["repo_id"]), run_day)
         row["earliest_seen"] = earliest_seen
         row["streak_days"] = streak_days
@@ -3629,6 +3634,15 @@ def main() -> None:
         store_hn_run(conn, run_day, hn_items, source="live")
 
         gh_rows = build_gh_view_rows(conn, run_day)
+        rising_view = []
+        if run_day >= RISING_START:
+            try:
+                rising.collect_snapshot(conn, run_day)
+                rising.collect_actors(conn, run_day)
+                rising_view = rising.rising_rows(conn, run_day)
+            except Exception as exc:
+                logging.exception("Rising collection failed for %s: %s", run_day, exc)
+                notify_gotify("GitHub Trending Digest: Rising degraded", str(exc))
         hn_rows = build_hn_view_rows(conn, run_day)
 
         if hn_comment_camps.API_ERRORS:
@@ -3676,7 +3690,8 @@ def main() -> None:
         write_dates_manifest({"gh": gh_dates_set, "hn": hn_dates_set})
 
         try:
-            generate_morning_edition(run_day, gh_rows, source="gh", force_regenerate=True)
+            generate_morning_edition(run_day, gh_rows, source="gh", force_regenerate=True,
+                                     rising_rows=rising_view, conn=conn)
         except Exception as exc:
             logging.exception("Open Source Edition generation failed for %s: %s", run_day, exc)
             notify_gotify(

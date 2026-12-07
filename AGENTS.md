@@ -19,6 +19,7 @@ GitHub Trending Digest is a Python automation that:
 | `process-caller.sh` | Wrapper script with Gotify error notifications |
 | `test-gh.sh` | Diagnostic script for testing gh CLI in crontab context |
 | `docs/` | GitHub Pages output directory (auto-generated) |
+| `rising.py` | Young-repo snapshots, GH Archive actor sampling, star-farm scoring, and Rising rows |
 
 ## Architecture Decisions
 
@@ -27,6 +28,9 @@ The generated HTML uses `<section class="repo">` tags inside a single `<article>
 
 ### Clean URLs
 Daily pages are stored as `docs/YYYY-MM-DD/index.html` to enable clean URLs without `.html` extensions on GitHub Pages.
+
+### Rising Magazine
+From 2026-12-08, the Open Source Edition combines daily trending with young repositories ranked by recent star growth. Repeats from the prior 30 days and repos with suspicious sampled stargazers move to a collapsed fold. `rising.py` owns the new `gh_rising_snapshots`, `gh_rising_actors`, `gh_actor_info`, and `gh_featured` tables. Regeneration reads stored snapshots and cached summaries without network calls. GH Archive supplies actor identities; GitHub API search supplies snapshots.
 
 ### Title in H1
 The `<h1>` tag includes the date (e.g., "GitHub Trending Digest - February 02, 2026") because trafilatura prefers `<h1>` over `<title>` for page title extraction.
