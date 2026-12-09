@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Morning Edition — December 9, 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..900,0..100;1,9..144,300..900,0..100&family=Inter:ital,wght@0,100..900;1,100..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../morning.css?v=ba0613b93a">
+</head>
+<body id="top" data-gtd-edition="hn" data-gtd-date="2026-12-09">
+  <header class="masthead">
+    <div class="masthead-nav">
+      <a href="../">Hacker News Calendar</a>
+      <span>&nbsp;·&nbsp;</span>
+      <a href="../../2026-12-09/">GitHub Trending &nbsp;·&nbsp; Dec 9</a>
+      <span>&nbsp;·&nbsp;</span>
+      <a href="../../ai/2026-12-09/">AI News &nbsp;·&nbsp; Dec 9</a>
+      <span>&nbsp;·&nbsp;</span>
+      <a href="classic.html">Classic View</a>
+    </div>
+    <div class="tagline">The Morning Edition</div>
+    <h1 class="frnc">Ten stories, before your coffee.</h1>
+    <div class="issue-line">
+      <span>Vol. I</span>
+      <span>December 9, 2026</span>
+      <span>HN Front Page Digest</span>
+    </div>
+  </header>
+<section class="the-take"><details open><summary>The HN Take</summary><h3 class="take-head">Verified Rust</h3><p>Here is a pleasingly recursive software project:</p><p>Anneal is a formal verifier for Rust. It takes a program, a specification of what the program is supposed to do, and a proof that the program does that. It then produces a receipt explaining what has been proven, what has merely been assumed, and what is wrong.</p><p>The aspiration is to extend the Rust aphorism &quot;if it compiles, it works&quot; to unsafe Rust and to correctness properties beyond memory safety. The current disclaimer is:</p><p>&quot;While it is not yet a trustworthy oracle for program correctness, it is a useful oracle for program bugginess. Proceed with cautious excitement.&quot;</p><p>Sure. The normal problem with software is that you write some code and don&#x27;t know whether it works. The formal verification solution is that you write some code, write a mathematical specification of what &quot;works&quot; means, write a proof that the code works, and then run more code to check the proof. The immediate problem is now whether the proof-checking code works.</p><p>Anneal&#x27;s answer is to keep the trusted part small and auditable. Rust programs are translated into a formal model in Lean 4, whose kernel checks the resulting proofs. The complicated tactics and proof scripts can be buggy, but a bug there should cause verification to fail rather than allow a false theorem through. Meanwhile Anneal checks its semantics against other formal models and tests them against Rust and Miri. It also uses mutation testing and &quot;continuous agent-driven red teaming&quot; to deliberately break its trusted components and make sure broken things do not pass.</p><p>This is roughly how formal verification always goes. You begin with &quot;trust the program,&quot; find that unsatisfactory, and replace it with &quot;trust the compiler, the translation into intermediate representation, the formal semantics, the specification, the assumptions, the proof kernel, the sandbox and the receipt-generation process.&quot; This is much better because those things are smaller, explicit and auditable. Also there is a receipt.</p><p>The receipt is arguably the important product. Anneal does not simply say &quot;correct&quot;; it distinguishes what was proved from what was assumed and what lies outside its model, including foreign-function interfaces and inline assembly. The sophisticated version of &quot;if it compiles, it works&quot; is &quot;if the trusted computing base is correct, the assumptions are valid, the environment is uncompromised and no errors were emitted, then it works.&quot; Less catchy, more accurate.</p><h3 class="take-head">Microfilm backup</h3><p>The future of cybersecurity is microfilm:</p><p>Eastman Kodak announced that it will return to microfilm manufacturing, with a full range of products available worldwide beginning in 2027. Kodak says government agencies, universities and libraries are adopting &quot;hybrid strategies that pair analog and digital storage&quot; to protect archives against cyberattacks and data loss.</p><p>Digital systems offer fast search and access. Microfilm offers a gelatin-silver emulsion on a polyester base that cannot be remotely deleted, does not need software updates and can last 500 years if processed and stored correctly. The modern enterprise data stack is therefore cloud storage, redundant servers, immutable backups and a tiny photograph in a drawer.</p><p>This is not purely nostalgia. Kodak says the industry&#x27;s last remaining major supplier exited in 2025, tightening supply. Kodak already has more than a century of film-manufacturing expertise and infrastructure, so reviving microfilm fits its strategy of expanding industrial businesses with high barriers to entry. One such barrier is apparently remembering how to manufacture microfilm after everyone else stopped.</p><p>There is a basic technological cycle here. Organizations digitize old paper records because digital files are easier to store, copy and search. Then they discover that digital files can be altered, deleted, encrypted by attackers, stranded in obsolete formats or lost during hardware migrations. So they preserve the digital archive by photographing it onto film. Presumably in 500 years someone will digitize the microfilm for convenient access, at which point the cycle can begin again.</p><div class="take-sources"><span>Sources</span><ul><li><a href="https://github.com/google/anneal" target="_blank" rel="noopener noreferrer">Anneal – Formal verification for Rust programs in Lean 4</a></li><li><a href="https://www.kodak.com/en/company/press-release/kodak-revives-microfilm-for-long-term-records-preservation/" target="_blank" rel="noopener noreferrer">Kodak Revives Microfilm for Long-Term Records Preservation</a></li></ul></div></details></section>
+  <section id="story-1" class="spread arc-terminal">
+    <div class="prompt-row">user@morning-edition:~$ cat story_01.md</div>
+    <div class="numeral">01</div>
+    <h2>Anneal Brings Rust Proofs Into Lean</h2>
+    <p class="story-meta">github.com &nbsp;·&nbsp; 407 pts &nbsp;·&nbsp; 122 comments</p>
+    <p class="lede">Formal verification moves past the compiler’s usual boundary. Anneal models Rust’s intermediate representation in Lean 4, checking unsafe code against explicit specifications and marking what remains assumed or unresolved.<span class="cursor"></span></p>
+    <div class="spread-links"><a class="read-more" href="https://github.com/google/anneal" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="Anneal – Formal verification for Rust programs in Lean 4" data-share-url="https://github.com/google/anneal">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>Anneal is an alpha-stage Google project that uses Lean 4 to formally verify Rust programs, extending Rust’s compile-time safety guarantees to unsafe code and developer-defined correctness properties. Developers provide Rust code, formal specifications, and proofs; Anneal checks them against a modeled version of Rust MIR and produces receipts distinguishing proven behavior, assumptions, and unresolved issues. Its design separates untrusted proof search from a small trusted computing base, while grounding semantics through Lean-checked refinement proofs and differential testing against rustc and Miri. The project is important because unsafe Rust, FFI, and similar boundaries can remain vulnerable despite Rust’s normal type guarantees, though Anneal’s limited language coverage and alpha status mean its results still require careful auditing.</p>
+          </div>
+          <h4>Reader Reactions</h4>
+<p class="camps-framing">The reaction was broadly interested, often enthusiastic, and generally treated Anneal as an early project to investigate rather than a proven tool to adopt. Commenters debated what formal verification can guarantee beyond its model and specifications, whether specification will become a larger part of software engineering as AI writes more code, and how Anneal fits with existing tools and languages. Many wanted clearer examples, scope, and comparisons; a side discussion considered formal equivalence for game decompilation.</p>
+<div class="camp"><p class="camp-label"><strong>Cautious enthusiasm for stronger Rust guarantees</strong> &mdash; Some readers welcomed verification for unsafe Rust and developer-defined properties as a promising way to catch subtle bugs, while recognizing the project’s early stage.</p><blockquote>Formal verification for Rust seems like a really promising direction for catching subtle bugs early.<cite>alanreads2026</cite></blockquote>
+<blockquote>i love this disclaimer and the way it is written<cite>2001zhaozhao</cite></blockquote>
+<blockquote>It is really nice!<cite>causalmodels</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Scope, usability, and documentation questions</strong> &mdash; Readers asked for practical examples and clearer information about the properties Anneal can express, its handling of dependencies and runtime conditions, and when to choose it over alternatives.</p><blockquote>I&#x27;m missing some examples in your repo, what kind of verification of the Rust code are you targeting?<cite>polyglotfacto</cite></blockquote>
+<blockquote>Please add a comparison so I can know when to choose this tool.<cite>ototot</cite></blockquote>
+<blockquote>This could do with explaining what it actually is somewhere near the top of the readme.<cite>IshKebab</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Proofs depend on trusted models and specifications</strong> &mdash; Commenters noted that a checked proof still depends on the accuracy of the language model and compilation path, as well as on whether the specification reflects the intended behavior. Some also questioned relying on a recent project.</p><blockquote>I&#x27;m quite skeptical by default of putting my software foundation on a vibe-coded project that is also very recent.<cite>mentalgear</cite></blockquote>
+<blockquote>We&#x27;re actively exploring different ways of shrinking the set of things you have to trust, but that&#x27;s where we are right now.<cite>joshlf_</cite></blockquote>
+<blockquote>Would you trust a formal verification system which, in its README, conflates memory safety with program correctness?<cite>ricudis</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Specification as engineering, with selective approaches</strong> &mdash; Some saw precise specification as increasingly central as implementation and proof generation become cheaper. Others favored specifying only important properties or using models to generate tests rather than fully specifying a system.</p><blockquote>The latter question is where all the juice is.<cite>joshlf_</cite></blockquote>
+<blockquote>The thing that has proven so valuable about AI is that it allows you to _skip_ specification of vast parts of your system.<cite>pastel8739</cite></blockquote>
+<blockquote>The Turso folks did something interesting with Quint (An executable specification language) where they modeled parts of the SQLite API and used the model to generate tests against SQLite itself.<cite>beu5a</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Fit with existing tools and languages</strong> &mdash; Readers compared Anneal with established Rust verification projects and proof assistants, and debated whether Rust’s built-in guarantees or verification in a lower-level language is the better foundation.</p><blockquote>Hey, quick question - what&#x27;re the benefits of using Anneal instead of Verus/Creusot (macro driven) or Aeneas+Charon?<cite>chiffaa</cite></blockquote>
+<blockquote>Rust programs not using unsafe are memory-safe by construct (modulo compiler bugs and bugs in the type system, which are language bugs; both that should be fixed), which means that if you take a library that doesn&#x27;t use unsafe, you can combine it with a new safe program and the combination is also safe.<cite>_flux</cite></blockquote>
+<blockquote>If you&#x27;re going to do formal verification anyways, maybe memory safety/alias checking belongs in the formal verification layer, and not in the language/compiler layer.<cite>dnautics</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>AI could expand verification, but its impact is disputed</strong> &mdash; Some expected AI-assisted code auditing and proof work to improve software safety. Others doubted that agents are reliable enough or that organizations would undertake large rewrites, and warned that producing more code does not make it safe by itself.</p><blockquote>But now opensource app reaching millions lines of code that was not realistic but LLM and code auditing is going to become very good as 1-2 dev maintained project can get audit code that would require 1000s of man hours.<cite>xbmcuser</cite></blockquote>
+<blockquote>We are zero years into that. They still are worse than a human.<cite>bigstrat2003</cite></blockquote>
+<blockquote>Formal verification is not even a panacea for the latter.<cite>orbital-decay</cite></blockquote></div>
+          <p class="drawer-footer"><a href="#dossier-1">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="story-2" class="spread arc-archive">
+    <div class="archive-head">
+      <span>ARCHIVE</span>
+      <span>N<sup>o</sup> 02</span>
+    </div>
+    <div class="kicker">Archival Desk</div>
+    <h2>Kodak Brings Microfilm Back From Oblivion</h2>
+    <p class="story-meta">kodak.com &nbsp;·&nbsp; 175 pts &nbsp;·&nbsp; 80 comments</p>
+    <p class="lede">A century-old storage medium returns to the production line. Kodak plans a worldwide microfilm rollout in 2027, offering institutions a durable record that needs neither software updates nor electrical power to remain readable.</p>
+    <div class="spread-links"><a class="read-more" href="https://www.kodak.com/en/company/press-release/kodak-revives-microfilm-for-long-term-records-preservation/" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="Kodak Revives Microfilm for Long-Term Records Preservation" data-share-url="https://www.kodak.com/en/company/press-release/kodak-revives-microfilm-for-long-term-records-preservation/">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>Kodak plans to resume manufacturing microfilm, with a full product line distributed worldwide by U.K.-based Genus starting in 2027, after the industry’s last major supplier exited in 2025. The company is positioning microfilm as a durable analog complement to digital archives for governments, universities, libraries, and other organizations concerned about cyberattacks, data loss, and technological obsolescence. Processed and stored to archival standards, the new films are designed to last up to 500 years without software, hardware migrations, or ongoing power. The move revives a medium Kodak helped commercialize nearly a century ago while expanding its industrial manufacturing business into a market with limited remaining suppliers.</p>
+          </div>
+          <h4>Reader Reactions</h4>
+<p class="camps-framing">Commenters considered microfilm as a possible long-lived, human-readable complement to digital archives, while weighing its durability against digital storage’s ease of copying and access. Views depended on who would maintain the media and whether readers, expertise, and suitable storage would remain available; some also shared personal memories and interest in analog formats.</p>
+<div class="camp"><p class="camp-label"><strong>Microfilm as a durable archival complement</strong> &mdash; Some commenters valued silver film’s independence from software and ongoing digital maintenance, particularly for institutional archives. Others emphasized that its projected longevity depends on archival processing and storage.</p><blockquote>digital archives can only be protected from deterioration if someone maintains them constantly, whereas silver film needs nothing more than light and an optical viewer even centuries later.<cite>hizlikovboy27</cite></blockquote>
+<blockquote>All common digital storage media deteriorate faster than bindings in silver halide.<cite>varjag</cite></blockquote>
+<blockquote>I am surprised by this but if this is true, indeed microfilm is a great archival method.<cite>skywal_l</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Digital is more practical for many users</strong> &mdash; Commenters argued that physical media can be lost or damaged through poor storage, moves, or disasters, while digital files are comparatively easy to duplicate and transfer. Several saw the best option as dependent on the user’s circumstances and risk exposure.</p><blockquote>At the end of the day, if you want to archive your personal data, you need to think about your risk exposure.<cite>amenghra</cite></blockquote>
+<blockquote>So film probably has better potential in the best case scenario, but digital has a better chance in the hands of regular users.<cite>close04</cite></blockquote>
+<blockquote>Flickr decides to sell out to Yahoo, you stop paying for some cloud service because you forgot it has your only copy of some photos, or the old external hard drive in your closet gets lost of just fails, and only later you realize you&#x27;ve lost some important memories.<cite>eloisius</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Longevity claims need scrutiny</strong> &mdash; Some commenters questioned how confidently a lifespan of centuries can be predicted and noted that changing conditions or deterioration could still require intervention. They distinguished a promising longevity estimate from demonstrated preservation over that full period.</p><blockquote>I get you can simulate some aspects of lifespans, but I&#x27;ll believe it when I see it.<cite>askvictor</cite></blockquote>
+<blockquote>Unless you live in a hot and humid climate, or your climate becomes hot and humid within 500 years.<cite>yread</cite></blockquote>
+<blockquote>Also 500 years is a very high statistical likelihood of success.<cite>thatsabadlook</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Tape and migration remain viable archival strategies</strong> &mdash; Some participants preferred magnetic tape for professional preservation, citing the manageability of periodically copying data to fresh media. Others noted that tape drives and their upkeep can be expensive or impractical for small organizations and individuals.</p><blockquote>Tapes are arguably better for long term preservation.<cite>cess11</cite></blockquote>
+<blockquote>As someone working in this field, I much prefer tapes even though they come with a bit of maintenance in the form of transfer to fresh ones once a decade or two.<cite>cess11</cite></blockquote>
+<blockquote>Secondhand tape drives are not a realistic choice for most small businesses and individuals.<cite>criticalsamus</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Preservation depends on a usable ecosystem</strong> &mdash; Commenters pointed out that durable media is not sufficient if stock, readers, scanners, or expertise are unavailable. They also raised alternative storage technologies, while noting that tools for reading and writing can be complicated or slow.</p><blockquote>They&#x27;re moving to a hosted image storage service for long-term retention. I thought it was a bad idea but couldn&#x27;t argue with it if film wasn&#x27;t going to be available.<cite>EvanAnderson</cite></blockquote>
+<blockquote>Hope someone will vibecode a proper Microfilm reader/archiver application.<cite>pkamb</cite></blockquote>
+<blockquote>Writing and reading require a rather complicated apparatus, but since it is long term storage I think that this is rather a minor component.<cite>wuschel</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Personal enthusiasm and historical nostalgia</strong> &mdash; Several commenters shared memories of encountering microfilm and microfiche, or described personal interest in finding and using archival material. These reactions reflected fascination with analog formats as well as their practical uses.</p><blockquote>Gobsmacked! It&#x27;s the 2300+ pages of assembler output listing for TI&#x27;s final release of the DX10 operating system!<cite>FarmerPotato</cite></blockquote>
+<blockquote>I remember looking at the microfilms at my local library when I was little.<cite>globular-toast</cite></blockquote>
+<blockquote>It was incredible technology.<cite>oniony</cite></blockquote></div>
+          <p class="drawer-footer"><a href="#dossier-2">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="story-3" class="spread arc-product-plate">
+    <div class="product-chip">SPECS</div>
+    <div class="kicker">Model Desk</div>
+    <h2>Nano Banana 3 Turns Images Into Layers</h2>
+    <div class="product-rule"></div>
+    <p class="story-meta">blog.google &nbsp;·&nbsp; 1118 pts &nbsp;·&nbsp; 519 comments</p>
+    <p class="lede">Google’s new image model is built for revision, not merely generation. It separates objects, preserves layouts, renders exact text and branding, and exports editable assets across creative tools.</p>
+    <div class="spread-links"><a class="read-more" href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="Nano Banana 3" data-share-url="https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>Google announced Nano Banana 3, an image-generation and editing model focused on precise, iterative control rather than one-shot creation. It can isolate objects, split images into editable layers, preserve characters and layouts across multiple edits, render or translate text, apply exact colors and fonts, produce transparent backgrounds, and generate editable SVGs with scene-aware effects. The model supports higher-quality 1K and 2K outputs with upscaling to 4K or 8K, consistent branding from reference images, and integrations with tools including Adobe, Figma Weave, Comfy, and Unreal Engine. Rolling out across Google consumer, creative, developer, and enterprise products, it also adds SynthID watermarking and C2PA credentials to help verify AI-generated or edited content.</p>
+          </div>
+          <h4>Reader Reactions</h4>
+<p class="camps-framing">Reactions to Nano Banana 3 ranged from enthusiasm about more capable image generation and editing to skepticism about its consistency and broader effects. Commenters differed on whether the improvements were substantial, which tasks benefited, and whether practical gains outweighed errors, generic-looking imagery, and concerns about creative work and trust.</p>
+<div class="camp"><p class="camp-label"><strong>A noticeable step forward</strong> &mdash; Some commenters described specific tasks where the model improved on previous versions, including diagrams, comic panels, and complex image composition. Their positive assessments were generally tied to particular tests rather than claims of universal reliability.</p><blockquote>The diagram actually made sense!<cite>scottlamb</cite></blockquote>
+<blockquote>Nano Banana 2 had issues with misattributed speech bubbles (e.g. assigning them to the wrong character over the frames), which now seem to be gone.<cite>hubraumhugo</cite></blockquote>
+<blockquote>This has the best results yet of any of the image generators that I’ve tried on my personal benchmark where I ask it to generate a cross-view 3D image.<cite>bigbalter</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Better overall, but preference depends on style and task</strong> &mdash; Side-by-side comparisons often favored version 3, with commenters noting differences in realism, detail, and backgrounds. Others found the preference subjective or said that version 2.1 sometimes better suited a particular style or image.</p><blockquote>That&#x27;s a 60% win rate (95% confidence interval: 55.7 - 63.8%.<cite>seizethecheese</cite></blockquote>
+<blockquote>v3 has less blur in the background. The colors are more muted/natural.<cite>memjay</cite></blockquote>
+<blockquote>I actually find it quite difficult to prefer 3 monotonically.<cite>jordan_gibbs</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Persistent errors limit trust in the output</strong> &mdash; Commenters pointed to mistakes in diagrams, knots, and physical arrangements, arguing that plausible-looking images can still fail when accuracy matters. The examples ranged from noticeable conceptual errors to small details found on closer inspection.</p><blockquote>The bulldozer-excavator hybrid in the first picture still doesn&#x27;t make sense though.<cite>pllbnk</cite></blockquote>
+<blockquote>Still fails my knot test.<cite>AM1010101</cite></blockquote>
+<blockquote>still fails this simple prompt, that no image gen model can correctly generate:<cite>leumon</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Editing control and reproducibility matter</strong> &mdash; Some commenters valued object selection, layers, and iterative edits as ways to adapt images while preserving the rest of a scene. Others preferred code or structured assets for greater reproducibility and control, and cautioned that generative edits can remain unpredictable.</p><blockquote>Generally how many of the tools aren’t just chat box oriented but closer to a more focused, traditional adobe illustrator effect workflow (e.g. model wrapping or layer split) is cool to see<cite>stone_bridge</cite></blockquote>
+<blockquote>This is the only way I can control what&#x27;s created and tweak it without getting something completely different each round.<cite>joshstrange</cite></blockquote>
+<blockquote>You get a truly reproducible image / assets / code in an era where everything is just so generative.<cite>aizk</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Practical productivity benefits</strong> &mdash; Commenters described uses where fast, accessible generation could help with layouts, diagrams, and game assets. For some, convenience and speed mattered more than bespoke artistic craft, while the same efficiencies raised concerns about work being displaced.</p><blockquote>Makes understanding how a complex system design change operates a breeze over reading 3 pages of text<cite>bushbaba</cite></blockquote>
+<blockquote>Average latency for the samples I ran was around 15 seconds (average this month for gpt-image has been 39 seconds).<cite>jjcm</cite></blockquote>
+<blockquote>I can see startups shutting down and people lose their jobs after this...<cite>raindropm</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Concerns about slop, creative work, and trust</strong> &mdash; Critics worried that image generation could add unwanted or generic imagery to public spaces, weaken creative motivation, and make images harder to trust. These concerns extended beyond model quality to the social effects of widespread use.</p><blockquote>And it still screams AI and looks ugly.<cite>matsemann</cite></blockquote>
+<blockquote>Tools like this only contribute to that situation.<cite>kogus</cite></blockquote>
+<blockquote>Why learn illustration when this thing can dump out an equivalence that is <cite>coldstreamflowi</cite></blockquote></div>
+          <p class="drawer-footer"><a href="#dossier-3">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="story-4" class="spread arc-mint-pattern">
+    <div class="numeral-block">
+      <div class="numeral">04</div>
+    </div>
+    <div class="kicker">Shader Craft</div>
+    <h2>Ten Steps From Arithmetic To Shader Light</h2>
+    <p class="story-meta">fragcoord.xyz &nbsp;·&nbsp; 101 pts &nbsp;·&nbsp; 16 comments</p>
+    <p class="lede">Shader math becomes a ladder rather than a wall. This guide traces the climb from coordinates and vectors through matrices, derivatives, bitpacking, and analytic effects, tying each technique to the pixels it controls.</p>
+    <div class="spread-links"><a class="read-more" href="https://fragcoord.xyz/t/tf1bv2g5" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="The 10 Levels of Shader Math" data-share-url="https://fragcoord.xyz/t/tf1bv2g5">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>“The 10 Levels of Shader Math” is an educational guide that organizes shader programming concepts from basic arithmetic through integration, showing how each builds on the previous level. It covers practical GPU graphics techniques including coordinate manipulation, pixelation, vectors and lighting, falloff, trigonometric motion, matrix transformations, bitpacking, screen-space derivatives, and analytic fog or filtering. The article connects each mathematical idea to real shader tasks such as rendering, antialiasing, normal mapping, deferred shading, and volumetric effects. Its importance is primarily instructional: by presenting shader math as a progression with concrete examples, it gives programmers a practical roadmap for learning graphics programming without treating advanced techniques as inexplicable.</p>
+          </div>
+          <h4>Reader Reactions</h4>
+<p class="camps-framing">The discussion combined appreciation for the article as a learning resource with criticism that some explanations were unclear or derivative. Commenters also debated whether AI can produce shader work without understanding it, or can serve as an effective collaborator when its output is tested. Other comments offered teaching ideas, technical qualifications, and a comparison between shaders and SVG filters.</p>
+<div class="camp"><p class="camp-label"><strong>AI may weaken the craft</strong> &mdash; Some commenters worried that delegating shader work to AI could erode human understanding and skill, especially when models reproduce familiar code without handling requested changes.</p><blockquote>Today you can just show AI a screenshot or video clip and yell at it until it makes the shader. No way humans are not going to lose the craft.<cite>raincole</cite></blockquote>
+<blockquote>I compared the results and noticed that it literally copy pasted Inigo Quilez shader code, but did not really understand it.<cite>stateoff</cite></blockquote>
+<blockquote>It regurgitated quilezes shaders verbatim.<cite>samiv</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>AI can be a capable shader collaborator</strong> &mdash; One commenter described AI finding bugs and building complex shader-related systems, with mistakes corrected through testing and iteration.</p><blockquote>It made a couple of mistakes but they were self-corrected, otherwise it was flawless.<cite>fingerlocks</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>The article’s explanations feel unclear or derivative</strong> &mdash; Some readers criticized the material’s style and clarity, with one recommending established shader-writing sources and another saying the explanations did not clarify a difficult concept.</p><blockquote>If you&#x27;re genuinely interested in this, cut out the middleman and read IQ&#x27;s blog (and the likes) directly<cite>sedictious</cite></blockquote>
+<blockquote>I have been dabbling with computer graphics for the past year, I’m quite comfortable with shader code by now, but I still have a hard time understanding the use of dFdx/fwidth and these examples and explanations did nothing to illuminate my ignorance on the matter.<cite>sph</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Shader learning benefits from concrete mental models</strong> &mdash; Commenters valued intuitive explanations and concrete examples, including thinking of a fragment shader as testing every pixel at once and emphasizing functions and time as useful concepts.</p><blockquote>For shaders you instead use the &quot;pen&quot; on all the pixels on the whole canvas at the same time (regardless if they are on the line or not) and also draw the whole line at the same time.<cite>Kiro</cite></blockquote>
+<blockquote>Excellent example of what educational materials should look like in these times.<cite>larodi</cite></blockquote>
+<blockquote>i like the angle - all that shader math in one document makes it easy to understand!<cite>digitalwannabe</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Shader concepts need technical qualification</strong> &mdash; A commenter cautioned that time is not a universal input to shader-related algorithms and that a parameter ranging from one endpoint to another may not represent actual time.</p><blockquote>Bresenham&#x27;s algorithm doesn&#x27;t have time as an input. Many functions on lines also have a &quot;time&quot; parameter that has nothing to do with actual time, but is 0 at point A and 1 at point B.<cite>cowlevel</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Shaders as an alternative to SVG filters</strong> &mdash; One commenter saw shader support as a more capable alternative to SVG filters, citing browser implementation issues and the limitations of filters.</p><blockquote>I recently worked a lot with SVG filters and came to the conclusion that it would have been awesome if SVG supported shaders instead of filters, which are still after many years implemented poorly on Firefox and Safari/Webkit and just have limitations that shaders do not have.<cite>jansan</cite></blockquote></div>
+          <p class="drawer-footer"><a href="#dossier-4">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="story-5" class="spread arc-blueprint">
+    <div class="corner tl">+</div><div class="corner tr">+</div>
+    <div class="corner bl">+</div><div class="corner br">+</div>
+    <div class="numeral">05</div>
+    <div class="kicker">Teardown Log</div>
+    <h2>The 8087 Computes Logarithms By Hand</h2>
+    <p class="story-meta">righto.com &nbsp;·&nbsp; 80 pts &nbsp;·&nbsp; 15 comments</p>
+    <p class="lede">Inside Intel’s 1980s coprocessor, logarithms emerge from lookup constants, fixed-point arithmetic, microcode, and carefully chosen approximations. The reverse-engineering account follows those paths down to the chip’s datapath—and separates the technique from its later Feynman folklore.</p>
+    <div class="spread-links"><a class="read-more" href="http://www.righto.com/2026/12/intel-8087-logarithm-microcode.html" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="The Intel 8087 chip: logarithm algorithms" data-share-url="http://www.righto.com/2026/12/intel-8087-logarithm-microcode.html">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>The article reverse-engineers how the Intel 8087 floating-point coprocessor computes logarithms, among its slowest and most complex instructions, using microcode, fixed-point arithmetic, lookup constants, shifts, and additions. It traces the method’s roots from Henry Briggs’s 17th-century logarithm tables through Meggitt’s pseudo-division and CORDIC techniques, showing how the 8087 combines these ideas with a Padé approximation to achieve greater accuracy despite limited hardware. The author examines the chip’s physical datapath, constant ROM, registers, and microcode to explain optimizations such as reverse-order summation, scaling, and specialized handling for values near one. The story also questions the attribution of this algorithm to Richard Feynman, arguing that the technique was established well before his later use of it.</p>
+          </div>
+          <h4>Reader Reactions</h4>
+<p class="camps-framing">The discussion is mostly appreciative and curious, with readers praising the reverse-engineering and asking about the 8087’s history, design choices, and research process. A few technical questions and tangents branch off, with little direct disagreement.</p>
+<div class="camp"><p class="camp-label"><strong>Appreciation for the teardown</strong> &mdash; Readers praise the depth of the series and say it makes the 8087’s engineering more impressive.</p><blockquote>I have to skim a large bit of it, but it makes me really appreciate how impressive the 8087 is.<cite>Sesse__</cite></blockquote>
+<blockquote>Love this.<cite>OliviaRotherham</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>How the algorithm’s trade-offs were chosen</strong> &mdash; A reader asks why Intel balanced CORDIC iterations against the degree of the Padé approximation as it did, given constraints such as chip area and microcode.</p><blockquote>It would be interesting to explore why they made the choice they did.<cite>nickcw</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Who used the 8087, and how widely</strong> &mdash; Readers wonder whether the coprocessor was a niche product; a reply describes how it could be added to IBM PC-compatible machines and was useful for spreadsheet users.</p><blockquote>I can&#x27;t recall hearing about anyone who ever had one.<cite>Sesse__</cite></blockquote>
+<blockquote>Almost all IBM PCs, either original or clones, had an empty socket waiting for an 8087.<cite>adrian_b</cite></blockquote>
+<blockquote>Most of those people who received PC/XTs were heavy Lotus 1-2-3 users (for younger people: Lotus 1-2-3 was the dominant spreadsheet program before Microsoft Excel), where the difference between having an 8087 and not having it was very noticeable.<cite>adrian_b</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>From 8087 to modern CPU math</strong> &mdash; A reader asks how modern processors implement similar instructions, and the author contrasts the 8087’s approach with the Pentium’s polynomial approximations and fast multiplier.</p><blockquote>The short answer is that the Pentium switched from CORDIC to polynomial approximations because it had a fast multiplier.<cite>kens</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Research process and human expertise</strong> &mdash; Readers ask how the teardown was researched and whether AI was involved; the author says the work relied on custom tools built over a year, not AI. Another commenter celebrates the specialist knowledge behind the work.</p><blockquote>Can you talk about your process of researching and/or creating this article? How much did you use AI, and which one?<cite>logicallee</cite></blockquote>
+<blockquote>I didn&#x27;t use AI. I spent a year building tools to analyze and simulate the chip.<cite>kens</cite></blockquote>
+<blockquote>Lest it be forgotten that there are those who walk amongst us who know their craft.<cite>areoform</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Tangent on current microcontrollers</strong> &mdash; An unrelated request for a modern, accessible embedded-system platform prompts recommendations for RP2350, ESP32, Teensy, and Raspberry Pi Pico boards.</p><blockquote>In the old days I have experience with ATMega, now I want to experience again in embedded system which product do you think as simple as ATmega but modern ?<cite>BOOSTERHIDROGEN</cite></blockquote>
+<blockquote>RP2350 is good for projects that don&#x27;t require wifi, and while there&#x27;s Pi Pico 2 W, ESP32 variants are good when you need wifi, but not RP2350 PIO.<cite>vardump</cite></blockquote>
+<blockquote>Not that it has anything to do with the 8087, but I use a Teensy 4.1 for my projects that need an Arduino-like microcontroller.<cite>kens</cite></blockquote></div>
+          <p class="drawer-footer"><a href="#dossier-5">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="story-6" class="spread arc-editorial-pullquote">
+    <div class="left">
+      <div class="numeral">06</div>
+      <div class="kicker">Long View</div>
+      <h2>Knuth Meets The Machine At The Margin</h2>
+      <p class="story-meta">lesswrong.com &nbsp;·&nbsp; 910 pts &nbsp;·&nbsp; 593 comments</p>
+      <div class="spread-links"><a class="read-more" href="https://www.lesswrong.com/posts/g4fRpj6S9joAhSkWk/donald-knuth-near-the-end" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="On Donald Knuth’s lecture “Claude and The Art of Computer Programming”" data-share-url="https://www.lesswrong.com/posts/g4fRpj6S9joAhSkWk/donald-knuth-near-the-end">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>The essay presents a fictionalized account of Donald Knuth’s Christmas lecture about Claude and his evolving views of large language models. It contrasts his initial skepticism—illustrated by hallucinated programs and incorrect answers—with his later discovery that AI systems can identify errors in *The Art of Computer Programming* and propose solutions to open research questions. The technical context is the tension between LLM-generated code and mathematical/computer-science verification: models can produce useful conjectures and corrections, but also unreliable fabrications. The story matters because it explores how AI could alter the role of painstaking human experts, while poignantly questioning whether Knuth will complete his lifelong work before newer tools and researchers reshape it.</p>
+          </div>
+          <h4>Reader Reactions</h4>
+<p class="camps-framing">The discussion contrasted views of AI coding as a fundamental break with views of it as another tool transition that can expand what people build. Commenters also debated the value of programming craft, the need for human oversight, who benefits from automation, and how the essay portrayed Knuth and his experience.</p>
+<div class="camp"><p class="camp-label"><strong>AI as an unprecedented watershed</strong> &mdash; Some commenters argued that coding agents are changing software work more quickly and fundamentally than earlier transitions in languages, platforms, or development practices.</p><blockquote>The software development world has changed more in the last 12 months than the last 20 years IMO.<cite>chasd00</cite></blockquote>
+<blockquote>The speed at which AI is eating the software world and the way it is rapidly and fundamentally altering the nature of the work makes it entirely unlike any of the prior situations.<cite>georgemcbay</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Automation can expand what people are able to build</strong> &mdash; Other commenters viewed AI as a powerful new tool that can reduce implementation bottlenecks, let people focus on problems and concepts, and make larger projects approachable.</p><blockquote>In the last 6 months I was able to achieve so much just by not trying to exercise this skill and focus on the actual concepts being modeled.<cite>eusto</cite></blockquote>
+<blockquote>AI has taken nothing from me that I didn&#x27;t already lack.<cite>adamtaylor_13</cite></blockquote>
+<blockquote>I can accomplish so much more, with generally higher quality, with the new tools.<cite>panarky</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>The craft, skills, and control are at stake</strong> &mdash; Some commenters worried that reliance on generated code could weaken technical understanding, replace hands-on craft, or leave people with less control over systems they use.</p><blockquote>Today it feels different. Deep skills are needed at best for reviewing what some LLM produced.<cite>linuxhansl</cite></blockquote>
+<blockquote>The greatest challenge in our profession right now is not to rubberstamp the LLM suggestions.<cite>ReptileMan</cite></blockquote>
+<blockquote>Doing something yourself - or at least, *learning* how to do it yourself - yields returns far greater than ignorance and outsourcing.<cite>14113</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Human judgment and verification remain essential</strong> &mdash; Commenters emphasized that people still need to specify what systems should do, distinguish good output from bad, and verify that generated work meets its requirements.</p><blockquote>End of programming, maybe. End of specifications, not really.<cite>titi_lev</cite></blockquote>
+<blockquote>If you cannot discern good from bad, you cannot get past the MVP phase.<cite>frevib</cite></blockquote>
+<blockquote>Our future after AI depends on whether individuals can continue to lead with integrity.<cite>w10-1</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>The distribution of power and work matters</strong> &mdash; Some commenters focused on who controls AI and captures its gains, and on whether displaced workers and existing political arrangements can manage the consequences of automation.</p><blockquote>I mean, the problem is not AI, it&#x27;s that we let a few people accumulate so much wealth that they can now dictate what the most powerful AIs should behave like.<cite>k__</cite></blockquote>
+<blockquote>Founders are tired of paying engineers.<cite>lenerdenator</cite></blockquote>
+<blockquote>Without a theory of political æconomy among the leaders of this next stage we are all doomed to violent strife.<cite>banku_brougham</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>The essay&#x27;s portrayal of Knuth drew scrutiny</strong> &mdash; Commenters questioned whether the error reports were accurate, whether sending large batches for Knuth to validate was considerate, and whether the essay&#x27;s title or tone implied a premature eulogy.</p><blockquote>This doesn&#x27;t account for the possibility that these bug reports may contain dupes and false positives.<cite>asveikau</cite></blockquote>
+<blockquote>But it does seem a bit rude to not do the work yourself and have the machine dump 17, 32… some number of errors more than 2-3 into the inbox of Donald Knuth who validates each one.<cite>agentultra</cite></blockquote>
+<blockquote>The title is a bit misleading - he&#x27;s not dying.<cite>madcaptenor</cite></blockquote></div>
+          <p class="drawer-footer"><a href="#dossier-6">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+    </div>
+    <blockquote class="pullquote">AI can suggest the conjecture; people still have to prove the result.</blockquote>
+  </section>
+  <section id="story-7" class="spread arc-midnight">
+    <div class="numeral">07</div>
+    <div class="body">
+      <div class="kicker">// Crypto Policy</div>
+      <h2>Keep Cryptanalysis Open To The Machines</h2>
+      <p class="story-meta">web.eecs.umich.edu &nbsp;·&nbsp; 375 pts &nbsp;·&nbsp; 149 comments</p>
+      <p class="lede">A cryptography essay warns that broad limits on frontier models could blind the people looking for the next failure. It argues for narrow rules, independent oversight, and tools researchers can inspect and run locally.</p>
+      <div class="spread-links"><a class="read-more" href="https://web.eecs.umich.edu/~paulgrub/essay.html" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="Un cri de Cœur chiffré: restricting LLM usage for cryptography research is bad" data-share-url="https://web.eecs.umich.edu/~paulgrub/essay.html">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>The essay argues that proposed government- and AI-lab restrictions on using frontier LLMs for cryptography and cryptanalysis could seriously damage public security research. It responds to reported AI-assisted discoveries affecting deployed cryptography and subsequent proposals for limits, clearances, restricted findings, and model safeguards. The author says cryptanalysis is inseparable from designing and proving cryptographic systems, so broad or error-prone controls could obstruct vulnerability discovery, secure replacements, startups, and academic training while favoring large firms or government agencies. Instead, the essay calls for narrowly tailored policies developed with independent cryptographers, accessible exceptions for legitimate research, and investment in open-weight or locally controlled models.</p>
+          </div>
+          <h4>Reader Reactions</h4>
+<p class="camps-framing">Commenters debated whether restricting LLM-assisted cryptography research could give institutions time to repair vulnerable systems or would instead hinder defenders and legitimate research while doing little to limit determined adversaries. The discussion also raised questions about enforcement, exemptions for academic work, who should control access, and whether public disclosure or secrecy better serves security.</p>
+<div class="camp"><p class="camp-label"><strong>Broad opposition and open access</strong> &mdash; These commenters opposed broad restrictions, arguing that they could leave defenders without useful tools while determined attackers retain access. Some also favored open-weight or locally run models.</p><blockquote>It is simply brittle policy to restrict research.<cite>malwrar</cite></blockquote>
+<blockquote>This will just ban the good guys, not the bad ones.<cite>xhkkffbf</cite></blockquote>
+<blockquote>I suspect that as with any restriction that would result in law abiding people to be locked out unable to use the tools to defend themselves and criminals being criminals have access to anything they want.<cite>Bender</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Temporary, controlled access to buy time</strong> &mdash; These commenters supported some limited or temporary restrictions, often to give institutions time to update vulnerable systems. Some favored access for trusted researchers, while others emphasized that restrictions should not exclude all researchers.</p><blockquote>I actually really disagree. I think that it should be restricted at least for a while.<cite>karlgkk</cite></blockquote>
+<blockquote>At the current pace, we&#x27;re unlikely to have more than a few months, but let&#x27;s have those few months to fix as many systems and devices as we can.<cite>JoshTriplett</cite></blockquote>
+<blockquote>Any secrecy and embargo in this space is temporary.<cite>harshreality</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Narrow exemptions for legitimate research</strong> &mdash; These commenters questioned whether restrictions could distinguish cryptanalysis of deployed systems from academic work or the design of new cryptography, since both can use overlapping mathematical tools.</p><blockquote>There is no reasonable way to distinguish between these.<cite>keeganryan</cite></blockquote>
+<blockquote>Academic cryptanalysis research absolutely does use massive amounts of compute, and the whole topic of conversation here is whether they&#x27;ll retain access to frontier models.<cite>tptacek</cite></blockquote>
+<blockquote>There simply is no cryptography-specific exemption currently.<cite>paulgrubbs12</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Distrust of gatekeepers and concentrated power</strong> &mdash; These commenters worried that trusted-researcher systems could privilege insiders and concentrate decisions about cryptographic knowledge in companies, government agencies, or accreditation bodies.</p><blockquote>Who decides? And do you trust the ones deciding?<cite>glitchc</cite></blockquote>
+<blockquote>Anytime I hear restrict to trusted users only I hear gatekeeping, holier than thou, and &quot;well I obviously won&#x27;t be excluded&quot;.<cite>kraken_cult</cite></blockquote>
+<blockquote>It effectively monopolizes state-of-the-art cryptography research to the frontier labs.<cite>layer8</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Restrictions may not be enforceable</strong> &mdash; These commenters argued that open models, competing providers, rented compute, or black markets would make restrictions ineffective or temporary. Others suggested that future hardware controls could make access more difficult.</p><blockquote>They are not practically feasible, since anyone can rent or buy GPUs, and run an abliterated model and do crypto research.<cite>drnick1</cite></blockquote>
+<blockquote>Yeah exactly, at best this is delaying things, not preventing them.<cite>Cthulhu_</cite></blockquote>
+<blockquote>Signed firmware is a thing and there are a bunch of things like &quot;trusted execution&quot; that can help prevent you running your own binaries on the HW you own.<cite>RealityVoid</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Openness, disclosure, and security</strong> &mdash; These commenters argued that secrecy can create a false sense of security or leave the public exposed while a small set of organizations retains an advantage. Some emphasized disclosure after an appropriate period.</p><blockquote>Secrecy usually contributes only to a false sense of security.<cite>daly</cite></blockquote>
+<blockquote>I&#x27;d rather have a world we know is full of holes than one where we pretend otherwise.<cite>_carbyau_</cite></blockquote>
+<blockquote>It was in the context of AI of disproving our assumptions, but that&#x27;&#x27;s no reason to not tell the public how our assumptions have been disproven.<cite>prophesi</cite></blockquote></div>
+          <p class="drawer-footer"><a href="#dossier-7">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+    </div>
+  </section>
+  <section id="story-8" class="spread arc-notebook">
+    <div class="numeral">08</div>
+    <div class="kicker">Writing Desk</div>
+    <h2>Learning To Write Clearly Takes Revision</h2>
+    <p class="story-meta">news.ycombinator.com &nbsp;·&nbsp; 20 pts &nbsp;·&nbsp; 24 comments</p>
+    <p class="lede">The best writing advice eventually returns to the page. Practice, deliberate cutting, and rereading remain more dependable than a single course—especially when automated prose makes generic clarity easy to mistake for craft.</p>
+    <div class="spread-links"><a class="read-more" href="https://news.ycombinator.com/item?id=50820868" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="Ask HN: What are the best resources/examples for writing well" data-share-url="https://news.ycombinator.com/item?id=50820868">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>The post asks for reliable books, courses, websites, and examples that teach clear, effective writing for technical articles aimed at engineers, stakeholders, and general readers. The author is concerned that AI-generated and AI-edited content has made online search less useful and may reinforce generic, machine-like writing styles. They want to learn established writing practices without pursuing formal education, beyond the usual advice to read and write regularly. The discussion matters because communicating technical information clearly remains important for collaboration, decision-making, and audiences with varying levels of expertise.</p>
+          </div>
+          <h4>Reader Reactions</h4>
+<p class="camps-framing">The discussion centers on practical ways to improve writing, including sustained practice, revision, reading and studying examples, and using craft guides. Commenters differ on how much writing advice applies across genres and domains, and on whether AI weakens writing or can serve as a coach. A smaller thread raises concerns about the reliability of date-range search.</p>
+<div class="camp"><p class="camp-label"><strong>Practice and revision</strong> &mdash; Commenters in this camp argue that writing improves through repeated work, cutting and revising drafts, and returning to them with fresh eyes. They see advice and books as secondary to practice.</p><blockquote>There are plenty of books, but still the biggest benefit comes from writing, writing a LOT.<cite>fessguid</cite></blockquote>
+<blockquote>Simple answer. Write more.<cite>wanderdust</cite></blockquote>
+<blockquote>I find that taking a walk and returning to what you just wrote is helpful within a day of heavy writing, and then yeah, you need a few days to forget about what you wrote and come back with fresh eyes.<cite>BirAdam</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Read widely and study examples</strong> &mdash; These commenters recommend reading across genres and paying attention to how skilled writers shape stories, arguments, sentences, and paragraphs. Some emphasize learning by imitation and close study.</p><blockquote>I don&#x27;t think there is an easy answer here, other than reading a lot and reading widely.<cite>keiferski</cite></blockquote>
+<blockquote>In each case, take note of the stylistic techniques used by the author, how he sets the stage for each chapter and the development of the story.<cite>randcraw</cite></blockquote>
+<blockquote>Any text that you read more, you would automatically start mimicking them.<cite>praveeninpublic</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Writing guides and craft frameworks</strong> &mdash; Commenters recommend books and structured methods for improving clarity, style, argument, and technical writing. One cautions that a useful guide should not be treated as a universal rulebook.</p><blockquote>His advice was straightforward: Write clearly. Guard the message with your life. Avoid jargon and big words. Use active verbs.<cite>meego</cite></blockquote>
+<blockquote>I enjoyed [Writing for Developers]( https://www.manning.com/books/writing-for-developers ) specifically for technical articles.<cite>emboss</cite></blockquote>
+<blockquote>it&#x27;s a useful guide, but don&#x27;t let it turn into a bible.<cite>dimavolo</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Writing depends on purpose and domain</strong> &mdash; This camp questions whether there is one standard for good writing, arguing that effective approaches depend on the task, audience, and field. Some recommend studying established work in the relevant domain.</p><blockquote>I also would be skeptical of the idea of universal &quot;good writing,&quot; as the answer will depend on what exactly you&#x27;re writing: an academic paper? An informative-but-entertaining essay? A short story?<cite>keiferski</cite></blockquote>
+<blockquote>I think the only way to learn this is to study existing artifacts for your domain of interest, and then let osmosis do the rest.<cite>rramadass</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>AI as a writing risk or aid</strong> &mdash; Commenters disagree about AI’s role: some describe its prose as superficial or lacking human perspective, while others use it for critique, coaching, or help assembling a learning plan rather than as a substitute author.</p><blockquote>AI sounds superficial because it is.<cite>codingdave</cite></blockquote>
+<blockquote>They do not write for you, they simulate a writing coach, in a bunch of literary genres:<cite>bsenftner</cite></blockquote>
+<blockquote>I used Claude to help me this exact problem.<cite>maCDzP</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Search reliability aside</strong> &mdash; One commenter shifts from writing advice to the difficulty of finding older material, questioning whether search engines reliably respect date-range limits.</p><blockquote>does any search engine have functional date range limits? google is laughably useless, like it is at most things.<cite>vlyan</cite></blockquote></div>
+          <p class="drawer-footer"><a href="#dossier-8">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="story-9" class="spread arc-caution-tape">
+    <div class="tag">SECURITY ADVISORY</div>
+    <div class="numeral">09</div>
+    <div class="kicker">Crypto Watch</div>
+    <h2>Chrome Adds A Post-Quantum Signature Layer</h2>
+    <p class="story-meta">twitter.com &nbsp;·&nbsp; 161 pts &nbsp;·&nbsp; 29 comments</p>
+    <p class="lede">Chrome now signs configuration updates with hybrid ML-DSA and P-256. The paired scheme keeps a familiar classical algorithm alongside the newer standard, a guarded step toward a quantum-resistant supply chain.</p>
+    <div class="spread-links"><a class="read-more" href="https://twitter.com/paulmillr/status/2129049156719427881" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="Chrome switched config signing from P-256 to hybrid post-quantum MLDSA and P-256" data-share-url="https://twitter.com/paulmillr/status/2129049156719427881">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>The story reports that Google updated Chrome’s configuration-signing system on November 21, replacing its sole P-256 signature with a hybrid ML-DSA and P-256 scheme and disabling the previous key. The change was reportedly deployed unusually quickly across all Chrome release channels, including long-term support versions, shortly before an NSA warning about future cryptographic risks. Hybrid signing preserves classical security while adding protection against attacks enabled by sufficiently capable quantum computers. The rollout matters because it shows a major browser vendor accelerating post-quantum migration for signed configuration updates, while also raising questions about the urgency, compatibility, and rationale for the deployment strategy.</p>
+          </div>
+          <h4>Reader Reactions</h4>
+<p class="camps-framing">The discussion focused on why Chrome added a post-quantum signature and whether this hybrid was the right choice. Commenters discussed the security rationale for combining algorithms, questioned the selected parameters and tradeoffs, and debated the urgency and timing of the change. Side threads addressed more conservative signature options and Google’s broader PQ policy.</p>
+<div class="camp"><p class="camp-label"><strong>Hybrid signing as a practical hedge</strong> &mdash; Several commenters said that retaining P-256 alongside ML-DSA can preserve familiar security if the newer algorithm or its implementation has problems. Others noted that ML-DSA was standardized and already available, making it a practical choice to deploy.</p><blockquote>The point of combining both is so that if your ML-DSA-44 software implementation has bugs, you don&#x27;t regress on security.<cite>dannyw</cite></blockquote>
+<blockquote>ML-DSA is standardized and already available in cloud KMS and such services, so migrating to it is relatively easy.<cite>veeti</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Questions about parameters and operational tradeoffs</strong> &mdash; Some commenters questioned pairing ML-DSA-44 with P-256 rather than using a stronger classical curve. Others pointed to larger keys or signatures and possible performance or connection-latency costs.</p><blockquote>I think switching to ECC with 256 bits plus PQ instead of ECC with 384+ bits plus PQ is a strange choice.<cite>CodesInChaos</cite></blockquote>
+<blockquote>So, I guess I don&#x27;t understand the point of combining ML-DSA-44 with P-256 is at this point.<cite>compass_copium</cite></blockquote>
+<blockquote>The certificates are much larger, which means more latency when opening connections.<cite>testdelacc1</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Preference for a more conservative PQ signature</strong> &mdash; One detailed comment argued that SLH-DSA is a more conservative choice for an important signature use case. Replies discussed its properties and other signature candidates, without establishing a consensus.</p><blockquote>We have SLH-DSA, which is about as conservative as a cryptosystem can possible be, and its “s” variants are perfectly suited to Chrome’s use case.<cite>amluto</cite></blockquote>
+<blockquote>PSA: if you are picking a signature system for a use case that really matters, use SLH-DSA unless you have a compelling reason not to.<cite>amluto</cite></blockquote>
+<blockquote>I&#x27;m currently hoping that SQIsign or QR-UOV will end up being hammered on sufficiently to gain confidence in its security, because their signature sizes are much more reasonable, on par with ECC.<cite>JoshTriplett</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Concern about an undisclosed cryptographic breakthrough</strong> &mdash; A few commenters speculated that the rapid rollout could reflect private evidence of a serious weakness in classical cryptography. These comments raised possibilities rather than establishing an explanation for the change.</p><blockquote>I suspect ECDLP is more broken than imagined.<cite>dannyw</cite></blockquote>
+<blockquote>Perhaps the AI labs haven&#x27;t just demonstrated a weakening, but delivered a proof of concept against a real P-256 key.<cite>dannyw</cite></blockquote>
+<blockquote>If I was crazy, I might have though they want to use the strongest algorithm that NSA has a solution for so other people can&#x27;t decrypt it but NSA can.<cite>ozgrakkurt</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Skepticism about urgency and Google’s broader PQ policy</strong> &mdash; Some commenters questioned the urgency of PQC migration or asked why the risks were not being explained. Another objected to Google’s alleged approach to PQ signatures in its trust store, a criticism separate from the Chrome configuration-signing change.</p><blockquote>What&#x27;s the risk of telling everyone now?<cite>ItsBob</cite></blockquote>
+<blockquote>This smells like fearmongering from the AI companies to boost their share prices!<cite>ItsBob</cite></blockquote>
+<blockquote>PQC for me, but not for thee.<cite>quotemstr</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Clarifying the chronology and headline</strong> &mdash; A small meta-level thread corrected the impression that the NSA advisory prompted the change, noting that Chrome’s change came earlier.</p><blockquote>The title of this could be better -- they made the change 11 days before the NSA statement came out.<cite>paulv</cite></blockquote>
+<blockquote>Agreed but it was hard to fit that into the character limit<cite>tech234a</cite></blockquote></div>
+          <p class="drawer-footer"><a href="#dossier-9">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="story-10" class="spread arc-stat-hero">
+    <div class="numeral">15×</div>
+    <div class="kicker">N<sup>o</sup> 10 · Spatial Systems</div>
+    <h2>Vega Maps The World Fifteen Times Faster</h2>
+    <p class="story-meta">nianticspatial.com &nbsp;·&nbsp; 431 pts &nbsp;·&nbsp; 100 comments</p>
+    <p class="lede">Niantic Spatial’s Vega turns imagery from phones, drones, cameras, and LiDAR into navigable 3D environments. The company claims reconstruction speeds up to fifteen times faster, with robotics and simulation as the intended destinations.</p>
+    <div class="spread-links"><a class="read-more" href="https://www.nianticspatial.com/blog/vega" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="Vega" data-share-url="https://www.nianticspatial.com/blog/vega">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>Niantic Spatial introduced Vega, a multimodal foundation model designed to help machines reconstruct and understand real-world environments. It converts imagery from phones, 360 cameras, drones, LiDAR, and other sources into metric-scale 3D Gaussian-splat and mesh maps, while also creating compact neural maps for visual localization under difficult conditions such as changing light, viewpoints, and GPS outages. The company claims major speed and accuracy improvements, including reconstruction up to 15 times faster and city-scale mapping, with applications in inspections, robotics, navigation, and simulation. Vega is currently offered through custom integrations, with general availability planned for January 2027, making its practical importance dependent on validating these benchmark and deployment claims.</p>
+          </div>
+          <h4>Reader Reactions</h4>
+<p class="camps-framing">Reactions ranged from seeing Vega as useful spatial infrastructure for robots and simulations to finding its demos or claims unconvincing. Commenters also debated whether Niantic’s games supplied data for its mapping work and whether spatial AI can be kept from military use. The site’s behavior and Vega’s vague name prompted separate complaints.</p>
+<div class="camp"><p class="camp-label"><strong>Mapping as useful infrastructure</strong> &mdash; Supporters saw potential in combining street-level and aerial imagery to create maps for robots, including indoor environments and places that change over time.</p><blockquote>The entire city of San Francisco as one seamless 3D reconstruction is the coolest demo I think.<cite>modeless</cite></blockquote>
+<blockquote>I think this would very useful for indoors as well.<cite>s_u_d_o</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>World-building and game uses</strong> &mdash; Some commenters imagined using the technology to build expansive environments for games and simulations, while another hoped it would not displace small pixel-art projects.</p><blockquote>Flight simulators or even GTA 7 would look fantastic like this.<cite>cheschire</cite></blockquote>
+<blockquote>I hope this doesn&#x27;t kill the tiny-insert_world projects we&#x27;ve been seeing on HN.<cite>xXSLAYERXx</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Demos and claims need proving</strong> &mdash; Some commenters found the visual quality underwhelming or wanted interactive demos, while others argued the demonstrations showed useful capabilities beyond visual fidelity.</p><blockquote>Not sure what&#x27;s cool about it, looks poor quality.<cite>varispeed</cite></blockquote>
+<blockquote>The point isn&#x27;t highest visual fidelity of the gaussian splat, but speed.<cite>hobofan</cite></blockquote>
+<blockquote>The one of SF is particularly bad.<cite>thatmf</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Pokémon Go as unpaid data collection</strong> &mdash; Commenters suspected that Ingress and Pokémon Go players supplied valuable geospatial data, with disagreement over whether the games’ terms made that use sufficiently clear.</p><blockquote>Niantic do know how to make people work for them.<cite>throwaway345511</cite></blockquote>
+<blockquote>It&#x27;s incredibly obvious that Ingress and Pokemon Go were actually training this dataset.<cite>walrus01</cite></blockquote>
+<blockquote>Yes, everyone playing Pokemon Go knew that their data was being used to train models (or they would have if they had read the many disclaimers letting you know this)<cite>novia</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Military applications and dual-use concerns</strong> &mdash; Some commenters objected to mapping technology being used in conflict, while others argued military adoption is difficult to prevent or that allied forces should have access to the capability. The discussion also questioned whether newer autonomous navigation meaningfully changes the threat.</p><blockquote>Citizens unknowingly train technology that will be used to 3D model the place USA is about to bomb (or send their AI killer robot fleet into).<cite>pprotas</cite></blockquote>
+<blockquote>The metaphorical genie is well and truly out of the bottle now and there&#x27;s no viable path to stuffing it back in.<cite>walrus01</cite></blockquote>
+<blockquote>The best we can hope for is that neither side develops such things; that, like chemical weapons since WWI, they are deliberately abstained from.<cite>A_D_E_P_T</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Site experience and vague naming</strong> &mdash; Commenters complained about autoplay, slow loading, and mobile data use, and some found the name Vega too vague to identify the product.</p><blockquote>Clicking &quot;Decline&quot; on the cookie banner was treated as a &quot;user gesture&quot; to start playing audio, which I don&#x27;t appreciate.<cite>AlphaWeaver</cite></blockquote>
+<blockquote>I closed the tab when I saw that it takes ages to load.<cite>zombot</cite></blockquote>
+<blockquote>Is it unreasonable to think the title should be a bit more descriptive?<cite>hex4def6</cite></blockquote></div>
+          <p class="drawer-footer"><a href="#dossier-10">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="dossier" class="dossier">
+    <div class="dossier-head">
+      <div class="tagline">Appendix</div>
+      <h2>The Dossier</h2>
+      <p class="intro">Full analysis and reactions for today's 10 stories. <a href="#top">↑ Back to the edition</a></p>
+    </div>
+    <article id="dossier-1" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 01 &nbsp;·&nbsp; Terminal &nbsp;·&nbsp; System Core</div>
+      <h3>Anneal – Formal verification for Rust programs in Lean 4</h3>
+      <p class="dossier-source">
+        <a href="https://github.com/google/anneal" target="_blank" rel="noopener">github.com</a>
+        &nbsp;·&nbsp; 407 pts &nbsp;·&nbsp; 122 comments
+         &nbsp;·&nbsp; <a href='https://news.ycombinator.com/item?id=50818064' target='_blank' rel='noopener'>discussion</a>
+      </p>
+      <h4>Analysis</h4>
+      <p>Anneal is an alpha-stage Google project that uses Lean 4 to formally verify Rust programs, extending Rust’s compile-time safety guarantees to unsafe code and developer-defined correctness properties. Developers provide Rust code, formal specifications, and proofs; Anneal checks them against a modeled version of Rust MIR and produces receipts distinguishing proven behavior, assumptions, and unresolved issues. Its design separates untrusted proof search from a small trusted computing base, while grounding semantics through Lean-checked refinement proofs and differential testing against rustc and Miri. The project is important because unsafe Rust, FFI, and similar boundaries can remain vulnerable despite Rust’s normal type guarantees, though Anneal’s limited language coverage and alpha status mean its results still require careful auditing.</p>
+      <h4>Reader Reactions</h4>
+<p class="camps-framing">The reaction was broadly interested, often enthusiastic, and generally treated Anneal as an early project to investigate rather than a proven tool to adopt. Commenters debated what formal verification can guarantee beyond its model and specifications, whether specification will become a larger part of software engineering as AI writes more code, and how Anneal fits with existing tools and languages. Many wanted clearer examples, scope, and comparisons; a side discussion considered formal equivalence for game decompilation.</p>
+<div class="camp"><p class="camp-label"><strong>Cautious enthusiasm for stronger Rust guarantees</strong> &mdash; Some readers welcomed verification for unsafe Rust and developer-defined properties as a promising way to catch subtle bugs, while recognizing the project’s early stage.</p><blockquote>Formal verification for Rust seems like a really promising direction for catching subtle bugs early.<cite>alanreads2026</cite></blockquote>
+<blockquote>i love this disclaimer and the way it is written<cite>2001zhaozhao</cite></blockquote>
+<blockquote>It is really nice!<cite>causalmodels</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Scope, usability, and documentation questions</strong> &mdash; Readers asked for practical examples and clearer information about the properties Anneal can express, its handling of dependencies and runtime conditions, and when to choose it over alternatives.</p><blockquote>I&#x27;m missing some examples in your repo, what kind of verification of the Rust code are you targeting?<cite>polyglotfacto</cite></blockquote>
+<blockquote>Please add a comparison so I can know when to choose this tool.<cite>ototot</cite></blockquote>
+<blockquote>This could do with explaining what it actually is somewhere near the top of the readme.<cite>IshKebab</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Proofs depend on trusted models and specifications</strong> &mdash; Commenters noted that a checked proof still depends on the accuracy of the language model and compilation path, as well as on whether the specification reflects the intended behavior. Some also questioned relying on a recent project.</p><blockquote>I&#x27;m quite skeptical by default of putting my software foundation on a vibe-coded project that is also very recent.<cite>mentalgear</cite></blockquote>
+<blockquote>We&#x27;re actively exploring different ways of shrinking the set of things you have to trust, but that&#x27;s where we are right now.<cite>joshlf_</cite></blockquote>
+<blockquote>Would you trust a formal verification system which, in its README, conflates memory safety with program correctness?<cite>ricudis</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Specification as engineering, with selective approaches</strong> &mdash; Some saw precise specification as increasingly central as implementation and proof generation become cheaper. Others favored specifying only important properties or using models to generate tests rather than fully specifying a system.</p><blockquote>The latter question is where all the juice is.<cite>joshlf_</cite></blockquote>
+<blockquote>The thing that has proven so valuable about AI is that it allows you to _skip_ specification of vast parts of your system.<cite>pastel8739</cite></blockquote>
+<blockquote>The Turso folks did something interesting with Quint (An executable specification language) where they modeled parts of the SQLite API and used the model to generate tests against SQLite itself.<cite>beu5a</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Fit with existing tools and languages</strong> &mdash; Readers compared Anneal with established Rust verification projects and proof assistants, and debated whether Rust’s built-in guarantees or verification in a lower-level language is the better foundation.</p><blockquote>Hey, quick question - what&#x27;re the benefits of using Anneal instead of Verus/Creusot (macro driven) or Aeneas+Charon?<cite>chiffaa</cite></blockquote>
+<blockquote>Rust programs not using unsafe are memory-safe by construct (modulo compiler bugs and bugs in the type system, which are language bugs; both that should be fixed), which means that if you take a library that doesn&#x27;t use unsafe, you can combine it with a new safe program and the combination is also safe.<cite>_flux</cite></blockquote>
+<blockquote>If you&#x27;re going to do formal verification anyways, maybe memory safety/alias checking belongs in the formal verification layer, and not in the language/compiler layer.<cite>dnautics</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>AI could expand verification, but its impact is disputed</strong> &mdash; Some expected AI-assisted code auditing and proof work to improve software safety. Others doubted that agents are reliable enough or that organizations would undertake large rewrites, and warned that producing more code does not make it safe by itself.</p><blockquote>But now opensource app reaching millions lines of code that was not realistic but LLM and code auditing is going to become very good as 1-2 dev maintained project can get audit code that would require 1000s of man hours.<cite>xbmcuser</cite></blockquote>
+<blockquote>We are zero years into that. They still are worse than a human.<cite>bigstrat2003</cite></blockquote>
+<blockquote>Formal verification is not even a panacea for the latter.<cite>orbital-decay</cite></blockquote></div>
+    </article>
+    <article id="dossier-2" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 02 &nbsp;·&nbsp; Archive &nbsp;·&nbsp; Archival Desk</div>
+      <h3>Kodak Revives Microfilm for Long-Term Records Preservation</h3>
+      <p class="dossier-source">
+        <a href="https://www.kodak.com/en/company/press-release/kodak-revives-microfilm-for-long-term-records-preservation/" target="_blank" rel="noopener">kodak.com</a>
+        &nbsp;·&nbsp; 175 pts &nbsp;·&nbsp; 80 comments
+         &nbsp;·&nbsp; <a href='https://news.ycombinator.com/item?id=50818663' target='_blank' rel='noopener'>discussion</a>
+      </p>
+      <h4>Analysis</h4>
+      <p>Kodak plans to resume manufacturing microfilm, with a full product line distributed worldwide by U.K.-based Genus starting in 2027, after the industry’s last major supplier exited in 2025. The company is positioning microfilm as a durable analog complement to digital archives for governments, universities, libraries, and other organizations concerned about cyberattacks, data loss, and technological obsolescence. Processed and stored to archival standards, the new films are designed to last up to 500 years without software, hardware migrations, or ongoing power. The move revives a medium Kodak helped commercialize nearly a century ago while expanding its industrial manufacturing business into a market with limited remaining suppliers.</p>
+      <h4>Reader Reactions</h4>
+<p class="camps-framing">Commenters considered microfilm as a possible long-lived, human-readable complement to digital archives, while weighing its durability against digital storage’s ease of copying and access. Views depended on who would maintain the media and whether readers, expertise, and suitable storage would remain available; some also shared personal memories and interest in analog formats.</p>
+<div class="camp"><p class="camp-label"><strong>Microfilm as a durable archival complement</strong> &mdash; Some commenters valued silver film’s independence from software and ongoing digital maintenance, particularly for institutional archives. Others emphasized that its projected longevity depends on archival processing and storage.</p><blockquote>digital archives can only be protected from deterioration if someone maintains them constantly, whereas silver film needs nothing more than light and an optical viewer even centuries later.<cite>hizlikovboy27</cite></blockquote>
+<blockquote>All common digital storage media deteriorate faster than bindings in silver halide.<cite>varjag</cite></blockquote>
+<blockquote>I am surprised by this but if this is true, indeed microfilm is a great archival method.<cite>skywal_l</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Digital is more practical for many users</strong> &mdash; Commenters argued that physical media can be lost or damaged through poor storage, moves, or disasters, while digital files are comparatively easy to duplicate and transfer. Several saw the best option as dependent on the user’s circumstances and risk exposure.</p><blockquote>At the end of the day, if you want to archive your personal data, you need to think about your risk exposure.<cite>amenghra</cite></blockquote>
+<blockquote>So film probably has better potential in the best case scenario, but digital has a better chance in the hands of regular users.<cite>close04</cite></blockquote>
+<blockquote>Flickr decides to sell out to Yahoo, you stop paying for some cloud service because you forgot it has your only copy of some photos, or the old external hard drive in your closet gets lost of just fails, and only later you realize you&#x27;ve lost some important memories.<cite>eloisius</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Longevity claims need scrutiny</strong> &mdash; Some commenters questioned how confidently a lifespan of centuries can be predicted and noted that changing conditions or deterioration could still require intervention. They distinguished a promising longevity estimate from demonstrated preservation over that full period.</p><blockquote>I get you can simulate some aspects of lifespans, but I&#x27;ll believe it when I see it.<cite>askvictor</cite></blockquote>
+<blockquote>Unless you live in a hot and humid climate, or your climate becomes hot and humid within 500 years.<cite>yread</cite></blockquote>
+<blockquote>Also 500 years is a very high statistical likelihood of success.<cite>thatsabadlook</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Tape and migration remain viable archival strategies</strong> &mdash; Some participants preferred magnetic tape for professional preservation, citing the manageability of periodically copying data to fresh media. Others noted that tape drives and their upkeep can be expensive or impractical for small organizations and individuals.</p><blockquote>Tapes are arguably better for long term preservation.<cite>cess11</cite></blockquote>
+<blockquote>As someone working in this field, I much prefer tapes even though they come with a bit of maintenance in the form of transfer to fresh ones once a decade or two.<cite>cess11</cite></blockquote>
+<blockquote>Secondhand tape drives are not a realistic choice for most small businesses and individuals.<cite>criticalsamus</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Preservation depends on a usable ecosystem</strong> &mdash; Commenters pointed out that durable media is not sufficient if stock, readers, scanners, or expertise are unavailable. They also raised alternative storage technologies, while noting that tools for reading and writing can be complicated or slow.</p><blockquote>They&#x27;re moving to a hosted image storage service for long-term retention. I thought it was a bad idea but couldn&#x27;t argue with it if film wasn&#x27;t going to be available.<cite>EvanAnderson</cite></blockquote>
+<blockquote>Hope someone will vibecode a proper Microfilm reader/archiver application.<cite>pkamb</cite></blockquote>
+<blockquote>Writing and reading require a rather complicated apparatus, but since it is long term storage I think that this is rather a minor component.<cite>wuschel</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Personal enthusiasm and historical nostalgia</strong> &mdash; Several commenters shared memories of encountering microfilm and microfiche, or described personal interest in finding and using archival material. These reactions reflected fascination with analog formats as well as their practical uses.</p><blockquote>Gobsmacked! It&#x27;s the 2300+ pages of assembler output listing for TI&#x27;s final release of the DX10 operating system!<cite>FarmerPotato</cite></blockquote>
+<blockquote>I remember looking at the microfilms at my local library when I was little.<cite>globular-toast</cite></blockquote>
+<blockquote>It was incredible technology.<cite>oniony</cite></blockquote></div>
+    </article>
+    <article id="dossier-3" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 03 &nbsp;·&nbsp; Product Plate &nbsp;·&nbsp; Model Desk</div>
+      <h3>Nano Banana 3</h3>
+      <p class="dossier-source">
+        <a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/" target="_blank" rel="noopener">blog.google</a>
+        &nbsp;·&nbsp; 1118 pts &nbsp;·&nbsp; 519 comments
+         &nbsp;·&nbsp; <a href='https://news.ycombinator.com/item?id=50810966' target='_blank' rel='noopener'>discussion</a>
+      </p>
+      <h4>Analysis</h4>
+      <p>Google announced Nano Banana 3, an image-generation and editing model focused on precise, iterative control rather than one-shot creation. It can isolate objects, split images into editable layers, preserve characters and layouts across multiple edits, render or translate text, apply exact colors and fonts, produce transparent backgrounds, and generate editable SVGs with scene-aware effects. The model supports higher-quality 1K and 2K outputs with upscaling to 4K or 8K, consistent branding from reference images, and integrations with tools including Adobe, Figma Weave, Comfy, and Unreal Engine. Rolling out across Google consumer, creative, developer, and enterprise products, it also adds SynthID watermarking and C2PA credentials to help verify AI-generated or edited content.</p>
+      <h4>Reader Reactions</h4>
+<p class="camps-framing">Reactions to Nano Banana 3 ranged from enthusiasm about more capable image generation and editing to skepticism about its consistency and broader effects. Commenters differed on whether the improvements were substantial, which tasks benefited, and whether practical gains outweighed errors, generic-looking imagery, and concerns about creative work and trust.</p>
+<div class="camp"><p class="camp-label"><strong>A noticeable step forward</strong> &mdash; Some commenters described specific tasks where the model improved on previous versions, including diagrams, comic panels, and complex image composition. Their positive assessments were generally tied to particular tests rather than claims of universal reliability.</p><blockquote>The diagram actually made sense!<cite>scottlamb</cite></blockquote>
+<blockquote>Nano Banana 2 had issues with misattributed speech bubbles (e.g. assigning them to the wrong character over the frames), which now seem to be gone.<cite>hubraumhugo</cite></blockquote>
+<blockquote>This has the best results yet of any of the image generators that I’ve tried on my personal benchmark where I ask it to generate a cross-view 3D image.<cite>bigbalter</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Better overall, but preference depends on style and task</strong> &mdash; Side-by-side comparisons often favored version 3, with commenters noting differences in realism, detail, and backgrounds. Others found the preference subjective or said that version 2.1 sometimes better suited a particular style or image.</p><blockquote>That&#x27;s a 60% win rate (95% confidence interval: 55.7 - 63.8%.<cite>seizethecheese</cite></blockquote>
+<blockquote>v3 has less blur in the background. The colors are more muted/natural.<cite>memjay</cite></blockquote>
+<blockquote>I actually find it quite difficult to prefer 3 monotonically.<cite>jordan_gibbs</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Persistent errors limit trust in the output</strong> &mdash; Commenters pointed to mistakes in diagrams, knots, and physical arrangements, arguing that plausible-looking images can still fail when accuracy matters. The examples ranged from noticeable conceptual errors to small details found on closer inspection.</p><blockquote>The bulldozer-excavator hybrid in the first picture still doesn&#x27;t make sense though.<cite>pllbnk</cite></blockquote>
+<blockquote>Still fails my knot test.<cite>AM1010101</cite></blockquote>
+<blockquote>still fails this simple prompt, that no image gen model can correctly generate:<cite>leumon</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Editing control and reproducibility matter</strong> &mdash; Some commenters valued object selection, layers, and iterative edits as ways to adapt images while preserving the rest of a scene. Others preferred code or structured assets for greater reproducibility and control, and cautioned that generative edits can remain unpredictable.</p><blockquote>Generally how many of the tools aren’t just chat box oriented but closer to a more focused, traditional adobe illustrator effect workflow (e.g. model wrapping or layer split) is cool to see<cite>stone_bridge</cite></blockquote>
+<blockquote>This is the only way I can control what&#x27;s created and tweak it without getting something completely different each round.<cite>joshstrange</cite></blockquote>
+<blockquote>You get a truly reproducible image / assets / code in an era where everything is just so generative.<cite>aizk</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Practical productivity benefits</strong> &mdash; Commenters described uses where fast, accessible generation could help with layouts, diagrams, and game assets. For some, convenience and speed mattered more than bespoke artistic craft, while the same efficiencies raised concerns about work being displaced.</p><blockquote>Makes understanding how a complex system design change operates a breeze over reading 3 pages of text<cite>bushbaba</cite></blockquote>
+<blockquote>Average latency for the samples I ran was around 15 seconds (average this month for gpt-image has been 39 seconds).<cite>jjcm</cite></blockquote>
+<blockquote>I can see startups shutting down and people lose their jobs after this...<cite>raindropm</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Concerns about slop, creative work, and trust</strong> &mdash; Critics worried that image generation could add unwanted or generic imagery to public spaces, weaken creative motivation, and make images harder to trust. These concerns extended beyond model quality to the social effects of widespread use.</p><blockquote>And it still screams AI and looks ugly.<cite>matsemann</cite></blockquote>
+<blockquote>Tools like this only contribute to that situation.<cite>kogus</cite></blockquote>
+<blockquote>Why learn illustration when this thing can dump out an equivalence that is <cite>coldstreamflowi</cite></blockquote></div>
+    </article>
+    <article id="dossier-4" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 04 &nbsp;·&nbsp; Mint Pattern &nbsp;·&nbsp; Shader Craft</div>
+      <h3>The 10 Levels of Shader Math</h3>
+      <p class="dossier-source">
+        <a href="https://fragcoord.xyz/t/tf1bv2g5" target="_blank" rel="noopener">fragcoord.xyz</a>
+        &nbsp;·&nbsp; 101 pts &nbsp;·&nbsp; 16 comments
+         &nbsp;·&nbsp; <a href='https://news.ycombinator.com/item?id=50780575' target='_blank' rel='noopener'>discussion</a>
+      </p>
+      <h4>Analysis</h4>
+      <p>“The 10 Levels of Shader Math” is an educational guide that organizes shader programming concepts from basic arithmetic through integration, showing how each builds on the previous level. It covers practical GPU graphics techniques including coordinate manipulation, pixelation, vectors and lighting, falloff, trigonometric motion, matrix transformations, bitpacking, screen-space derivatives, and analytic fog or filtering. The article connects each mathematical idea to real shader tasks such as rendering, antialiasing, normal mapping, deferred shading, and volumetric effects. Its importance is primarily instructional: by presenting shader math as a progression with concrete examples, it gives programmers a practical roadmap for learning graphics programming without treating advanced techniques as inexplicable.</p>
+      <h4>Reader Reactions</h4>
+<p class="camps-framing">The discussion combined appreciation for the article as a learning resource with criticism that some explanations were unclear or derivative. Commenters also debated whether AI can produce shader work without understanding it, or can serve as an effective collaborator when its output is tested. Other comments offered teaching ideas, technical qualifications, and a comparison between shaders and SVG filters.</p>
+<div class="camp"><p class="camp-label"><strong>AI may weaken the craft</strong> &mdash; Some commenters worried that delegating shader work to AI could erode human understanding and skill, especially when models reproduce familiar code without handling requested changes.</p><blockquote>Today you can just show AI a screenshot or video clip and yell at it until it makes the shader. No way humans are not going to lose the craft.<cite>raincole</cite></blockquote>
+<blockquote>I compared the results and noticed that it literally copy pasted Inigo Quilez shader code, but did not really understand it.<cite>stateoff</cite></blockquote>
+<blockquote>It regurgitated quilezes shaders verbatim.<cite>samiv</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>AI can be a capable shader collaborator</strong> &mdash; One commenter described AI finding bugs and building complex shader-related systems, with mistakes corrected through testing and iteration.</p><blockquote>It made a couple of mistakes but they were self-corrected, otherwise it was flawless.<cite>fingerlocks</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>The article’s explanations feel unclear or derivative</strong> &mdash; Some readers criticized the material’s style and clarity, with one recommending established shader-writing sources and another saying the explanations did not clarify a difficult concept.</p><blockquote>If you&#x27;re genuinely interested in this, cut out the middleman and read IQ&#x27;s blog (and the likes) directly<cite>sedictious</cite></blockquote>
+<blockquote>I have been dabbling with computer graphics for the past year, I’m quite comfortable with shader code by now, but I still have a hard time understanding the use of dFdx/fwidth and these examples and explanations did nothing to illuminate my ignorance on the matter.<cite>sph</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Shader learning benefits from concrete mental models</strong> &mdash; Commenters valued intuitive explanations and concrete examples, including thinking of a fragment shader as testing every pixel at once and emphasizing functions and time as useful concepts.</p><blockquote>For shaders you instead use the &quot;pen&quot; on all the pixels on the whole canvas at the same time (regardless if they are on the line or not) and also draw the whole line at the same time.<cite>Kiro</cite></blockquote>
+<blockquote>Excellent example of what educational materials should look like in these times.<cite>larodi</cite></blockquote>
+<blockquote>i like the angle - all that shader math in one document makes it easy to understand!<cite>digitalwannabe</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Shader concepts need technical qualification</strong> &mdash; A commenter cautioned that time is not a universal input to shader-related algorithms and that a parameter ranging from one endpoint to another may not represent actual time.</p><blockquote>Bresenham&#x27;s algorithm doesn&#x27;t have time as an input. Many functions on lines also have a &quot;time&quot; parameter that has nothing to do with actual time, but is 0 at point A and 1 at point B.<cite>cowlevel</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Shaders as an alternative to SVG filters</strong> &mdash; One commenter saw shader support as a more capable alternative to SVG filters, citing browser implementation issues and the limitations of filters.</p><blockquote>I recently worked a lot with SVG filters and came to the conclusion that it would have been awesome if SVG supported shaders instead of filters, which are still after many years implemented poorly on Firefox and Safari/Webkit and just have limitations that shaders do not have.<cite>jansan</cite></blockquote></div>
+    </article>
+    <article id="dossier-5" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 05 &nbsp;·&nbsp; Blueprint &nbsp;·&nbsp; Teardown Log</div>
+      <h3>The Intel 8087 chip: logarithm algorithms</h3>
+      <p class="dossier-source">
+        <a href="http://www.righto.com/2026/12/intel-8087-logarithm-microcode.html" target="_blank" rel="noopener">righto.com</a>
+        &nbsp;·&nbsp; 80 pts &nbsp;·&nbsp; 15 comments
+         &nbsp;·&nbsp; <a href='https://news.ycombinator.com/item?id=50819142' target='_blank' rel='noopener'>discussion</a>
+      </p>
+      <h4>Analysis</h4>
+      <p>The article reverse-engineers how the Intel 8087 floating-point coprocessor computes logarithms, among its slowest and most complex instructions, using microcode, fixed-point arithmetic, lookup constants, shifts, and additions. It traces the method’s roots from Henry Briggs’s 17th-century logarithm tables through Meggitt’s pseudo-division and CORDIC techniques, showing how the 8087 combines these ideas with a Padé approximation to achieve greater accuracy despite limited hardware. The author examines the chip’s physical datapath, constant ROM, registers, and microcode to explain optimizations such as reverse-order summation, scaling, and specialized handling for values near one. The story also questions the attribution of this algorithm to Richard Feynman, arguing that the technique was established well before his later use of it.</p>
+      <h4>Reader Reactions</h4>
+<p class="camps-framing">The discussion is mostly appreciative and curious, with readers praising the reverse-engineering and asking about the 8087’s history, design choices, and research process. A few technical questions and tangents branch off, with little direct disagreement.</p>
+<div class="camp"><p class="camp-label"><strong>Appreciation for the teardown</strong> &mdash; Readers praise the depth of the series and say it makes the 8087’s engineering more impressive.</p><blockquote>I have to skim a large bit of it, but it makes me really appreciate how impressive the 8087 is.<cite>Sesse__</cite></blockquote>
+<blockquote>Love this.<cite>OliviaRotherham</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>How the algorithm’s trade-offs were chosen</strong> &mdash; A reader asks why Intel balanced CORDIC iterations against the degree of the Padé approximation as it did, given constraints such as chip area and microcode.</p><blockquote>It would be interesting to explore why they made the choice they did.<cite>nickcw</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Who used the 8087, and how widely</strong> &mdash; Readers wonder whether the coprocessor was a niche product; a reply describes how it could be added to IBM PC-compatible machines and was useful for spreadsheet users.</p><blockquote>I can&#x27;t recall hearing about anyone who ever had one.<cite>Sesse__</cite></blockquote>
+<blockquote>Almost all IBM PCs, either original or clones, had an empty socket waiting for an 8087.<cite>adrian_b</cite></blockquote>
+<blockquote>Most of those people who received PC/XTs were heavy Lotus 1-2-3 users (for younger people: Lotus 1-2-3 was the dominant spreadsheet program before Microsoft Excel), where the difference between having an 8087 and not having it was very noticeable.<cite>adrian_b</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>From 8087 to modern CPU math</strong> &mdash; A reader asks how modern processors implement similar instructions, and the author contrasts the 8087’s approach with the Pentium’s polynomial approximations and fast multiplier.</p><blockquote>The short answer is that the Pentium switched from CORDIC to polynomial approximations because it had a fast multiplier.<cite>kens</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Research process and human expertise</strong> &mdash; Readers ask how the teardown was researched and whether AI was involved; the author says the work relied on custom tools built over a year, not AI. Another commenter celebrates the specialist knowledge behind the work.</p><blockquote>Can you talk about your process of researching and/or creating this article? How much did you use AI, and which one?<cite>logicallee</cite></blockquote>
+<blockquote>I didn&#x27;t use AI. I spent a year building tools to analyze and simulate the chip.<cite>kens</cite></blockquote>
+<blockquote>Lest it be forgotten that there are those who walk amongst us who know their craft.<cite>areoform</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Tangent on current microcontrollers</strong> &mdash; An unrelated request for a modern, accessible embedded-system platform prompts recommendations for RP2350, ESP32, Teensy, and Raspberry Pi Pico boards.</p><blockquote>In the old days I have experience with ATMega, now I want to experience again in embedded system which product do you think as simple as ATmega but modern ?<cite>BOOSTERHIDROGEN</cite></blockquote>
+<blockquote>RP2350 is good for projects that don&#x27;t require wifi, and while there&#x27;s Pi Pico 2 W, ESP32 variants are good when you need wifi, but not RP2350 PIO.<cite>vardump</cite></blockquote>
+<blockquote>Not that it has anything to do with the 8087, but I use a Teensy 4.1 for my projects that need an Arduino-like microcontroller.<cite>kens</cite></blockquote></div>
+    </article>
+    <article id="dossier-6" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 06 &nbsp;·&nbsp; Editorial Op-Ed &nbsp;·&nbsp; Long View</div>
+      <h3>On Donald Knuth’s lecture “Claude and The Art of Computer Programming”</h3>
+      <p class="dossier-source">
+        <a href="https://www.lesswrong.com/posts/g4fRpj6S9joAhSkWk/donald-knuth-near-the-end" target="_blank" rel="noopener">lesswrong.com</a>
+        &nbsp;·&nbsp; 910 pts &nbsp;·&nbsp; 593 comments
+         &nbsp;·&nbsp; <a href='https://news.ycombinator.com/item?id=50809071' target='_blank' rel='noopener'>discussion</a>
+      </p>
+      <h4>Analysis</h4>
+      <p>The essay presents a fictionalized account of Donald Knuth’s Christmas lecture about Claude and his evolving views of large language models. It contrasts his initial skepticism—illustrated by hallucinated programs and incorrect answers—with his later discovery that AI systems can identify errors in *The Art of Computer Programming* and propose solutions to open research questions. The technical context is the tension between LLM-generated code and mathematical/computer-science verification: models can produce useful conjectures and corrections, but also unreliable fabrications. The story matters because it explores how AI could alter the role of painstaking human experts, while poignantly questioning whether Knuth will complete his lifelong work before newer tools and researchers reshape it.</p>
+      <h4>Reader Reactions</h4>
+<p class="camps-framing">The discussion contrasted views of AI coding as a fundamental break with views of it as another tool transition that can expand what people build. Commenters also debated the value of programming craft, the need for human oversight, who benefits from automation, and how the essay portrayed Knuth and his experience.</p>
+<div class="camp"><p class="camp-label"><strong>AI as an unprecedented watershed</strong> &mdash; Some commenters argued that coding agents are changing software work more quickly and fundamentally than earlier transitions in languages, platforms, or development practices.</p><blockquote>The software development world has changed more in the last 12 months than the last 20 years IMO.<cite>chasd00</cite></blockquote>
+<blockquote>The speed at which AI is eating the software world and the way it is rapidly and fundamentally altering the nature of the work makes it entirely unlike any of the prior situations.<cite>georgemcbay</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Automation can expand what people are able to build</strong> &mdash; Other commenters viewed AI as a powerful new tool that can reduce implementation bottlenecks, let people focus on problems and concepts, and make larger projects approachable.</p><blockquote>In the last 6 months I was able to achieve so much just by not trying to exercise this skill and focus on the actual concepts being modeled.<cite>eusto</cite></blockquote>
+<blockquote>AI has taken nothing from me that I didn&#x27;t already lack.<cite>adamtaylor_13</cite></blockquote>
+<blockquote>I can accomplish so much more, with generally higher quality, with the new tools.<cite>panarky</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>The craft, skills, and control are at stake</strong> &mdash; Some commenters worried that reliance on generated code could weaken technical understanding, replace hands-on craft, or leave people with less control over systems they use.</p><blockquote>Today it feels different. Deep skills are needed at best for reviewing what some LLM produced.<cite>linuxhansl</cite></blockquote>
+<blockquote>The greatest challenge in our profession right now is not to rubberstamp the LLM suggestions.<cite>ReptileMan</cite></blockquote>
+<blockquote>Doing something yourself - or at least, *learning* how to do it yourself - yields returns far greater than ignorance and outsourcing.<cite>14113</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Human judgment and verification remain essential</strong> &mdash; Commenters emphasized that people still need to specify what systems should do, distinguish good output from bad, and verify that generated work meets its requirements.</p><blockquote>End of programming, maybe. End of specifications, not really.<cite>titi_lev</cite></blockquote>
+<blockquote>If you cannot discern good from bad, you cannot get past the MVP phase.<cite>frevib</cite></blockquote>
+<blockquote>Our future after AI depends on whether individuals can continue to lead with integrity.<cite>w10-1</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>The distribution of power and work matters</strong> &mdash; Some commenters focused on who controls AI and captures its gains, and on whether displaced workers and existing political arrangements can manage the consequences of automation.</p><blockquote>I mean, the problem is not AI, it&#x27;s that we let a few people accumulate so much wealth that they can now dictate what the most powerful AIs should behave like.<cite>k__</cite></blockquote>
+<blockquote>Founders are tired of paying engineers.<cite>lenerdenator</cite></blockquote>
+<blockquote>Without a theory of political æconomy among the leaders of this next stage we are all doomed to violent strife.<cite>banku_brougham</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>The essay&#x27;s portrayal of Knuth drew scrutiny</strong> &mdash; Commenters questioned whether the error reports were accurate, whether sending large batches for Knuth to validate was considerate, and whether the essay&#x27;s title or tone implied a premature eulogy.</p><blockquote>This doesn&#x27;t account for the possibility that these bug reports may contain dupes and false positives.<cite>asveikau</cite></blockquote>
+<blockquote>But it does seem a bit rude to not do the work yourself and have the machine dump 17, 32… some number of errors more than 2-3 into the inbox of Donald Knuth who validates each one.<cite>agentultra</cite></blockquote>
+<blockquote>The title is a bit misleading - he&#x27;s not dying.<cite>madcaptenor</cite></blockquote></div>
+    </article>
+    <article id="dossier-7" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 07 &nbsp;·&nbsp; Midnight &nbsp;·&nbsp; Crypto Policy</div>
+      <h3>Un cri de Cœur chiffré: restricting LLM usage for cryptography research is bad</h3>
+      <p class="dossier-source">
+        <a href="https://web.eecs.umich.edu/~paulgrub/essay.html" target="_blank" rel="noopener">web.eecs.umich.edu</a>
+        &nbsp;·&nbsp; 375 pts &nbsp;·&nbsp; 149 comments
+         &nbsp;·&nbsp; <a href='https://news.ycombinator.com/item?id=50813672' target='_blank' rel='noopener'>discussion</a>
+      </p>
+      <h4>Analysis</h4>
+      <p>The essay argues that proposed government- and AI-lab restrictions on using frontier LLMs for cryptography and cryptanalysis could seriously damage public security research. It responds to reported AI-assisted discoveries affecting deployed cryptography and subsequent proposals for limits, clearances, restricted findings, and model safeguards. The author says cryptanalysis is inseparable from designing and proving cryptographic systems, so broad or error-prone controls could obstruct vulnerability discovery, secure replacements, startups, and academic training while favoring large firms or government agencies. Instead, the essay calls for narrowly tailored policies developed with independent cryptographers, accessible exceptions for legitimate research, and investment in open-weight or locally controlled models.</p>
+      <h4>Reader Reactions</h4>
+<p class="camps-framing">Commenters debated whether restricting LLM-assisted cryptography research could give institutions time to repair vulnerable systems or would instead hinder defenders and legitimate research while doing little to limit determined adversaries. The discussion also raised questions about enforcement, exemptions for academic work, who should control access, and whether public disclosure or secrecy better serves security.</p>
+<div class="camp"><p class="camp-label"><strong>Broad opposition and open access</strong> &mdash; These commenters opposed broad restrictions, arguing that they could leave defenders without useful tools while determined attackers retain access. Some also favored open-weight or locally run models.</p><blockquote>It is simply brittle policy to restrict research.<cite>malwrar</cite></blockquote>
+<blockquote>This will just ban the good guys, not the bad ones.<cite>xhkkffbf</cite></blockquote>
+<blockquote>I suspect that as with any restriction that would result in law abiding people to be locked out unable to use the tools to defend themselves and criminals being criminals have access to anything they want.<cite>Bender</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Temporary, controlled access to buy time</strong> &mdash; These commenters supported some limited or temporary restrictions, often to give institutions time to update vulnerable systems. Some favored access for trusted researchers, while others emphasized that restrictions should not exclude all researchers.</p><blockquote>I actually really disagree. I think that it should be restricted at least for a while.<cite>karlgkk</cite></blockquote>
+<blockquote>At the current pace, we&#x27;re unlikely to have more than a few months, but let&#x27;s have those few months to fix as many systems and devices as we can.<cite>JoshTriplett</cite></blockquote>
+<blockquote>Any secrecy and embargo in this space is temporary.<cite>harshreality</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Narrow exemptions for legitimate research</strong> &mdash; These commenters questioned whether restrictions could distinguish cryptanalysis of deployed systems from academic work or the design of new cryptography, since both can use overlapping mathematical tools.</p><blockquote>There is no reasonable way to distinguish between these.<cite>keeganryan</cite></blockquote>
+<blockquote>Academic cryptanalysis research absolutely does use massive amounts of compute, and the whole topic of conversation here is whether they&#x27;ll retain access to frontier models.<cite>tptacek</cite></blockquote>
+<blockquote>There simply is no cryptography-specific exemption currently.<cite>paulgrubbs12</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Distrust of gatekeepers and concentrated power</strong> &mdash; These commenters worried that trusted-researcher systems could privilege insiders and concentrate decisions about cryptographic knowledge in companies, government agencies, or accreditation bodies.</p><blockquote>Who decides? And do you trust the ones deciding?<cite>glitchc</cite></blockquote>
+<blockquote>Anytime I hear restrict to trusted users only I hear gatekeeping, holier than thou, and &quot;well I obviously won&#x27;t be excluded&quot;.<cite>kraken_cult</cite></blockquote>
+<blockquote>It effectively monopolizes state-of-the-art cryptography research to the frontier labs.<cite>layer8</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Restrictions may not be enforceable</strong> &mdash; These commenters argued that open models, competing providers, rented compute, or black markets would make restrictions ineffective or temporary. Others suggested that future hardware controls could make access more difficult.</p><blockquote>They are not practically feasible, since anyone can rent or buy GPUs, and run an abliterated model and do crypto research.<cite>drnick1</cite></blockquote>
+<blockquote>Yeah exactly, at best this is delaying things, not preventing them.<cite>Cthulhu_</cite></blockquote>
+<blockquote>Signed firmware is a thing and there are a bunch of things like &quot;trusted execution&quot; that can help prevent you running your own binaries on the HW you own.<cite>RealityVoid</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Openness, disclosure, and security</strong> &mdash; These commenters argued that secrecy can create a false sense of security or leave the public exposed while a small set of organizations retains an advantage. Some emphasized disclosure after an appropriate period.</p><blockquote>Secrecy usually contributes only to a false sense of security.<cite>daly</cite></blockquote>
+<blockquote>I&#x27;d rather have a world we know is full of holes than one where we pretend otherwise.<cite>_carbyau_</cite></blockquote>
+<blockquote>It was in the context of AI of disproving our assumptions, but that&#x27;&#x27;s no reason to not tell the public how our assumptions have been disproven.<cite>prophesi</cite></blockquote></div>
+    </article>
+    <article id="dossier-8" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 08 &nbsp;·&nbsp; Notebook &nbsp;·&nbsp; Writing Desk</div>
+      <h3>Ask HN: What are the best resources/examples for writing well</h3>
+      <p class="dossier-source">
+        <a href="https://news.ycombinator.com/item?id=50820868" target="_blank" rel="noopener">news.ycombinator.com</a>
+        &nbsp;·&nbsp; 20 pts &nbsp;·&nbsp; 24 comments
+         &nbsp;·&nbsp; <a href='https://news.ycombinator.com/item?id=50820868' target='_blank' rel='noopener'>discussion</a>
+      </p>
+      <h4>Analysis</h4>
+      <p>The post asks for reliable books, courses, websites, and examples that teach clear, effective writing for technical articles aimed at engineers, stakeholders, and general readers. The author is concerned that AI-generated and AI-edited content has made online search less useful and may reinforce generic, machine-like writing styles. They want to learn established writing practices without pursuing formal education, beyond the usual advice to read and write regularly. The discussion matters because communicating technical information clearly remains important for collaboration, decision-making, and audiences with varying levels of expertise.</p>
+      <h4>Reader Reactions</h4>
+<p class="camps-framing">The discussion centers on practical ways to improve writing, including sustained practice, revision, reading and studying examples, and using craft guides. Commenters differ on how much writing advice applies across genres and domains, and on whether AI weakens writing or can serve as a coach. A smaller thread raises concerns about the reliability of date-range search.</p>
+<div class="camp"><p class="camp-label"><strong>Practice and revision</strong> &mdash; Commenters in this camp argue that writing improves through repeated work, cutting and revising drafts, and returning to them with fresh eyes. They see advice and books as secondary to practice.</p><blockquote>There are plenty of books, but still the biggest benefit comes from writing, writing a LOT.<cite>fessguid</cite></blockquote>
+<blockquote>Simple answer. Write more.<cite>wanderdust</cite></blockquote>
+<blockquote>I find that taking a walk and returning to what you just wrote is helpful within a day of heavy writing, and then yeah, you need a few days to forget about what you wrote and come back with fresh eyes.<cite>BirAdam</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Read widely and study examples</strong> &mdash; These commenters recommend reading across genres and paying attention to how skilled writers shape stories, arguments, sentences, and paragraphs. Some emphasize learning by imitation and close study.</p><blockquote>I don&#x27;t think there is an easy answer here, other than reading a lot and reading widely.<cite>keiferski</cite></blockquote>
+<blockquote>In each case, take note of the stylistic techniques used by the author, how he sets the stage for each chapter and the development of the story.<cite>randcraw</cite></blockquote>
+<blockquote>Any text that you read more, you would automatically start mimicking them.<cite>praveeninpublic</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Writing guides and craft frameworks</strong> &mdash; Commenters recommend books and structured methods for improving clarity, style, argument, and technical writing. One cautions that a useful guide should not be treated as a universal rulebook.</p><blockquote>His advice was straightforward: Write clearly. Guard the message with your life. Avoid jargon and big words. Use active verbs.<cite>meego</cite></blockquote>
+<blockquote>I enjoyed [Writing for Developers]( https://www.manning.com/books/writing-for-developers ) specifically for technical articles.<cite>emboss</cite></blockquote>
+<blockquote>it&#x27;s a useful guide, but don&#x27;t let it turn into a bible.<cite>dimavolo</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Writing depends on purpose and domain</strong> &mdash; This camp questions whether there is one standard for good writing, arguing that effective approaches depend on the task, audience, and field. Some recommend studying established work in the relevant domain.</p><blockquote>I also would be skeptical of the idea of universal &quot;good writing,&quot; as the answer will depend on what exactly you&#x27;re writing: an academic paper? An informative-but-entertaining essay? A short story?<cite>keiferski</cite></blockquote>
+<blockquote>I think the only way to learn this is to study existing artifacts for your domain of interest, and then let osmosis do the rest.<cite>rramadass</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>AI as a writing risk or aid</strong> &mdash; Commenters disagree about AI’s role: some describe its prose as superficial or lacking human perspective, while others use it for critique, coaching, or help assembling a learning plan rather than as a substitute author.</p><blockquote>AI sounds superficial because it is.<cite>codingdave</cite></blockquote>
+<blockquote>They do not write for you, they simulate a writing coach, in a bunch of literary genres:<cite>bsenftner</cite></blockquote>
+<blockquote>I used Claude to help me this exact problem.<cite>maCDzP</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Search reliability aside</strong> &mdash; One commenter shifts from writing advice to the difficulty of finding older material, questioning whether search engines reliably respect date-range limits.</p><blockquote>does any search engine have functional date range limits? google is laughably useless, like it is at most things.<cite>vlyan</cite></blockquote></div>
+    </article>
+    <article id="dossier-9" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 09 &nbsp;·&nbsp; Caution Tape &nbsp;·&nbsp; Crypto Watch</div>
+      <h3>Chrome switched config signing from P-256 to hybrid post-quantum MLDSA and P-256</h3>
+      <p class="dossier-source">
+        <a href="https://twitter.com/paulmillr/status/2129049156719427881" target="_blank" rel="noopener">twitter.com</a>
+        &nbsp;·&nbsp; 161 pts &nbsp;·&nbsp; 29 comments
+         &nbsp;·&nbsp; <a href='https://news.ycombinator.com/item?id=50771154' target='_blank' rel='noopener'>discussion</a>
+      </p>
+      <h4>Analysis</h4>
+      <p>The story reports that Google updated Chrome’s configuration-signing system on November 21, replacing its sole P-256 signature with a hybrid ML-DSA and P-256 scheme and disabling the previous key. The change was reportedly deployed unusually quickly across all Chrome release channels, including long-term support versions, shortly before an NSA warning about future cryptographic risks. Hybrid signing preserves classical security while adding protection against attacks enabled by sufficiently capable quantum computers. The rollout matters because it shows a major browser vendor accelerating post-quantum migration for signed configuration updates, while also raising questions about the urgency, compatibility, and rationale for the deployment strategy.</p>
+      <h4>Reader Reactions</h4>
+<p class="camps-framing">The discussion focused on why Chrome added a post-quantum signature and whether this hybrid was the right choice. Commenters discussed the security rationale for combining algorithms, questioned the selected parameters and tradeoffs, and debated the urgency and timing of the change. Side threads addressed more conservative signature options and Google’s broader PQ policy.</p>
+<div class="camp"><p class="camp-label"><strong>Hybrid signing as a practical hedge</strong> &mdash; Several commenters said that retaining P-256 alongside ML-DSA can preserve familiar security if the newer algorithm or its implementation has problems. Others noted that ML-DSA was standardized and already available, making it a practical choice to deploy.</p><blockquote>The point of combining both is so that if your ML-DSA-44 software implementation has bugs, you don&#x27;t regress on security.<cite>dannyw</cite></blockquote>
+<blockquote>ML-DSA is standardized and already available in cloud KMS and such services, so migrating to it is relatively easy.<cite>veeti</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Questions about parameters and operational tradeoffs</strong> &mdash; Some commenters questioned pairing ML-DSA-44 with P-256 rather than using a stronger classical curve. Others pointed to larger keys or signatures and possible performance or connection-latency costs.</p><blockquote>I think switching to ECC with 256 bits plus PQ instead of ECC with 384+ bits plus PQ is a strange choice.<cite>CodesInChaos</cite></blockquote>
+<blockquote>So, I guess I don&#x27;t understand the point of combining ML-DSA-44 with P-256 is at this point.<cite>compass_copium</cite></blockquote>
+<blockquote>The certificates are much larger, which means more latency when opening connections.<cite>testdelacc1</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Preference for a more conservative PQ signature</strong> &mdash; One detailed comment argued that SLH-DSA is a more conservative choice for an important signature use case. Replies discussed its properties and other signature candidates, without establishing a consensus.</p><blockquote>We have SLH-DSA, which is about as conservative as a cryptosystem can possible be, and its “s” variants are perfectly suited to Chrome’s use case.<cite>amluto</cite></blockquote>
+<blockquote>PSA: if you are picking a signature system for a use case that really matters, use SLH-DSA unless you have a compelling reason not to.<cite>amluto</cite></blockquote>
+<blockquote>I&#x27;m currently hoping that SQIsign or QR-UOV will end up being hammered on sufficiently to gain confidence in its security, because their signature sizes are much more reasonable, on par with ECC.<cite>JoshTriplett</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Concern about an undisclosed cryptographic breakthrough</strong> &mdash; A few commenters speculated that the rapid rollout could reflect private evidence of a serious weakness in classical cryptography. These comments raised possibilities rather than establishing an explanation for the change.</p><blockquote>I suspect ECDLP is more broken than imagined.<cite>dannyw</cite></blockquote>
+<blockquote>Perhaps the AI labs haven&#x27;t just demonstrated a weakening, but delivered a proof of concept against a real P-256 key.<cite>dannyw</cite></blockquote>
+<blockquote>If I was crazy, I might have though they want to use the strongest algorithm that NSA has a solution for so other people can&#x27;t decrypt it but NSA can.<cite>ozgrakkurt</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Skepticism about urgency and Google’s broader PQ policy</strong> &mdash; Some commenters questioned the urgency of PQC migration or asked why the risks were not being explained. Another objected to Google’s alleged approach to PQ signatures in its trust store, a criticism separate from the Chrome configuration-signing change.</p><blockquote>What&#x27;s the risk of telling everyone now?<cite>ItsBob</cite></blockquote>
+<blockquote>This smells like fearmongering from the AI companies to boost their share prices!<cite>ItsBob</cite></blockquote>
+<blockquote>PQC for me, but not for thee.<cite>quotemstr</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Clarifying the chronology and headline</strong> &mdash; A small meta-level thread corrected the impression that the NSA advisory prompted the change, noting that Chrome’s change came earlier.</p><blockquote>The title of this could be better -- they made the change 11 days before the NSA statement came out.<cite>paulv</cite></blockquote>
+<blockquote>Agreed but it was hard to fit that into the character limit<cite>tech234a</cite></blockquote></div>
+    </article>
+    <article id="dossier-10" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 10 &nbsp;·&nbsp; Stat Hero &nbsp;·&nbsp; Spatial Systems</div>
+      <h3>Vega</h3>
+      <p class="dossier-source">
+        <a href="https://www.nianticspatial.com/blog/vega" target="_blank" rel="noopener">nianticspatial.com</a>
+        &nbsp;·&nbsp; 431 pts &nbsp;·&nbsp; 100 comments
+         &nbsp;·&nbsp; <a href='https://news.ycombinator.com/item?id=50813095' target='_blank' rel='noopener'>discussion</a>
+      </p>
+      <h4>Analysis</h4>
+      <p>Niantic Spatial introduced Vega, a multimodal foundation model designed to help machines reconstruct and understand real-world environments. It converts imagery from phones, 360 cameras, drones, LiDAR, and other sources into metric-scale 3D Gaussian-splat and mesh maps, while also creating compact neural maps for visual localization under difficult conditions such as changing light, viewpoints, and GPS outages. The company claims major speed and accuracy improvements, including reconstruction up to 15 times faster and city-scale mapping, with applications in inspections, robotics, navigation, and simulation. Vega is currently offered through custom integrations, with general availability planned for January 2027, making its practical importance dependent on validating these benchmark and deployment claims.</p>
+      <h4>Reader Reactions</h4>
+<p class="camps-framing">Reactions ranged from seeing Vega as useful spatial infrastructure for robots and simulations to finding its demos or claims unconvincing. Commenters also debated whether Niantic’s games supplied data for its mapping work and whether spatial AI can be kept from military use. The site’s behavior and Vega’s vague name prompted separate complaints.</p>
+<div class="camp"><p class="camp-label"><strong>Mapping as useful infrastructure</strong> &mdash; Supporters saw potential in combining street-level and aerial imagery to create maps for robots, including indoor environments and places that change over time.</p><blockquote>The entire city of San Francisco as one seamless 3D reconstruction is the coolest demo I think.<cite>modeless</cite></blockquote>
+<blockquote>I think this would very useful for indoors as well.<cite>s_u_d_o</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>World-building and game uses</strong> &mdash; Some commenters imagined using the technology to build expansive environments for games and simulations, while another hoped it would not displace small pixel-art projects.</p><blockquote>Flight simulators or even GTA 7 would look fantastic like this.<cite>cheschire</cite></blockquote>
+<blockquote>I hope this doesn&#x27;t kill the tiny-insert_world projects we&#x27;ve been seeing on HN.<cite>xXSLAYERXx</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Demos and claims need proving</strong> &mdash; Some commenters found the visual quality underwhelming or wanted interactive demos, while others argued the demonstrations showed useful capabilities beyond visual fidelity.</p><blockquote>Not sure what&#x27;s cool about it, looks poor quality.<cite>varispeed</cite></blockquote>
+<blockquote>The point isn&#x27;t highest visual fidelity of the gaussian splat, but speed.<cite>hobofan</cite></blockquote>
+<blockquote>The one of SF is particularly bad.<cite>thatmf</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Pokémon Go as unpaid data collection</strong> &mdash; Commenters suspected that Ingress and Pokémon Go players supplied valuable geospatial data, with disagreement over whether the games’ terms made that use sufficiently clear.</p><blockquote>Niantic do know how to make people work for them.<cite>throwaway345511</cite></blockquote>
+<blockquote>It&#x27;s incredibly obvious that Ingress and Pokemon Go were actually training this dataset.<cite>walrus01</cite></blockquote>
+<blockquote>Yes, everyone playing Pokemon Go knew that their data was being used to train models (or they would have if they had read the many disclaimers letting you know this)<cite>novia</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Military applications and dual-use concerns</strong> &mdash; Some commenters objected to mapping technology being used in conflict, while others argued military adoption is difficult to prevent or that allied forces should have access to the capability. The discussion also questioned whether newer autonomous navigation meaningfully changes the threat.</p><blockquote>Citizens unknowingly train technology that will be used to 3D model the place USA is about to bomb (or send their AI killer robot fleet into).<cite>pprotas</cite></blockquote>
+<blockquote>The metaphorical genie is well and truly out of the bottle now and there&#x27;s no viable path to stuffing it back in.<cite>walrus01</cite></blockquote>
+<blockquote>The best we can hope for is that neither side develops such things; that, like chemical weapons since WWI, they are deliberately abstained from.<cite>A_D_E_P_T</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Site experience and vague naming</strong> &mdash; Commenters complained about autoplay, slow loading, and mobile data use, and some found the name Vega too vague to identify the product.</p><blockquote>Clicking &quot;Decline&quot; on the cookie banner was treated as a &quot;user gesture&quot; to start playing audio, which I don&#x27;t appreciate.<cite>AlphaWeaver</cite></blockquote>
+<blockquote>I closed the tab when I saw that it takes ages to load.<cite>zombot</cite></blockquote>
+<blockquote>Is it unreasonable to think the title should be a bit more descriptive?<cite>hex4def6</cite></blockquote></div>
+    </article>
+  </section>
+  <footer class="colophon">
+    <p class="sig">— that's the edition.</p>
+    <p class="meta">Set in Fraunces &amp; Inter · Compiled December 9, 2026</p>
+    <p class="classic-link"><a href="classic.html">Prefer the classic card view? →</a></p>
+  </footer>
+<script>
+(() => {
+  const key = "gtd:read_days:hn:v1";
+  const day = "2026-12-09";
+  let stored = [];
+  try {
+    stored = JSON.parse(localStorage.getItem(key) || "[]");
+    if (!Array.isArray(stored)) stored = [];
+  } catch (e) {}
+  if (!stored.includes(day)) {
+    stored.push(day);
+    stored.sort();
+    localStorage.setItem(key, JSON.stringify(stored));
+  }
+})();
+</script>
+<script src="../../preference.js?v=ba0613b93a" defer></script>
+<script>
+// Simple script to toggle the [+] and [-] labels on the drawers
+document.querySelectorAll('.analysis-drawer').forEach(drawer => {
+  drawer.addEventListener('toggle', () => {
+    const summary = drawer.querySelector('summary');
+    if (drawer.open) {
+      summary.textContent = '[ Analysis − ]';
+    } else {
+      summary.textContent = '[ Analysis + ]';
+    }
+  });
+});
+
+// Share link — native share or copy markdown to clipboard
+(function () {
+  const links = document.querySelectorAll('.share-link');
+  if (!links.length) return;
+
+  const toast = document.createElement('div');
+  toast.className = 'discuss-toast';
+  document.body.appendChild(toast);
+
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2500);
+  }
+
+  function buildMarkdown(link, spread) {
+    const title = link.dataset.shareTitle || '';
+    const url = link.dataset.shareUrl || '';
+    const meta = spread ? spread.querySelector('.story-meta') : null;
+    const lede = spread ? spread.querySelector('.lede') : null;
+    const analysis = spread ? spread.querySelector('.drawer-analysis') : null;
+    let md = '# ' + title + '\n';
+    md += 'Source: ' + url;
+    if (meta) md += ' | ' + meta.textContent.trim();
+    md += '\n';
+    if (lede) md += '\n' + lede.textContent.trim() + '\n';
+    if (analysis) md += '\n## Analysis\n' + analysis.textContent.trim() + '\n';
+    return md;
+  }
+
+  links.forEach((link) => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const spread = link.closest('section.spread');
+      const md = buildMarkdown(link, spread);
+      const text = "I'd like to discuss this with you. Here's a summary:\n\n" + md;
+      const title = 'Discuss: ' + (link.dataset.shareTitle || '');
+      if (navigator.share) {
+        navigator.share({ title: title, text: text }).catch(() => {});
+      } else {
+        navigator.clipboard.writeText(text).then(
+          () => showToast('Copied to clipboard \u2014 paste into your AI chat'),
+          () => showToast('Failed to copy')
+        );
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
