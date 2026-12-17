@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Morning Edition — December 17, 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..900,0..100;1,9..144,300..900,0..100&family=Inter:ital,wght@0,100..900;1,100..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../morning.css?v=2ee5445f2c">
+</head>
+<body id="top" data-gtd-edition="hn" data-gtd-date="2026-12-17">
+  <header class="masthead">
+    <div class="masthead-nav">
+      <a href="../">Hacker News Calendar</a>
+      <span>&nbsp;·&nbsp;</span>
+      <a href="../../2026-12-17/">GitHub Trending &nbsp;·&nbsp; Dec 17</a>
+      <span>&nbsp;·&nbsp;</span>
+      <a href="../../world/2026-12-17/">World News &nbsp;·&nbsp; Dec 17</a>
+      <span>&nbsp;·&nbsp;</span>
+      <a href="classic.html">Classic View</a>
+    </div>
+    <div class="tagline">The Morning Edition</div>
+    <h1 class="frnc">Ten stories, before your coffee.</h1>
+    <div class="issue-line">
+      <span>Vol. I</span>
+      <span>December 17, 2026</span>
+      <span>HN Front Page Digest</span>
+    </div>
+  </header>
+<section class="the-take"><details open><summary>The HN Take</summary><h3 class="take-head">Read-only files</h3><p>Here is a bad property for a read-only file to have:</p><p>CVE-2026-145930, &quot;Dirty Wrap,&quot; is a vulnerability in Linux&#x27;s kernel TLS module that &quot;allows any unprivileged user to escalate privileges to root by overwriting the page cache of any file they can only read.&quot;</p><p>Right. You can only read the file, but you can also overwrite it, which is a somewhat expansive interpretation of reading.</p><p>The bug affects Linux kernels from version 4.20, released in 2018, through version 7.4-rc6, and was confirmed on six major distributions with their default configurations. Distribution kernels outside that range can also be vulnerable if they backported the affected code. The researcher describes the impact as:</p><p>Unprivileged user -&gt; host root</p><p>Container -&gt; host root at most, lateral movement between containers at least</p><p>The bug involves kTLS building records as a ring of memory pieces. Some pieces contain data copied by send(), while others can point directly to pages spliced from readable files. A bookkeeping cursor is supposed to keep the copied data away from the file pages. Under the right conditions, though, the copy wraps around the ring and writes into the first entry, which can be the page cache of the readable file.</p><p>The exploit overwrites the page cache of /bin/su so that the next person to run it gets root privileges. This is deterministic on mainline Linux version 6.5 and later; before that it requires a race that the researcher says can be won in a second. Progress in kernel engineering means that the privilege escalation has become more reliable.</p><p>Fixes shipped for supported stable branches on December 14. Until a fixed kernel is installed, the recommended mitigation is to prevent the TLS module from loading. Merely blacklisting it is not enough, and some cloud distributions load it automatically. The secure configuration is the one where the kernel&#x27;s TLS implementation is not there.</p><h3 class="take-head">Leaving Canada</h3><p>Windscribe, a Canadian VPN provider, is leaving Canada because Canada passed a law that could require VPN providers to know what their customers are doing.</p><p>Windscribe says Bill C-22, the Lawful Access Act, allows the government to order it to retain up to six months of user metadata while forbidding it from telling users about the order. This is inconvenient for a no-logs VPN, whose main response to law enforcement has historically been:</p><p>&quot;We don&#x27;t store this data. We have nothing to hand over to you.&quot;</p><p>Windscribe says it has received 671 requests since the start of 2018 and gave that answer every time. Under the new law, the government could instead order it to start having something to hand over.</p><p>There is a pleasingly literal business logic here. Windscribe&#x27;s product is not just encrypted internet traffic. Its product is the absence of records. Canada has made that inventory illegal to maintain in certain circumstances, by requiring the company to manufacture records and warehouse them secretly. So Windscribe is moving the factory.</p><p>The relevant provisions will not take effect immediately, and Windscribe would first need to receive an order or become subject to new regulations. But it does not intend to wait around to see whether a service designed to conceal online activity attracts government attention. It has selected a new, currently undisclosed jurisdiction where VPN providers cannot be required to log all users.</p><p>&quot;We have to leave Canada in order to protect Canadians,&quot; Windscribe concludes. Globalization is when your Canadian privacy service protects Canadians by becoming non-Canadian.</p><div class="take-sources"><span>Sources</span><ul><li><a href="https://seclists.org/oss-sec/2026/q4/1214" target="_blank" rel="noopener noreferrer">Linux privilege escalation on every kernel from v4.20</a></li><li><a href="https://windscribe.com/blog/windscribe-is-leaving-canada/" target="_blank" rel="noopener noreferrer">Windscribe Is Leaving Canada</a></li></ul></div></details></section>
+  <section id="story-1" class="spread arc-alert-stamp">
+    <div class="stamp">ALERT</div>
+    <div class="numeral">01</div>
+    <div class="body">
+      <div class="kicker">Privacy Desk</div>
+      <h2>Canada’s Bill C-22 Draws a Red Line</h2>
+      <p class="story-meta">news.ycombinator.com &nbsp;·&nbsp; 1728 pts &nbsp;·&nbsp; 669 comments</p>
+      <p class="lede">A proposed surveillance law could compel digital services to retain metadata and secretly enable access without judicial authorization. Privacy advocates see a civil-liberties breach; companies see an exit route.</p>
+      <div class="spread-links"><a class="read-more" href="https://news.ycombinator.com/item?id=50927980" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="Tell HN: Canada just passed privacy-destroying Bill C-22, companies are leaving" data-share-url="https://news.ycombinator.com/item?id=50927980">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>The story discusses claims that Canada’s proposed Bill C-22 would let authorities secretly compel digital-service providers to build surveillance capabilities, collect users’ location and interaction metadata, and retain it for up to six months without judicial authorization. The alleged scope includes messaging services, smartphones, laptops, and smart-home devices, creating significant technical and privacy implications for companies operating in Canada. VPN provider Windscribe said it would not comply and announced plans to leave the country, illustrating the potential business impact on privacy-focused services. The bill’s reported opposition from all other legislative parties and its timing alongside warnings about AI-driven cyberattacks have intensified debate over security, due process, and government access to digital infrastructure.</p>
+          </div>
+          <h4>Reader Reactions</h4>
+<p class="camps-framing">The discussion was largely alarmed about the implications of C-22 for privacy and civil liberties, with many commenters also warning that compelled access could create security risks. Others disputed how broadly the bill applies, while commenters debated public awareness, democratic accountability, and whether similar laws elsewhere limit the value of relocating services or data.</p>
+<div class="camp"><p class="camp-label"><strong>Civil-liberties alarm</strong> &mdash; Commenters viewed the bill as a threat to privacy and individual freedoms, and worried that surveillance powers could be misused or that retained data could eventually be exposed.</p><blockquote>Once you take a right away, only paying in blood usually gets it back<cite>pmarreck</cite></blockquote>
+<blockquote>Any data that is retained will eventually be leaked by future attackers so Canadians should regard everything they choose to share online as public going forward.<cite>JasonFPath10</cite></blockquote>
+<blockquote>What they don&#x27;t think about is the situation in the future where the &quot;bad guys&quot; are in charge and they use the exact same laws and tools to _legally_ hunt down the &quot;good guys&quot; and their associates based on what they did on platform X or can be proven to be at location Y with unwanted person Z.<cite>theshrike79</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Security risks and limits of surveillance</strong> &mdash; Commenters argued that mandated access could create vulnerabilities, while people with harmful intent may adapt by switching to other tools.</p><blockquote>Salt Typhoon got into AT&amp;T and Verizon through the CALEA wiretap systems the law made them build, so mandated access is an attack surface.<cite>cobychapple</cite></blockquote>
+<blockquote>security is not a given, it is hard and very expensive.<cite>AJ007</cite></blockquote>
+<blockquote>So the criminals and sex offenders that the legislation is supposedly worried about will just build their own encrypted tech and continue as normal.<cite>marcus_holmes</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Dispute over the bill’s scope</strong> &mdash; Some commenters challenged claims that C-22 requires universal surveillance or backdoors, while others emphasized that its precise effects may depend on legal interpretation and court rulings.</p><blockquote>I&#x27;ve read the overview of the bill and as far as I can tell, it&#x27;s about the issuing of warrants, nothing to do with blanket spying by the government.<cite>pythonRon</cite></blockquote>
+<blockquote>There are no requirements to install backdoors anywhere in c-22.<cite>hluska</cite></blockquote>
+<blockquote>Not until we see what the courts think of it<cite>singpolyma3</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Public attention and democratic accountability</strong> &mdash; Commenters debated whether the bill received adequate scrutiny and urged public engagement, electoral pressure, or changes to how political decisions are made.</p><blockquote>Biggest take away: Follow what your government is doing, and raise alarms early.<cite>yegor</cite></blockquote>
+<blockquote>The better solution is: never, ever, ever again vote for authoritarians who devise and implement anti-democratic laws like this.<cite>Gareth321</cite></blockquote>
+<blockquote>Kinda weird that we still need “representatives” in the era of millisecond connectivity, the whole representative thing made sense before the dial up phones, I think right now people should directly vote on whatever bill that directly impact their daily lives.<cite>tamimio</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Global drift and limits of relocation</strong> &mdash; Commenters noted that comparable laws or proposals exist in other countries and questioned whether leaving Canada or moving services elsewhere would provide lasting protection.</p><blockquote>In Australia we feel like the Western world&#x27;s testing ground for stuff like this.<cite>jascination</cite></blockquote>
+<blockquote>This is quite interesting because it seems to be happening everywhere. Canada, the US, Europe, etc. so how does leaving help?<cite>figassis</cite></blockquote>
+<blockquote>Similar legislation already exists in: UK: The Investigatory Powers Act 2016 (IPA) AUS: The Assistance and Access Act 2018 US: already has CALEA of 1994 --- yes that far back it goes.<cite>asdfsa32</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Security rationale and surveillance double standards</strong> &mdash; A smaller group questioned whether government access is uniquely objectionable when corporations also collect extensive data, or noted that the debate can involve concerns beyond technical security.</p><blockquote>What&#x27;s bad from the goose is bad from the gander.<cite>GolfPopper</cite></blockquote>
+<blockquote>They already track that information.<cite>lanfeust6</cite></blockquote>
+<blockquote>For access by security services? What&#x27;s the big deal? The problem with privacy is from ppl and organizations that are competing with us in the marketplace.<cite>riazrizvi</cite></blockquote></div>
+          <p class="drawer-footer"><a href="#dossier-1">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+    </div>
+  </section>
+  <section id="story-2" class="spread arc-obituary">
+    <div class="obit-frame">
+      <div class="ornament">†</div>
+      <div class="kicker">Archive Watch</div>
+      <h2>Anna’s Archive Faces Its Final Chapter</h2>
+      <p class="story-meta">annas-archive.gl &nbsp;·&nbsp; 3368 pts &nbsp;·&nbsp; 814 comments</p>
+      <p class="lede">An apparent enforcement action has locked the volunteer team out of the infrastructure behind a vast digital library. Backups, authenticated announcements, and preservation funds now carry the project’s legacy forward.</p>
+      <div class="spread-links"><a class="read-more" href="https://annas-archive.gl/" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="The end of Anna&#x27;s Archive" data-share-url="https://annas-archive.gl/">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>Anna’s Archive says an apparent enforcement action has locked its volunteer team out of the servers and data supporting the large digital-library project, potentially ending its operations. Most of the data is reportedly backed up by volunteers and a few companies, and the remaining funds will be directed toward long-term preservation, though donations cannot generally be refunded. The team has published a PGP public key and a chain of official domains for authenticating future announcements, warning that unauthorized hosts should not use the project’s name. The story matters because it highlights both the legal and infrastructure vulnerabilities of large shadow-library preservation efforts and the importance of distributed backups and verifiable communications.</p>
+          </div>
+          <h4>Reader Reactions</h4>
+<p class="camps-framing">The discussion was largely sympathetic to Anna’s Archive as a source of books, research, and cultural material that many readers could not otherwise access. Commenters disagreed over whether copyright enforcement protects creators or restricts access, with many criticizing the contrast between enforcement against shadow libraries and the use of copyrighted material by AI companies. Others focused on whether copies would survive, how archives might be made more resilient, and whether the shutdown announcement explained what had happened.</p>
+<div class="camp"><p class="camp-label"><strong>Access and preservation as a public good</strong> &mdash; Many commenters described the archive’s loss as a setback for education, research, and cultural preservation, especially for people without money, local libraries, or academic subscriptions. Some shared personal accounts of relying on it.</p><blockquote>Shadow libraries helped level the playing field and, in part, enabled me to move somewhere I could both buy and afford those books.<cite>alefnula</cite></blockquote>
+<blockquote>How are we going to access studies or other information that belongs to us as a species now? Literally losing the Library of Alexandria again.<cite>Yokolos</cite></blockquote>
+<blockquote>I won’t be able to finish my PhD dissertation without this. I have no other sources; I’m living in a dump that has no access to subscriptions or libraries.<cite>Employee6645</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Reform or abolish copyright</strong> &mdash; These commenters argued that copyright rules should be shortened, changed, or abolished, particularly to make academic and cultural material more accessible. Some emphasized legal reforms such as expanding fair use; others questioned copyright’s broader role in cultural development.</p><blockquote>Copyright primacy must end.<cite>Telaneo</cite></blockquote>
+<blockquote>So when are we having the conversation of reducing copyright terms?<cite>serbuvlad</cite></blockquote>
+<blockquote>The hard part isn&#x27;t figuring out how to fix this: we just redefine fair use to allow full legal sharing of academic work.<cite>hungryhobbit</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Copyright and legal process matter</strong> &mdash; A smaller group defended copyright protections or the legitimacy of enforcing court orders, even where they acknowledged disagreements about particular laws. Some stressed that creators and software workers depend on legal protections; others centered procedural legitimacy.</p><blockquote>I posit that it&#x27;s irrelevant, a court should aim towards enforcing its rulings as a matter of principle, and two wrongs don&#x27;t make a right, a failure in a ruling and a failure in an enforcement is not good news.<cite>TZubiri</cite></blockquote>
+<blockquote>That&#x27;s an odd take for this forum, considering that most of us earn a meaningful income thanks to the fact that we can legally protect the software we produce for our employers.<cite>otterley</cite></blockquote>
+<blockquote>You cannot laud Anna&#x27;s archive for how it liberates access to written sources and at the same time lament the use of copyrighted material in the training of LLMs.<cite>kleiba2</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Selective enforcement and AI double standards</strong> &mdash; Many commenters objected that shadow libraries face enforcement while AI companies have reportedly used copyrighted books for commercial training. A few went further and speculated, without evidence, that AI firms or their allies might have wanted the archive shut.</p><blockquote>So.... it&#x27;s ok for Anthropic and OpenAI to download all the books and train their closed for-profit AI models, but it&#x27;s not ok for anyone else to have access to the same books for whatever reason they need?<cite>aestetix</cite></blockquote>
+<blockquote>All these companies stole everyone’s work to train their AI, and now they’re locking everyone else out so no one else can reap the same benefits.<cite>gokuljs</cite></blockquote>
+<blockquote>Th big AI model companies trained on their data and then got their buddies in the government to shut it down to reduce conpetition.<cite>DaveChurchill</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Copies, practical limits, and more resilient archives</strong> &mdash; Commenters discussed whether backups, torrents, and personal collections could preserve the data, while others proposed distributed systems to reduce reliance on a single operator. Some cautioned that storage, bandwidth, electricity, and hosting costs make large-scale preservation difficult.</p><blockquote>I&#x27;m glad I did it now that it&#x27;s gone but copies of the data still exist and are being seeded.<cite>davem8</cite></blockquote>
+<blockquote>We really need a more resilient system. An index that just points to hashes, and IPFS/WebTorrent for getting the files from wherever it is.<cite>yoavm</cite></blockquote>
+<blockquote>Mirroring a shadow library is becoming an increasingly difficult task between current storage prices and the near-complete inability to host anything on the public internet without getting immediately DDoS&#x27;d by thousands of scrapers tunneled through residential proxies; maintaining one even more so, as the amount of AI-generated media published every day keeps growing exponentially and taking up valuable space.<cite>spicyjpeg</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Verify the announcement and explain what happened</strong> &mdash; Some commenters questioned the shutdown report’s authentication and details, including which authority acted, how the team lost access, and whether the released source code was genuine. Others argued that a project with many stakeholders owed them a fuller account.</p><blockquote>why do we take this at face value when the message isn&#x27;t signed?<cite>saligne</cite></blockquote>
+<blockquote>Is there any indication of which law-enforcement entity did this?<cite>SilentM68</cite></blockquote>
+<blockquote>I wonder why they don&#x27;t tell the actual story.<cite>mmooss</cite></blockquote></div>
+          <p class="drawer-footer"><a href="#dossier-2">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+    </div>
+  </section>
+  <section id="story-3" class="spread arc-midnight">
+    <div class="numeral">03</div>
+    <div class="body">
+      <div class="kicker">// Model Policy</div>
+      <h2>When a Hardware Question Trips the Safeguards</h2>
+      <p class="story-meta">news.ycombinator.com &nbsp;·&nbsp; 161 pts &nbsp;·&nbsp; 74 comments</p>
+      <p class="lede">A request about pairing Huawei accelerators for local inference was classified as frontier AI and redirected. The quiet failure is one of scope: ordinary systems research becomes inaccessible when classification outruns context.</p>
+      <div class="spread-links"><a class="read-more" href="https://news.ycombinator.com/item?id=50933107" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="Opus5.5 safeguards trigger when asking about Huawei GPU and local models" data-share-url="https://news.ycombinator.com/item?id=50933107">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>The story describes an AI assistant flagging a user’s request for practical information about combining two Huawei Atlas 300i accelerators to run local models, reportedly categorizing it as “Frontier AI” and redirecting it to Opus 5.5. The user was seeking details on Linux drivers, required hardware, achievable performance, and whether the newer Atlas 350 was relevant. The technical context is Huawei’s specialized AI hardware as a potential alternative for high-memory inference, with the proposed setup offering roughly 192 GB of VRAM. It is notable because the safeguard appears to restrict or reroute a benign hardware-and-software research question, raising questions about how AI systems classify dual-use topics and affect access to technical guidance.</p>
+          </div>
+          <h4>Reader Reactions</h4>
+<p class="camps-framing">The discussion was largely critical of the safeguard, with commenters connecting it to wider refusals, possible interference with technical work, and declining trust in hosted AI providers. They disagreed about whether the behavior reflected protection of frontier-model business interests, legitimate safety or export-control rules, inconsistent classification, or ordinary model limitations. Responses ranged from switching providers or using local models to accepting provider-specific limits as part of a service.</p>
+<div class="camp"><p class="camp-label"><strong>Cancel, switch, or avoid lock-in</strong> &mdash; Some commenters treated the incident as a reason to leave hosted services or avoid long commitments, favoring monthly subscriptions, pay-as-you-go access, cheaper alternatives, or local models.</p><blockquote>I won&#x27;t be renewing Claude for this reason.<cite>Luke2642</cite></blockquote>
+<blockquote>There&#x27;s too much change, too fast, to commit even to a quarterly subscription...<cite>piva00</cite></blockquote>
+<blockquote>The subscription lock in is ridiculous<cite>thatsabadlook</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Suspected competitive restriction or sabotage</strong> &mdash; Some commenters suspected the restriction was intended to protect frontier-model providers from local or competing AI, or described broader concerns about companies controlling users’ access to technical knowledge. These claims were presented as suspicions rather than established explanations.</p><blockquote>Clearly it could be more accurate though, but they really don&#x27;t want you to use their own products to compete with them.<cite>iagiagiag</cite></blockquote>
+<blockquote>Moreover, apparently, they have some sort of a flag for your account - many prompts which get the &quot;frontier_llm&quot; downgrade on his account work for me.<cite>pshirshov</cite></blockquote>
+<blockquote>Of course they are sabotaging work.<cite>mrdevlar</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Reports of refusals beyond this request</strong> &mdash; Commenters described refusals or obstructive behavior involving authentication, reverse engineering, security work, scripts, and other technical tasks. These reports contributed to distrust but do not establish why the systems behaved that way.</p><blockquote>It won&#x27;t touch anything related to web authentication, at most it lets me login in its browser.<cite>margarin</cite></blockquote>
+<blockquote>This week, Opus 5.5 started refusing to generate such scripts.<cite>dotdi</cite></blockquote>
+<blockquote>Today Astra refused to continue some work apparently because it found a security issue in the code that it itself just wrote.<cite>loglog</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Inconsistent triggers and alternative explanations</strong> &mdash; Some commenters reported that similar prompts produced different results, or that small changes altered the outcome. They raised possible explanations including account history, region, prompt wording, export controls, or model unreliability.</p><blockquote>Changed slightly and it worked.<cite>kingforaday</cite></blockquote>
+<blockquote>Could it be linked to the region you are or (if not in incognito) your account history or memories Claude has ?<cite>flinth_</cite></blockquote>
+<blockquote>I tried the prompt verbatim on opus 5.5 and seemed to answer fine for me<cite>maxitext</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Accept restrictions or use multiple providers</strong> &mdash; Some commenters saw provider-specific limits as manageable by choosing different tools for different tasks or accepting that a service may refuse certain requests. Others framed restrictions as a matter of commercial choice.</p><blockquote>I use different tools for different tasks.<cite>rustyhancock</cite></blockquote>
+<blockquote>and I&#x27;m glad for these safeguards. they suck, don&#x27;t get me wrong.<cite>EOBD</cite></blockquote>
+<blockquote>The company is not required to answer any question you ask them.<cite>amelius</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Local models, autonomy, and political concern</strong> &mdash; Commenters connected hosted-AI restrictions to self-censorship and concentrated control, and argued that open-weight or local models preserve user choice. Some situated these concerns in broader political or geopolitical debates.</p><blockquote>Isn’t it sad that one has to self-censor?<cite>McDyver</cite></blockquote>
+<blockquote>Guardrails turns out to be for the users, not the “rogue agents”.<cite>ozgung</cite></blockquote>
+<blockquote>It&#x27;s all the more reason why open weight models are so incredibly important in this moment in history.<cite>mrdevlar</cite></blockquote></div>
+          <p class="drawer-footer"><a href="#dossier-3">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+    </div>
+  </section>
+  <section id="story-4" class="spread arc-editorial-pullquote">
+    <div class="left">
+      <div class="numeral">04</div>
+      <div class="kicker">User Freedom</div>
+      <h2>The Phone You Bought Should Be Yours</h2>
+      <p class="story-meta">ownyourphone.org &nbsp;·&nbsp; 1344 pts &nbsp;·&nbsp; 357 comments</p>
+      <div class="spread-links"><a class="read-more" href="https://www.ownyourphone.org/" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="Own Your Phone" data-share-url="https://www.ownyourphone.org/">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>“Own Your Phone” is an advocacy initiative seeking EU legislation requiring manufacturers to support unconditional bootloader unlocking and relocking with user-controlled keys, allowing alternative operating systems and custom ROMs without warranty penalties. It argues that locked bootloaders and hardware-attestation systems such as Google Play Integrity increasingly let manufacturers and service providers exclude modified devices from banking, government-ID, and payment applications. The campaign links software freedom to consumer ownership, right-to-repair, competition, digital sovereignty, and reduced electronic waste by extending the useful life of phones abandoned by vendors. It is preparing a European Citizens’ Initiative that would need formal registration and one million verified signatures before potentially prompting consideration of binding legislation.</p>
+          </div>
+          <h4>Reader Reactions</h4>
+<p class="camps-framing">Commenters were broadly sympathetic to greater control over hardware they had bought, especially when device checks can block access to everyday services. The main disagreement was whether closed-device attestation is a necessary security safeguard or a tool for excluding alternative systems, and whether protecting the right to install another operating system should also require services to support it. Commenters also debated the practical limits of open mobile ecosystems and whether regulation or building alternatives is more likely to bring change.</p>
+<div class="camp"><p class="camp-label"><strong>Ownership and user control</strong> &mdash; Supporters saw the initiative as a way to preserve consumer choice, keep devices useful, and give people more control over hardware and software they own.</p><blockquote>The end user should have equal or more control over code execution post-sale than the manufacturer, never less<cite>EMIRELADERO</cite></blockquote>
+<blockquote>Given this aluminium rectangle cost me £2,400… I’d certainly like a bit more control over how I use it.<cite>whh</cite></blockquote>
+<blockquote>In that regard, they decided that their business case requires apparently much more &quot;security&quot; than my banks and any other banks apps I have every interacted with, effectively locking me out of communication with them.<cite>proctitle</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Protect the right to install, not a duty to support</strong> &mdash; Many supporters distinguished between requiring manufacturers or developers to make alternative systems work and preventing them from blocking users who want to try those systems.</p><blockquote>It&#x27;s asking for a prohibition on actively blocking such operating systems.<cite>Zak</cite></blockquote>
+<blockquote>The manufacturer does NOT have to make sure it works well, but they should NOT be allowed to prevent me from trying.<cite>palata</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Attestation and restrictions as security safeguards</strong> &mdash; Some commenters argued that banks and other services have valid security and liability concerns, and should be able to limit access from devices they cannot trust.</p><blockquote>The vast, vast majority of these services are anti-fraud.<cite>legitster</cite></blockquote>
+<blockquote>Attestation is too important of a security feature to legislate away.<cite>charcircuit</cite></blockquote>
+<blockquote>For the purposes of banking, I&#x27;m not sure I want to &#x27;own my phone&#x27;, if it comes at the cost that attestation becomes less secure.<cite>torginus</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Attestation as lock-in, not meaningful protection</strong> &mdash; Other commenters argued that manufacturer-approved attestation can exclude alternative operating systems without reliably stopping sophisticated attackers. They favored ways to establish device security without requiring a vendor-approved OS.</p><blockquote>Without regulatory pressure separating &quot;device has intact hardware security&quot; from &quot;device runs the default vendor duopoly OS,&quot; unlocked bootloaders end up useless for anyone who only carries one daily phone.<cite>jsieg</cite></blockquote>
+<blockquote>Attestation of end-user devices is an unconscionable lock-in mechanism.<cite>Zak</cite></blockquote>
+<blockquote>Remote attestation of hard- and software as a deceptive proxy for safety and security really needs to die a fiery death, and soon.<cite>c0l0</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>The mobile ecosystem is the hard part</strong> &mdash; Commenters noted that unlocking a bootloader does not guarantee a usable phone: apps may rely on Google services, manufacturers may withhold necessary support, and alternative systems may lack broad compatibility or trust signals.</p><blockquote>If nobody uses custom ROM&#x27;s, there&#x27;s no need to support them, and if nobody supports them, nobody will use custom ROM&#x27;s.<cite>beloch</cite></blockquote>
+<blockquote>The other &quot;millions&quot; are locked inside the Google ecosystem and might as well not exist.<cite>dingaling</cite></blockquote>
+<blockquote>Free Android (the AOSP) is the right Linux foundation for mobile devices, already exists, works, and has millions of high quality apps.<cite>drnick1</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Disagreement over the campaign and how to bring change</strong> &mdash; Some commenters questioned the campaign&#x27;s analogies or doubted that regulation would be effective; others argued that regulation can constrain platform power. These reactions reflected different views of both the problem and the most promising remedy.</p><blockquote>However, this very example is drawing a situation that imho no longer exists.<cite>mcnesium</cite></blockquote>
+<blockquote>We have already seen that big companies can do whatever they want, from ignoring law and just paying sanctions to malicious compliance.<cite>gonzalohm</cite></blockquote>
+<blockquote>Regulation absolutely is the answer, just look at how we were able to get usb c on iphone.<cite>hashmap</cite></blockquote></div>
+          <p class="drawer-footer"><a href="#dossier-4">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+    </div>
+    <blockquote class="pullquote">A locked device is rented ownership with a purchase receipt.</blockquote>
+  </section>
+  <section id="story-5" class="spread arc-stat-hero">
+    <div class="numeral">2027</div>
+    <div class="kicker">N<sup>o</sup> 05 · Number Theory</div>
+    <h2>2027 Makes Its Prime-Time Case</h2>
+    <p class="story-meta">community.wolfram.com &nbsp;·&nbsp; 136 pts &nbsp;·&nbsp; 27 comments</p>
+    <p class="lede">The coming calendar year becomes a compact playground for computational number theory. A Wolfram Language notebook turns its prime-related properties into something readers can inspect, reproduce, and extend.</p>
+    <div class="spread-links"><a class="read-more" href="https://community.wolfram.com/t/2027-is-prime-year/28811" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="2027 is prime year" data-share-url="https://community.wolfram.com/t/2027-is-prime-year/28811">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>The Wolfram Community post explores 2027 as a “prime year,” using Wolfram Language calculations and visualizations to examine the number’s prime-related mathematical properties. It appears to accompany a downloadable Mathematica notebook, allowing readers to reproduce or extend the analysis. The technical context is computational number theory and data exploration rather than a commercial product or business development. Its importance is primarily educational, offering an accessible example of how symbolic and numerical tools can investigate an interesting calendar-year number.</p>
+          </div>
+          <h4>Reader Reactions</h4>
+<p class="camps-framing">The comments mix appreciation of 2027’s number properties with comparisons to 2025 and questions about how much significance to assign to any calendar year. Some commenters connect the properties to math teaching, while others branch into calendar conventions and the pleasure of exploring mathematics in the AI era.</p>
+<div class="camp"><p class="camp-label"><strong>2027’s mathematical properties</strong> &mdash; Commenters add properties of 2027 and present it as an interesting prime, extending the post’s mathematical focus.</p><blockquote>2027 has a few nice properties of its own:<cite>alimoudineidris</cite></blockquote>
+<blockquote>2027 is a notable prime. Not many people know that.<cite>andrewshadura</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>2025 was the standout</strong> &mdash; A commenter argues that 2025 had an unusually rich collection of properties, while a reply wishes that significance had been highlighted at the time.</p><blockquote>I don&#x27;t think any year can top 2025.<cite>tristanj</cite></blockquote>
+<blockquote>Why did you not say this at the beginning of 2025 so I could have made sure to live it better.<cite>prmph</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Some properties are general, not year-specific</strong> &mdash; A mathematical correction points out that the sum of the first n cubes equals the square of the sum of the first n positive integers, so the two cited 2025 properties are linked by a general identity.</p><blockquote>I meant sum i from 1 to n of i^3 is always equal to (sum i from 1 to n of i)^2 because ((n+1)n/2 - n(n-1)/2)^2 is n^3<cite>yread</cite></blockquote>
+<blockquote>They’re … all equal. That’s the point.<cite>jagged-chisel</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Every year can be made interesting</strong> &mdash; Commenters question whether a calendar year’s number properties make it uniquely special, noting that numbers can be explored independently of the calendar.</p><blockquote>Every year number has interesting properties<cite>lisnake</cite></blockquote>
+<blockquote>Hmm, I wonder when the first un-interesting year will be...<cite>D_Alex</cite></blockquote>
+<blockquote>On the other hand exploring interesting property of whole number don&#x27;t need any calendar to enjoy them.<cite>psychoslave</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Useful for math education</strong> &mdash; Some commenters see year-number properties as useful material for contest problems or for teaching mathematical ideas.</p><blockquote>I teach a class on contest/olympiad mathematics, and its common for North American math contests to somehow incorporate the current year into number theory problems.<cite>apetresc</cite></blockquote>
+<blockquote>This should be required reading for anyone doing competitive mathematics (Olympiads etc).<cite>dmurray</cite></blockquote>
+<blockquote>If you have kids, I made this game to help teach them the concept of prime numbers and their facts (using prime factorization): https://prime-factor-balloons.replit.app/ (I&#x27;d say as long as they are familiar with basic division, which could happen from age 6 - 8 or so).<cite>Ozzie_osman</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Enjoying the slow path in an AI era</strong> &mdash; One commenter reflects that AI may make it easier to explore mathematics, while emphasizing the pleasure of working through it step by step.</p><blockquote>In the AI era, I am imagining a vast gorgeous mountain that&#x27;s been uncovered by AI, and you can parachute anywhere, but there&#x27;s still joy in doing that slow trek along a trail, easy or arduous.<cite>ChaitanyaSai</cite></blockquote></div>
+          <p class="drawer-footer"><a href="#dossier-5">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="story-6" class="spread arc-caution-tape">
+    <div class="tag">SECURITY ADVISORY</div>
+    <div class="numeral">06</div>
+    <div class="kicker">CVE Watch</div>
+    <h2>Dirty Wrap Can Turn Linux Users Root</h2>
+    <p class="story-meta">seclists.org &nbsp;·&nbsp; 465 pts &nbsp;·&nbsp; 173 comments</p>
+    <p class="lede">A kTLS flaw reaches Linux kernels from 4.20 through 7.4-rc6 and can let an unprivileged user alter the page cache of a readable file. Patch promptly; until then, prevent the tls module from loading.</p>
+    <div class="spread-links"><a class="read-more" href="https://seclists.org/oss-sec/2026/q4/1214" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="Linux privilege escalation on every kernel from v4.20" data-share-url="https://seclists.org/oss-sec/2026/q4/1214">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>“Dirty Wrap” (CVE-2026-145930) is a Linux kernel vulnerability in kTLS affecting versions from 4.20 through 7.4-rc6, including some distribution kernels with backported code. It lets an unprivileged user exploit incorrect ring-buffer cursor handling to overwrite the page cache of a readable file, potentially modifying `/bin/su` and escalating to root; certain cloud configurations also expose the issue to containers. The flaw was confirmed on six major distributions, with stable-kernel fixes released on December 14, 2026. Administrators should install the applicable patched kernel promptly and, until then, prevent the `tls` module from loading, since simply blacklisting it may not be sufficient.</p>
+          </div>
+          <h4>Reader Reactions</h4>
+<p class="camps-framing">The discussion moved between explaining how a kernel flaw could cross container boundaries and debating the security, performance, and maintenance tradeoffs of Linux’s architecture. Commenters also considered safer languages, kernel networking, and practical steps such as patching or disabling unneeded features.</p>
+<div class="camp"><p class="camp-label"><strong>How the exploit crosses container boundaries</strong> &mdash; Commenters explained that containers share the host kernel and page cache, which can let an exploit affect files or executable data beyond the container’s visible filesystem.</p><blockquote>The big problem with containers is that they share a kernel. In this case and in many recent (container escape) cases this means it also shares the page cache.<cite>eyberg</cite></blockquote>
+<blockquote>I don&#x27;t know what the author did, but the exploit is functionally similar to copyfail.<cite>botanicalfriend</cite></blockquote>
+<blockquote>The exploit needs only unprivileged socket, pipe and splice calls, all allowed by Docker&#x27;s default seccomp profile.<cite>barkingcat</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Favor smaller kernels and stronger isolation</strong> &mdash; Some commenters argued that moving drivers and services out of privileged kernel space could limit the impact of bugs, and pointed to microkernels and alternative systems as examples.</p><blockquote>You want as much separation between functional elements as you can get and every part should distrust every other part.<cite>jacquesm</cite></blockquote>
+<blockquote>The L4 microkernel showed that they can be fast, and seL4 that they can be secure. It&#x27;s past time to revisit some architectural decisions.<cite>rhelmer</cite></blockquote>
+<blockquote>Microkernels have been the way in many embedded deployments for decades, regardless of Linus opinion.<cite>pjmlp</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Defend the tradeoffs of monolithic kernels</strong> &mdash; Others emphasized the costs of alternative architectures, including performance, interface complexity, and the difficulty of updating tightly coupled user-space services or maintaining stable driver interfaces.</p><blockquote>Linus knew full well that security wasn&#x27;t as good, his argument was that: it can be made good enough, it is simpler, and the performance compromise of a micro kernel is simply unacceptable.<cite>gertop</cite></blockquote>
+<blockquote>I&#x27;ve seen many a client and server implementation that were deeply coupled and you can&#x27;t update one without the other.<cite>jmyeet</cite></blockquote>
+<blockquote>Having a stable driver interface has the disadvantage that it forever restricts the kernel from improving its internal architecture.<cite>samus</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Debate where networking and TLS belong</strong> &mdash; Commenters questioned whether network and TLS code needs kernel privileges, while others defended kernel TLS and shared networking facilities as ways to reduce copies and context switches.</p><blockquote>There is no meaningful performance advantage to doing so in privileged mode unless you have designed it badly or your kernel is designed badly.<cite>Veserv</cite></blockquote>
+<blockquote>The only reason that this TLS functionality exists in Linux is for performance reasons, moving it out would defeat the purpose.<cite>WatchDog</cite></blockquote>
+<blockquote>For bulk serving files over https, if you mostly use sendfile and kTLS, you get the vast majority of the perf without having to do much that feels esoteric.<cite>toast0</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Rust can help but is not a cure-all</strong> &mdash; The Rust discussion recognized the value of memory safety while noting that logic errors and difficult invariants may remain, especially when unsafe code is needed.</p><blockquote>Representing all the invariants in safe Rust would probably prove difficult (assuming there even are enough type system features to represent it), so it would&#x27;ve likely used `unsafe` (or weaker invariants) and be prone to the same issue still.<cite>jaen</cite></blockquote>
+<blockquote>Rust is not a panacea.<cite>stackghost</cite></blockquote>
+<blockquote>This is a perfection fallacy by the way. Something doesn&#x27;t have to be a panacea to be better.<cite>resistings-gend</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Patch promptly and manage kernel exposure</strong> &mdash; Practical advice ranged from installing fixed kernels to limiting enabled modules. Commenters also cautioned that disabling TLS can interfere with network hardware or bonding, and that custom kernels carry maintenance costs.</p><blockquote>I just did apt-get upgrade immediately right after I saw this.<cite>m00dy</cite></blockquote>
+<blockquote>The real solution here is still to patch the kernel.<cite>hizlikovboy27</cite></blockquote>
+<blockquote>Anything custom is introducing your own misconfiguration risks however.<cite>ehnto</cite></blockquote></div>
+          <p class="drawer-footer"><a href="#dossier-6">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="story-7" class="spread arc-notebook">
+    <div class="numeral">07</div>
+    <div class="kicker">Privacy Practice</div>
+    <h2>Windscribe Packs Its No-Logs Promise</h2>
+    <p class="story-meta">windscribe.com &nbsp;·&nbsp; 504 pts &nbsp;·&nbsp; 94 comments</p>
+    <p class="lede">Windscribe is moving its headquarters outside Canada, citing proposed metadata-retention powers that could undermine its privacy model. The company says users should notice little beyond the address on the letterhead.</p>
+    <div class="spread-links"><a class="read-more" href="https://windscribe.com/blog/windscribe-is-leaving-canada/" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="Windscribe Is Leaving Canada" data-share-url="https://windscribe.com/blog/windscribe-is-leaving-canada/">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>Windscribe says it will relocate its headquarters outside Canada in response to Bill C-22, which it claims could let the government require VPN providers to retain up to six months of user metadata and prohibit them from disclosing that collection. The company says it has operated a no-logs service for nearly 11 years and has received 671 law-enforcement requests since 2018 without having data to provide. Although the law’s relevant provisions are not yet active and would require an order or regulation, Windscribe says moving is necessary to preserve its privacy model. It expects the transition to have little practical effect on users, who should retain the same service and no-logs policy.</p>
+          </div>
+          <h4>Reader Reactions</h4>
+<p class="camps-framing">The discussion was dominated by concerns that expanded surveillance powers could weaken privacy and civil liberties. Commenters disagreed about whether Bill C-22 compels metadata collection or reaches encrypted content, and whether relocating a company would shield it from Canadian law. Other exchanges considered possible drivers of surveillance, trust in commercial VPNs, political and constitutional protections, and restrictions on minors’ social-media use.</p>
+<div class="camp"><p class="camp-label"><strong>Civil-liberties opposition</strong> &mdash; Commenters objected to broad data collection and surveillance powers, particularly where they saw insufficient judicial oversight or a risk of weakening privacy protections.</p><blockquote>These new laws (a) don&#x27;t require a court order, and (b) do require the mass collection of data on literally everyone, just in case the government may later want it. This is dystopian.<cite>bradley13</cite></blockquote>
+<blockquote>It is not the public&#x27;s job to ensure the government can investigate them freely.<cite>_heimdall</cite></blockquote>
+<blockquote>Forget the fact that the law itself is just backwards and the government should be penalizing companies for taking more data than they need, with hacks and data breaches at an all time high, there couldn’t be a worse time in history to implement this.<cite>cush</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Explanations and political framing</strong> &mdash; Commenters offered possible technological, geopolitical, and political explanations for new surveillance initiatives, while debating how well constitutional protections constrain government power and whether authoritarianism is tied to a particular political camp.</p><blockquote>Technology and capabilities have changed.<cite>nkrisc</cite></blockquote>
+<blockquote>Modern encryption and internet technologies started blinding them. Surveillance was and is always an essential capability they want to have.<cite>bayindirh</cite></blockquote>
+<blockquote>Do you think authoritarianism has a political color?<cite>rawsyn</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Disagreement over what C-22 authorizes</strong> &mdash; Commenters debated whether the bill compels metadata retention or broader infrastructure changes, and how its limits on compelled decryption apply to end-to-end-encrypted information.</p><blockquote>This bill does not give warrantless access to private content.<cite>Barrin92</cite></blockquote>
+<blockquote>It&#x27;s written out pretty plainly that no, they can&#x27;t force decryption if the system is E2E.<cite>gremlinunderway</cite></blockquote>
+<blockquote>The more pressing issue is metadata, which Windscribe doesn&#x27;t track, but C-22 allows whichever party is in power to compel them to build whatever infrastructure the govt thinks is necessary in order to start tracking metadata.<cite>bloppe</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Leaving Canada and the limits of relocation</strong> &mdash; Some commenters welcomed companies leaving as a way to resist government policy; others questioned whether such moves would happen or whether relocation is enough if a company continues serving local customers.</p><blockquote>The only thing that will make these governments come to their senses, start listening to the people and stop their idiocy is for companies to leave those countries and cease operating there.<cite>bashwizard</cite></blockquote>
+<blockquote>They will eventually have to stop doing business in Canada entirely if they want to stop complying with Canadian law, stupid as it may be in this instance.<cite>shrinks99</cite></blockquote>
+<blockquote>It remains to be seen how many actually do so.<cite>walrus01</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Trusting Windscribe versus other VPN setups</strong> &mdash; Commenters questioned commercial VPN apps and services, suggesting self-hosting or alternative connection methods, while others defended Windscribe’s transparency and reliability.</p><blockquote>Mullvad lets you use stock WireGuard to connect to their servers. That’s always been the killer feature for me - no dodgy app to install at all.<cite>bspammer</cite></blockquote>
+<blockquote>Your own hosted VPN (it will be cheap as well, really very cheap) if safety and privacy is the concern – not anonymity.<cite>crossroadsguy</cite></blockquote>
+<blockquote>They are and have always been frank and open about their operations and beliefs.<cite>Izmaki</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Support for restricting minors’ social-media access</strong> &mdash; A smaller exchange supported age-based restrictions on social-media use because of perceived harms to young people, while also raising concerns about identity checks and questioning whether restrictions reduce use.</p><blockquote>The harms justify the cost, hopefully everywhere is soon following Australia&#x27;s lead<cite>willsmith72</cite></blockquote>
+<blockquote>There was a study not too long ago proving that the ban in Australia was useless and social media usage among the targeted age groups has barely moved.<cite>markgavalda</cite></blockquote>
+<blockquote>but no thanks on uploading ids/identifying one&#x27;s self. they can&#x27;t be trusted with that data.<cite>mrinf1nity</cite></blockquote></div>
+          <p class="drawer-footer"><a href="#dossier-7">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="story-8" class="spread arc-pastel-playful">
+    <div class="alpha-grid"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span><span>H</span><span>I</span><span>J</span><span>K</span><span>L</span><span>M</span></div>
+    <div class="alpha-grid" style="top: auto; bottom: 0;"><span>N</span><span>O</span><span>P</span><span>Q</span><span>R</span><span>S</span><span>T</span><span>U</span><span>V</span><span>W</span><span>X</span><span>Y</span><span>Z</span></div>
+    <div class="numeral">08</div>
+    <div class="kicker">Design Notes</div>
+    <h2>Evangelion Turns Type Into Atmosphere</h2>
+    <p class="story-meta">fontsinuse.com &nbsp;·&nbsp; 93 pts &nbsp;·&nbsp; 14 comments</p>
+    <p class="lede">Compressed title cards, Matisse Mincho, and abruptly flashing interfaces made typography part of Evangelion’s emotional machinery. Production constraints became a visual language—and eventually a franchise signature.</p>
+    <div class="spread-links"><a class="read-more" href="https://fontsinuse.com/uses/28760/neon-genesis-evangelion" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="Typography of Neon Genesis Evangelion (2019)" data-share-url="https://fontsinuse.com/uses/28760/neon-genesis-evangelion">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>The article examines how *Neon Genesis Evangelion* made typography central to its visual identity and storytelling, especially through Fontworks’ high-contrast Mincho typeface Matisse EB, mechanically compressed title cards, interfaces, and flashing text frames. It explains how the original series used emerging desktop-typesetting tools and mixed Matisse with Helvetica, Times, Futura, Eurostile, and other Latin fonts, while the later *Rebuild* films adopted the OpenType-based Matisse Pro EB and Neue Helvetica. These choices reflected both technical constraints and deliberate themes of militarization, technological failure, emotional stress, and cultural decline, while eventually becoming recognizable branding for merchandise and fan work. The story is important because it shows how production methods and typographic imperfections can evolve into a franchise’s defining aesthetic and influence visual language across anime and popular culture.</p>
+          </div>
+          <h4>Reader Reactions</h4>
+<p class="camps-framing">The discussion moves from Evangelion’s design to when and how it became popular. Commenters distinguish its early standing among anime fans from its later visibility in mainstream culture, while a side exchange questions what a film cameo can show about its popularity.</p>
+<div class="camp"><p class="camp-label"><strong>Related design discussion</strong> &mdash; Commenters connect the article to a recent Hacker News discussion about Evangelion’s design.</p><blockquote>There was discussion about Evangelion design (and its type to an extent) just the other day.<cite>OuterVale</cite></blockquote>
+<blockquote>I would guess these are related.<cite>airza</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Established early fandom</strong> &mdash; Commenters recall Evangelion as popular or widely acclaimed among anime viewers around the late 1990s and early 2000s.</p><blockquote>When the series first aired in Australia in 1999 it was so popular that the station started re-broadcasting the series from the beginning before they&#x27;d even finished broadcasting it the first time.<cite>caperfee</cite></blockquote>
+<blockquote>It was never at the margins of the anime Otaku world, it was considered a classic and a masterpiece basically from release.<cite>automatic6131</cite></blockquote>
+<blockquote>I watched it in the UK when the VHSs were being released (2 episodes per tape) which would have been… 1998?<cite>robin_reala</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Later mainstreaming and renewed visibility</strong> &mdash; Commenters attribute broader visibility to mainstream nerd culture, wider legal access to anime, older fans shaping culture, and newer releases.</p><blockquote>This is actually the thing that changed rather than something more specific to NGE, which was always huge in Japan.<cite>pjc50</cite></blockquote>
+<blockquote>And the Rebuild films from 2007 (!) to 2021 help, introducing it as a finished product to a new generation, and they&#x27;ve just come to Netflix hence the recent resurgence in the zeitgeist<cite>automatic6131</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Uncertain about a new surge</strong> &mdash; Commenters question whether Evangelion is more of a phenomenon now than it was 20 years ago, or whether a recent announcement explains renewed interest.</p><blockquote>Is it any more of a phenomenon now than 20 years ago, though?<cite>OroPla</cite></blockquote>
+<blockquote>My guess would be that it all started around 2017-2018, but I could be completely off.<cite>paganel</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Dispute over the film cameo as evidence</strong> &mdash; In a side exchange about an Evangelion toy in One Hour Photo, commenters disagree over whether its appearance suggests familiarity with the series.</p><blockquote>As far as I recall the story, Robin Williams brought that to the set.<cite>OroPla</cite></blockquote>
+<blockquote>It sounds very “clueless parent”, too, in that there’s zero interest and detail, unlike an otaku.<cite>latexr</cite></blockquote></div>
+          <p class="drawer-footer"><a href="#dossier-8">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="story-9" class="spread arc-terminal">
+    <div class="prompt-row">user@morning-edition:~$ cat story_09.md</div>
+    <div class="numeral">09</div>
+    <h2>FreeBSD 15.2 Tightens the Base System</h2>
+    <p class="story-meta">freebsd.org &nbsp;·&nbsp; 126 pts &nbsp;·&nbsp; 40 comments</p>
+    <p class="lede">Upgrade path: LLVM 21, OpenSSH 10.6, OpenSSL 3.5.9, OpenZFS 2.4.4. Add post-quantum SSH keys, broader cloud support, hardware fixes, and a long security ledger. Deploy deliberately.<span class="cursor"></span></p>
+    <div class="spread-links"><a class="read-more" href="https://www.freebsd.org/releases/15.2R/relnotes/" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="FreeBSD 15.2" data-share-url="https://www.freebsd.org/releases/15.2R/relnotes/">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>FreeBSD 15.2-RELEASE is a major update to the FreeBSD 15-STABLE operating system, collecting extensive security fixes, errata corrections, hardware support, and userland improvements since 15.1. It promotes base-system packages beyond technology-preview status, updates major components including LLVM 21, OpenSSH 10.6, OpenSSL 3.5.9, OpenZFS 2.4.4, and Kerberos, and adds features such as post-quantum SSH host keys, cross-building packages on Linux and macOS, and improved cloud images. Kernel and driver changes strengthen stack protection and Capsicum, add Realtek 2.5–10 Gb/s networking, enhance SR-IOV and suspend/resume support, and introduce kernel synchronization support for Wine and Proton. With numerous privilege-escalation, memory-safety, networking, virtualization, and remote-denial-of-service fixes, the release is particularly important for administrators planning upgrades, while its cloud, packaging, and hardware changes broaden deployment options.</p>
+          </div>
+          <h4>Reader Reactions</h4>
+<p class="camps-framing">Commenters describe FreeBSD as reliable for storage and server workloads, while some see it mainly in specialist or internal roles rather than in their clients’ Linux- and macOS-heavy environments. The most substantive technical disagreement concerns whether pkgbase makes system updates faster and simpler or downloads too much unchanged material. Other comments discuss deploying OCI workloads in jails and distinguish post-quantum protection for captured SSH traffic from protection against live server impersonation.</p>
+<div class="camp"><p class="camp-label"><strong>Proven in production</strong> &mdash; Commenters cite substantial storage deployments, SaaS servers, and specialist infrastructure as examples of FreeBSD in production.</p><blockquote>Around 3 PB of ZFS storage across 4 FreeBSD servers serving those data over NFS to about 80 compute nodes and 4 user interactive nodes.<cite>reacharavindh</cite></blockquote>
+<blockquote>We only run FreeBSD (as a Saas company mostly) on our servers. Most devs are on Linux but it doesn&#x27;t matter much.<cite>seszett</cite></blockquote>
+<blockquote>We use it for an in-house proxy. SO_SPLICE+kqueue makes for a pretty nice zero-copy implementation.<cite>messe</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Useful, but outside many clients’ mainstream stack</strong> &mdash; Some commenters use FreeBSD for their own or internal systems, but report Linux servers and Mac laptops in external client work or limited FreeBSD use in their workplace.</p><blockquote>In my consulting work for external parties however it’s all Linux servers and MacBook Pro laptops.<cite>QuantumNomad_</cite></blockquote>
+<blockquote>Not that much, basically only because OPNsense uses it.<cite>catdog</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>In favor of pkgbase</strong> &mdash; Supporters say pkgbase can make system upgrades faster and noninteractive, and can simplify updates or selective installation of base components.</p><blockquote>Upgrades with PKGBASE are non-interactive - all freebsd-update(8) upgrades were interactive.<cite>vermaden</cite></blockquote>
+<blockquote>freebsd-update is so slow on my systems (zfs root on spinning disks).<cite>toast0</cite></blockquote>
+<blockquote>From a user perspective, that&#x27;s much clunkier than e.g. `apk upgrade &amp;&amp; reboot` (on Alpine Linux).<cite>yjftsjthsd-h</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Skeptical of replacing the older update model</strong> &mdash; A skeptic questions what packaging the base system solves and argues that downloading whole packages may be less efficient than applying only changed files.</p><blockquote>I’m still not really sure what problem packaging the base system actually solves?<cite>cyberpunk</cite></blockquote>
+<blockquote>Surely downloading an entire package with a bunch of unchanged files is more clunky than just the changes files?<cite>cyberpunk</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Jails can fit into OCI workflows</strong> &mdash; Commenters describe deploying OCI images in jails and building software in a jail before converting it to an OCI container, while noting some build-time friction.</p><blockquote>If you don’t mind doing some of your own sysadmin, FreeBSD can deploy as OCI images into jails.<cite>boberoni</cite></blockquote>
+<blockquote>Using a 8xCPU GitHub runner and building the software in a jail and then converting to an OCI container worked well.<cite>elcritch</cite></blockquote>
+<blockquote>So far it&#x27;s been working great, aside from some annoyance in cutting GitHub CI build times for the FreeBSD containers.<cite>elcritch</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Calibrated concern about post-quantum SSH</strong> &mdash; The discussion distinguishes hybrid key exchange, which can protect captured traffic from later decryption, from host keys, which concern live server impersonation. Commenters generally see little immediate risk for a small VPS.</p><blockquote>Realistically, probably none.<cite>gucci-on-fleek</cite></blockquote>
+<blockquote>If both client and server are on OpenSSH &gt;= 10.0, it already uses hybrid-post-quantum key exchange.<cite>valleyer</cite></blockquote>
+<blockquote>The new feature in FreeBSD 15.2 is for the host key , which if broken would allow an attacker to impersonate your server.<cite>valleyer</cite></blockquote></div>
+          <p class="drawer-footer"><a href="#dossier-9">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="story-10" class="spread arc-blueprint">
+    <div class="corner tl">+</div><div class="corner tr">+</div>
+    <div class="corner bl">+</div><div class="corner br">+</div>
+    <div class="numeral">10</div>
+    <div class="kicker">Incident Prep</div>
+    <h2>Holiday Coverage Is Part of the Perimeter</h2>
+    <p class="story-meta">news.ycombinator.com &nbsp;·&nbsp; 62 pts &nbsp;·&nbsp; 71 comments</p>
+    <p class="lede">Attackers do not take the week off when defenders do. The practical build is staffing, escalation paths, monitoring, and tested response procedures that keep working while the office is quiet.</p>
+    <div class="spread-links"><a class="read-more" href="https://news.ycombinator.com/item?id=50933620" target="_blank" rel="noopener">Read →</a><a class="read-more share-link" href="#" data-share-title="Ask HN: Anyone nervous we&#x27;ll see an explosion in cyber attacks over Christmas?" data-share-url="https://news.ycombinator.com/item?id=50933620">Share →</a>
+      <details class="analysis-drawer">
+        <summary class="btn-dossier">[ Analysis + ]</summary>
+        <div class="drawer-content">
+          
+          <h4>Technical Analysis</h4>
+          <div class="drawer-analysis">
+          <p>The post asks whether the Christmas holiday could bring an increase in cyberattacks, as organizations operate with reduced security and IT staffing while attackers can launch highly scalable campaigns. The author is particularly concerned that nation-state actors or cybercriminals may exploit slower response times and limited oversight. The discussion reflects broader operational risks around holiday coverage, incident response, and maintaining critical services when key personnel are unavailable. It is important because effective security depends not only on technology but also on continuous monitoring, clear escalation procedures, and adequate staffing.</p>
+          </div>
+          <h4>Reader Reactions</h4>
+<p class="camps-framing">Many commenters treated the threat as real, citing recent incidents and the difficulty of responding with reduced holiday staffing. They differed on whether the holidays bring a special increase in attacks or whether threats are rising more broadly, possibly with AI making attacks easier to scale. Practical precautions were common, while some commenters questioned the evidence for exceptional alarm or the motives behind AI-company warnings.</p>
+<div class="camp"><p class="camp-label"><strong>Attacks and breaches are already increasing</strong> &mdash; Commenters pointed to recent breaches, attack reports, and incident-response work as evidence that the threat is already elevated.</p><blockquote>Personally I&#x27;ve had 10ish reports from shops and services I use saying that they have experienced an attack/data leak just in the past couple of weeks...<cite>chha</cite></blockquote>
+<blockquote>Same - last months I received pretty much every week at least 1 mail from a service that they had a breach :/<cite>maverickpilot</cite></blockquote>
+<blockquote>Historically, this is one of the most prolific periods of cybersecurity threats.<cite>eskibars</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Holiday staffing creates a real opening</strong> &mdash; These commenters saw fewer staff and slower response as a seasonal vulnerability, whether or not attack volume rises.</p><blockquote>End of year lots of people are off and thus it is an even greater opportunity<cite>maverickpilot</cite></blockquote>
+<blockquote>It’s just too hard to respond when there’s minimal staff available.<cite>apimade</cite></blockquote>
+<blockquote>Normally I don&#x27;t mind a Christmas/New Year&#x27;s on call shift but am apprehensive about this one.<cite>grimcompanion</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>AI may change the baseline, not the holiday-specific risk</strong> &mdash; Commenters disagreed on whether AI makes attacks faster and more scalable, and whether that means holidays are unusually risky or attacks occur throughout the year.</p><blockquote>Now you just throw hardware at it and keep your LLMs running, when they find something they are a lot faster to exploit it on a wider scale.<cite>origini</cite></blockquote>
+<blockquote>Exploits are found when people on holidays, you can see this in trends of cve reports and disclosure information timelines.<cite>worthless-trash</cite></blockquote>
+<blockquote>If that’s true, the holidays are no more dangerous than any other time.<cite>hyperpape</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Take precautions and reduce exposure</strong> &mdash; Many commenters favored restricting access, shutting down nonessential services, hardening systems, or preparing defenses, even when those steps reduce convenience or availability.</p><blockquote>While this is rather annoying, it seems like a sensible approach in these times.<cite>raphman</cite></blockquote>
+<blockquote>My institution is shutting down everything for the next two weeks, from the multi-million dollar HPC down to the lowly instrument PCs in the labs.<cite>jscyc</cite></blockquote>
+<blockquote>The bottom line is that defenders can make attacking very hard and slow.<cite>samuelknight</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Skeptical of a special surge or the alarm around it</strong> &mdash; Some commenters argued that attacks are no more frequent than usual or that publicity and public-relations efforts are making the threat seem exceptional.</p><blockquote>Cyberattacks is just the trend of the moment, there are no more or less than usual, they are just more publicized right now because the media focuses on them, that&#x27;s it.<cite>iLoveOncall</cite></blockquote>
+<blockquote>No, it’s basically an advertising campaign for the « AI » companies.<cite>softsquirrel</cite></blockquote>
+<blockquote>it&#x27;s just fear mongering and paid propaganda. nothing is going to happen<cite>mono442</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>AI warnings may be genuine, but incentives matter</strong> &mdash; This discussion weighed the possibility of real AI-related danger against concerns that company leaders’ warnings could help them gain regulatory advantages or control.</p><blockquote>So I can&#x27;t tell the genuine panic from a show of panic.<cite>artifix</cite></blockquote>
+<blockquote>What Dario and Sam want is regulatory capture, to oversee themselves, and the ability to be the only ones with their fingers in the pie.<cite>grafmax</cite></blockquote>
+<blockquote>Saying <cite>ben_w</cite></blockquote></div>
+          <p class="drawer-footer"><a href="#dossier-10">View in Dossier ↓</a></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="dossier" class="dossier">
+    <div class="dossier-head">
+      <div class="tagline">Appendix</div>
+      <h2>The Dossier</h2>
+      <p class="intro">Full analysis and reactions for today's 10 stories. <a href="#top">↑ Back to the edition</a></p>
+    </div>
+    <article id="dossier-1" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 01 &nbsp;·&nbsp; Rose Alert &nbsp;·&nbsp; Privacy Desk</div>
+      <h3>Tell HN: Canada just passed privacy-destroying Bill C-22, companies are leaving</h3>
+      <p class="dossier-source">
+        <a href="https://news.ycombinator.com/item?id=50927980" target="_blank" rel="noopener">news.ycombinator.com</a>
+        &nbsp;·&nbsp; 1728 pts &nbsp;·&nbsp; 669 comments
+         &nbsp;·&nbsp; <a href='https://news.ycombinator.com/item?id=50927980' target='_blank' rel='noopener'>discussion</a>
+      </p>
+      <h4>Analysis</h4>
+      <p>The story discusses claims that Canada’s proposed Bill C-22 would let authorities secretly compel digital-service providers to build surveillance capabilities, collect users’ location and interaction metadata, and retain it for up to six months without judicial authorization. The alleged scope includes messaging services, smartphones, laptops, and smart-home devices, creating significant technical and privacy implications for companies operating in Canada. VPN provider Windscribe said it would not comply and announced plans to leave the country, illustrating the potential business impact on privacy-focused services. The bill’s reported opposition from all other legislative parties and its timing alongside warnings about AI-driven cyberattacks have intensified debate over security, due process, and government access to digital infrastructure.</p>
+      <h4>Reader Reactions</h4>
+<p class="camps-framing">The discussion was largely alarmed about the implications of C-22 for privacy and civil liberties, with many commenters also warning that compelled access could create security risks. Others disputed how broadly the bill applies, while commenters debated public awareness, democratic accountability, and whether similar laws elsewhere limit the value of relocating services or data.</p>
+<div class="camp"><p class="camp-label"><strong>Civil-liberties alarm</strong> &mdash; Commenters viewed the bill as a threat to privacy and individual freedoms, and worried that surveillance powers could be misused or that retained data could eventually be exposed.</p><blockquote>Once you take a right away, only paying in blood usually gets it back<cite>pmarreck</cite></blockquote>
+<blockquote>Any data that is retained will eventually be leaked by future attackers so Canadians should regard everything they choose to share online as public going forward.<cite>JasonFPath10</cite></blockquote>
+<blockquote>What they don&#x27;t think about is the situation in the future where the &quot;bad guys&quot; are in charge and they use the exact same laws and tools to _legally_ hunt down the &quot;good guys&quot; and their associates based on what they did on platform X or can be proven to be at location Y with unwanted person Z.<cite>theshrike79</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Security risks and limits of surveillance</strong> &mdash; Commenters argued that mandated access could create vulnerabilities, while people with harmful intent may adapt by switching to other tools.</p><blockquote>Salt Typhoon got into AT&amp;T and Verizon through the CALEA wiretap systems the law made them build, so mandated access is an attack surface.<cite>cobychapple</cite></blockquote>
+<blockquote>security is not a given, it is hard and very expensive.<cite>AJ007</cite></blockquote>
+<blockquote>So the criminals and sex offenders that the legislation is supposedly worried about will just build their own encrypted tech and continue as normal.<cite>marcus_holmes</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Dispute over the bill’s scope</strong> &mdash; Some commenters challenged claims that C-22 requires universal surveillance or backdoors, while others emphasized that its precise effects may depend on legal interpretation and court rulings.</p><blockquote>I&#x27;ve read the overview of the bill and as far as I can tell, it&#x27;s about the issuing of warrants, nothing to do with blanket spying by the government.<cite>pythonRon</cite></blockquote>
+<blockquote>There are no requirements to install backdoors anywhere in c-22.<cite>hluska</cite></blockquote>
+<blockquote>Not until we see what the courts think of it<cite>singpolyma3</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Public attention and democratic accountability</strong> &mdash; Commenters debated whether the bill received adequate scrutiny and urged public engagement, electoral pressure, or changes to how political decisions are made.</p><blockquote>Biggest take away: Follow what your government is doing, and raise alarms early.<cite>yegor</cite></blockquote>
+<blockquote>The better solution is: never, ever, ever again vote for authoritarians who devise and implement anti-democratic laws like this.<cite>Gareth321</cite></blockquote>
+<blockquote>Kinda weird that we still need “representatives” in the era of millisecond connectivity, the whole representative thing made sense before the dial up phones, I think right now people should directly vote on whatever bill that directly impact their daily lives.<cite>tamimio</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Global drift and limits of relocation</strong> &mdash; Commenters noted that comparable laws or proposals exist in other countries and questioned whether leaving Canada or moving services elsewhere would provide lasting protection.</p><blockquote>In Australia we feel like the Western world&#x27;s testing ground for stuff like this.<cite>jascination</cite></blockquote>
+<blockquote>This is quite interesting because it seems to be happening everywhere. Canada, the US, Europe, etc. so how does leaving help?<cite>figassis</cite></blockquote>
+<blockquote>Similar legislation already exists in: UK: The Investigatory Powers Act 2016 (IPA) AUS: The Assistance and Access Act 2018 US: already has CALEA of 1994 --- yes that far back it goes.<cite>asdfsa32</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Security rationale and surveillance double standards</strong> &mdash; A smaller group questioned whether government access is uniquely objectionable when corporations also collect extensive data, or noted that the debate can involve concerns beyond technical security.</p><blockquote>What&#x27;s bad from the goose is bad from the gander.<cite>GolfPopper</cite></blockquote>
+<blockquote>They already track that information.<cite>lanfeust6</cite></blockquote>
+<blockquote>For access by security services? What&#x27;s the big deal? The problem with privacy is from ppl and organizations that are competing with us in the marketplace.<cite>riazrizvi</cite></blockquote></div>
+    </article>
+    <article id="dossier-2" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 02 &nbsp;·&nbsp; Obituary &nbsp;·&nbsp; Archive Watch</div>
+      <h3>The end of Anna&#x27;s Archive</h3>
+      <p class="dossier-source">
+        <a href="https://annas-archive.gl/" target="_blank" rel="noopener">annas-archive.gl</a>
+        &nbsp;·&nbsp; 3368 pts &nbsp;·&nbsp; 814 comments
+         &nbsp;·&nbsp; <a href='https://news.ycombinator.com/item?id=50924202' target='_blank' rel='noopener'>discussion</a>
+      </p>
+      <h4>Analysis</h4>
+      <p>Anna’s Archive says an apparent enforcement action has locked its volunteer team out of the servers and data supporting the large digital-library project, potentially ending its operations. Most of the data is reportedly backed up by volunteers and a few companies, and the remaining funds will be directed toward long-term preservation, though donations cannot generally be refunded. The team has published a PGP public key and a chain of official domains for authenticating future announcements, warning that unauthorized hosts should not use the project’s name. The story matters because it highlights both the legal and infrastructure vulnerabilities of large shadow-library preservation efforts and the importance of distributed backups and verifiable communications.</p>
+      <h4>Reader Reactions</h4>
+<p class="camps-framing">The discussion was largely sympathetic to Anna’s Archive as a source of books, research, and cultural material that many readers could not otherwise access. Commenters disagreed over whether copyright enforcement protects creators or restricts access, with many criticizing the contrast between enforcement against shadow libraries and the use of copyrighted material by AI companies. Others focused on whether copies would survive, how archives might be made more resilient, and whether the shutdown announcement explained what had happened.</p>
+<div class="camp"><p class="camp-label"><strong>Access and preservation as a public good</strong> &mdash; Many commenters described the archive’s loss as a setback for education, research, and cultural preservation, especially for people without money, local libraries, or academic subscriptions. Some shared personal accounts of relying on it.</p><blockquote>Shadow libraries helped level the playing field and, in part, enabled me to move somewhere I could both buy and afford those books.<cite>alefnula</cite></blockquote>
+<blockquote>How are we going to access studies or other information that belongs to us as a species now? Literally losing the Library of Alexandria again.<cite>Yokolos</cite></blockquote>
+<blockquote>I won’t be able to finish my PhD dissertation without this. I have no other sources; I’m living in a dump that has no access to subscriptions or libraries.<cite>Employee6645</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Reform or abolish copyright</strong> &mdash; These commenters argued that copyright rules should be shortened, changed, or abolished, particularly to make academic and cultural material more accessible. Some emphasized legal reforms such as expanding fair use; others questioned copyright’s broader role in cultural development.</p><blockquote>Copyright primacy must end.<cite>Telaneo</cite></blockquote>
+<blockquote>So when are we having the conversation of reducing copyright terms?<cite>serbuvlad</cite></blockquote>
+<blockquote>The hard part isn&#x27;t figuring out how to fix this: we just redefine fair use to allow full legal sharing of academic work.<cite>hungryhobbit</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Copyright and legal process matter</strong> &mdash; A smaller group defended copyright protections or the legitimacy of enforcing court orders, even where they acknowledged disagreements about particular laws. Some stressed that creators and software workers depend on legal protections; others centered procedural legitimacy.</p><blockquote>I posit that it&#x27;s irrelevant, a court should aim towards enforcing its rulings as a matter of principle, and two wrongs don&#x27;t make a right, a failure in a ruling and a failure in an enforcement is not good news.<cite>TZubiri</cite></blockquote>
+<blockquote>That&#x27;s an odd take for this forum, considering that most of us earn a meaningful income thanks to the fact that we can legally protect the software we produce for our employers.<cite>otterley</cite></blockquote>
+<blockquote>You cannot laud Anna&#x27;s archive for how it liberates access to written sources and at the same time lament the use of copyrighted material in the training of LLMs.<cite>kleiba2</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Selective enforcement and AI double standards</strong> &mdash; Many commenters objected that shadow libraries face enforcement while AI companies have reportedly used copyrighted books for commercial training. A few went further and speculated, without evidence, that AI firms or their allies might have wanted the archive shut.</p><blockquote>So.... it&#x27;s ok for Anthropic and OpenAI to download all the books and train their closed for-profit AI models, but it&#x27;s not ok for anyone else to have access to the same books for whatever reason they need?<cite>aestetix</cite></blockquote>
+<blockquote>All these companies stole everyone’s work to train their AI, and now they’re locking everyone else out so no one else can reap the same benefits.<cite>gokuljs</cite></blockquote>
+<blockquote>Th big AI model companies trained on their data and then got their buddies in the government to shut it down to reduce conpetition.<cite>DaveChurchill</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Copies, practical limits, and more resilient archives</strong> &mdash; Commenters discussed whether backups, torrents, and personal collections could preserve the data, while others proposed distributed systems to reduce reliance on a single operator. Some cautioned that storage, bandwidth, electricity, and hosting costs make large-scale preservation difficult.</p><blockquote>I&#x27;m glad I did it now that it&#x27;s gone but copies of the data still exist and are being seeded.<cite>davem8</cite></blockquote>
+<blockquote>We really need a more resilient system. An index that just points to hashes, and IPFS/WebTorrent for getting the files from wherever it is.<cite>yoavm</cite></blockquote>
+<blockquote>Mirroring a shadow library is becoming an increasingly difficult task between current storage prices and the near-complete inability to host anything on the public internet without getting immediately DDoS&#x27;d by thousands of scrapers tunneled through residential proxies; maintaining one even more so, as the amount of AI-generated media published every day keeps growing exponentially and taking up valuable space.<cite>spicyjpeg</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Verify the announcement and explain what happened</strong> &mdash; Some commenters questioned the shutdown report’s authentication and details, including which authority acted, how the team lost access, and whether the released source code was genuine. Others argued that a project with many stakeholders owed them a fuller account.</p><blockquote>why do we take this at face value when the message isn&#x27;t signed?<cite>saligne</cite></blockquote>
+<blockquote>Is there any indication of which law-enforcement entity did this?<cite>SilentM68</cite></blockquote>
+<blockquote>I wonder why they don&#x27;t tell the actual story.<cite>mmooss</cite></blockquote></div>
+    </article>
+    <article id="dossier-3" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 03 &nbsp;·&nbsp; Midnight &nbsp;·&nbsp; Model Policy</div>
+      <h3>Opus5.5 safeguards trigger when asking about Huawei GPU and local models</h3>
+      <p class="dossier-source">
+        <a href="https://news.ycombinator.com/item?id=50933107" target="_blank" rel="noopener">news.ycombinator.com</a>
+        &nbsp;·&nbsp; 161 pts &nbsp;·&nbsp; 74 comments
+         &nbsp;·&nbsp; <a href='https://news.ycombinator.com/item?id=50933107' target='_blank' rel='noopener'>discussion</a>
+      </p>
+      <h4>Analysis</h4>
+      <p>The story describes an AI assistant flagging a user’s request for practical information about combining two Huawei Atlas 300i accelerators to run local models, reportedly categorizing it as “Frontier AI” and redirecting it to Opus 5.5. The user was seeking details on Linux drivers, required hardware, achievable performance, and whether the newer Atlas 350 was relevant. The technical context is Huawei’s specialized AI hardware as a potential alternative for high-memory inference, with the proposed setup offering roughly 192 GB of VRAM. It is notable because the safeguard appears to restrict or reroute a benign hardware-and-software research question, raising questions about how AI systems classify dual-use topics and affect access to technical guidance.</p>
+      <h4>Reader Reactions</h4>
+<p class="camps-framing">The discussion was largely critical of the safeguard, with commenters connecting it to wider refusals, possible interference with technical work, and declining trust in hosted AI providers. They disagreed about whether the behavior reflected protection of frontier-model business interests, legitimate safety or export-control rules, inconsistent classification, or ordinary model limitations. Responses ranged from switching providers or using local models to accepting provider-specific limits as part of a service.</p>
+<div class="camp"><p class="camp-label"><strong>Cancel, switch, or avoid lock-in</strong> &mdash; Some commenters treated the incident as a reason to leave hosted services or avoid long commitments, favoring monthly subscriptions, pay-as-you-go access, cheaper alternatives, or local models.</p><blockquote>I won&#x27;t be renewing Claude for this reason.<cite>Luke2642</cite></blockquote>
+<blockquote>There&#x27;s too much change, too fast, to commit even to a quarterly subscription...<cite>piva00</cite></blockquote>
+<blockquote>The subscription lock in is ridiculous<cite>thatsabadlook</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Suspected competitive restriction or sabotage</strong> &mdash; Some commenters suspected the restriction was intended to protect frontier-model providers from local or competing AI, or described broader concerns about companies controlling users’ access to technical knowledge. These claims were presented as suspicions rather than established explanations.</p><blockquote>Clearly it could be more accurate though, but they really don&#x27;t want you to use their own products to compete with them.<cite>iagiagiag</cite></blockquote>
+<blockquote>Moreover, apparently, they have some sort of a flag for your account - many prompts which get the &quot;frontier_llm&quot; downgrade on his account work for me.<cite>pshirshov</cite></blockquote>
+<blockquote>Of course they are sabotaging work.<cite>mrdevlar</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Reports of refusals beyond this request</strong> &mdash; Commenters described refusals or obstructive behavior involving authentication, reverse engineering, security work, scripts, and other technical tasks. These reports contributed to distrust but do not establish why the systems behaved that way.</p><blockquote>It won&#x27;t touch anything related to web authentication, at most it lets me login in its browser.<cite>margarin</cite></blockquote>
+<blockquote>This week, Opus 5.5 started refusing to generate such scripts.<cite>dotdi</cite></blockquote>
+<blockquote>Today Astra refused to continue some work apparently because it found a security issue in the code that it itself just wrote.<cite>loglog</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Inconsistent triggers and alternative explanations</strong> &mdash; Some commenters reported that similar prompts produced different results, or that small changes altered the outcome. They raised possible explanations including account history, region, prompt wording, export controls, or model unreliability.</p><blockquote>Changed slightly and it worked.<cite>kingforaday</cite></blockquote>
+<blockquote>Could it be linked to the region you are or (if not in incognito) your account history or memories Claude has ?<cite>flinth_</cite></blockquote>
+<blockquote>I tried the prompt verbatim on opus 5.5 and seemed to answer fine for me<cite>maxitext</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Accept restrictions or use multiple providers</strong> &mdash; Some commenters saw provider-specific limits as manageable by choosing different tools for different tasks or accepting that a service may refuse certain requests. Others framed restrictions as a matter of commercial choice.</p><blockquote>I use different tools for different tasks.<cite>rustyhancock</cite></blockquote>
+<blockquote>and I&#x27;m glad for these safeguards. they suck, don&#x27;t get me wrong.<cite>EOBD</cite></blockquote>
+<blockquote>The company is not required to answer any question you ask them.<cite>amelius</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Local models, autonomy, and political concern</strong> &mdash; Commenters connected hosted-AI restrictions to self-censorship and concentrated control, and argued that open-weight or local models preserve user choice. Some situated these concerns in broader political or geopolitical debates.</p><blockquote>Isn’t it sad that one has to self-censor?<cite>McDyver</cite></blockquote>
+<blockquote>Guardrails turns out to be for the users, not the “rogue agents”.<cite>ozgung</cite></blockquote>
+<blockquote>It&#x27;s all the more reason why open weight models are so incredibly important in this moment in history.<cite>mrdevlar</cite></blockquote></div>
+    </article>
+    <article id="dossier-4" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 04 &nbsp;·&nbsp; Editorial Op-Ed &nbsp;·&nbsp; User Freedom</div>
+      <h3>Own Your Phone</h3>
+      <p class="dossier-source">
+        <a href="https://www.ownyourphone.org/" target="_blank" rel="noopener">ownyourphone.org</a>
+        &nbsp;·&nbsp; 1344 pts &nbsp;·&nbsp; 357 comments
+         &nbsp;·&nbsp; <a href='https://news.ycombinator.com/item?id=50925154' target='_blank' rel='noopener'>discussion</a>
+      </p>
+      <h4>Analysis</h4>
+      <p>“Own Your Phone” is an advocacy initiative seeking EU legislation requiring manufacturers to support unconditional bootloader unlocking and relocking with user-controlled keys, allowing alternative operating systems and custom ROMs without warranty penalties. It argues that locked bootloaders and hardware-attestation systems such as Google Play Integrity increasingly let manufacturers and service providers exclude modified devices from banking, government-ID, and payment applications. The campaign links software freedom to consumer ownership, right-to-repair, competition, digital sovereignty, and reduced electronic waste by extending the useful life of phones abandoned by vendors. It is preparing a European Citizens’ Initiative that would need formal registration and one million verified signatures before potentially prompting consideration of binding legislation.</p>
+      <h4>Reader Reactions</h4>
+<p class="camps-framing">Commenters were broadly sympathetic to greater control over hardware they had bought, especially when device checks can block access to everyday services. The main disagreement was whether closed-device attestation is a necessary security safeguard or a tool for excluding alternative systems, and whether protecting the right to install another operating system should also require services to support it. Commenters also debated the practical limits of open mobile ecosystems and whether regulation or building alternatives is more likely to bring change.</p>
+<div class="camp"><p class="camp-label"><strong>Ownership and user control</strong> &mdash; Supporters saw the initiative as a way to preserve consumer choice, keep devices useful, and give people more control over hardware and software they own.</p><blockquote>The end user should have equal or more control over code execution post-sale than the manufacturer, never less<cite>EMIRELADERO</cite></blockquote>
+<blockquote>Given this aluminium rectangle cost me £2,400… I’d certainly like a bit more control over how I use it.<cite>whh</cite></blockquote>
+<blockquote>In that regard, they decided that their business case requires apparently much more &quot;security&quot; than my banks and any other banks apps I have every interacted with, effectively locking me out of communication with them.<cite>proctitle</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Protect the right to install, not a duty to support</strong> &mdash; Many supporters distinguished between requiring manufacturers or developers to make alternative systems work and preventing them from blocking users who want to try those systems.</p><blockquote>It&#x27;s asking for a prohibition on actively blocking such operating systems.<cite>Zak</cite></blockquote>
+<blockquote>The manufacturer does NOT have to make sure it works well, but they should NOT be allowed to prevent me from trying.<cite>palata</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Attestation and restrictions as security safeguards</strong> &mdash; Some commenters argued that banks and other services have valid security and liability concerns, and should be able to limit access from devices they cannot trust.</p><blockquote>The vast, vast majority of these services are anti-fraud.<cite>legitster</cite></blockquote>
+<blockquote>Attestation is too important of a security feature to legislate away.<cite>charcircuit</cite></blockquote>
+<blockquote>For the purposes of banking, I&#x27;m not sure I want to &#x27;own my phone&#x27;, if it comes at the cost that attestation becomes less secure.<cite>torginus</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Attestation as lock-in, not meaningful protection</strong> &mdash; Other commenters argued that manufacturer-approved attestation can exclude alternative operating systems without reliably stopping sophisticated attackers. They favored ways to establish device security without requiring a vendor-approved OS.</p><blockquote>Without regulatory pressure separating &quot;device has intact hardware security&quot; from &quot;device runs the default vendor duopoly OS,&quot; unlocked bootloaders end up useless for anyone who only carries one daily phone.<cite>jsieg</cite></blockquote>
+<blockquote>Attestation of end-user devices is an unconscionable lock-in mechanism.<cite>Zak</cite></blockquote>
+<blockquote>Remote attestation of hard- and software as a deceptive proxy for safety and security really needs to die a fiery death, and soon.<cite>c0l0</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>The mobile ecosystem is the hard part</strong> &mdash; Commenters noted that unlocking a bootloader does not guarantee a usable phone: apps may rely on Google services, manufacturers may withhold necessary support, and alternative systems may lack broad compatibility or trust signals.</p><blockquote>If nobody uses custom ROM&#x27;s, there&#x27;s no need to support them, and if nobody supports them, nobody will use custom ROM&#x27;s.<cite>beloch</cite></blockquote>
+<blockquote>The other &quot;millions&quot; are locked inside the Google ecosystem and might as well not exist.<cite>dingaling</cite></blockquote>
+<blockquote>Free Android (the AOSP) is the right Linux foundation for mobile devices, already exists, works, and has millions of high quality apps.<cite>drnick1</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Disagreement over the campaign and how to bring change</strong> &mdash; Some commenters questioned the campaign&#x27;s analogies or doubted that regulation would be effective; others argued that regulation can constrain platform power. These reactions reflected different views of both the problem and the most promising remedy.</p><blockquote>However, this very example is drawing a situation that imho no longer exists.<cite>mcnesium</cite></blockquote>
+<blockquote>We have already seen that big companies can do whatever they want, from ignoring law and just paying sanctions to malicious compliance.<cite>gonzalohm</cite></blockquote>
+<blockquote>Regulation absolutely is the answer, just look at how we were able to get usb c on iphone.<cite>hashmap</cite></blockquote></div>
+    </article>
+    <article id="dossier-5" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 05 &nbsp;·&nbsp; Stat Hero &nbsp;·&nbsp; Number Theory</div>
+      <h3>2027 is prime year</h3>
+      <p class="dossier-source">
+        <a href="https://community.wolfram.com/t/2027-is-prime-year/28811" target="_blank" rel="noopener">community.wolfram.com</a>
+        &nbsp;·&nbsp; 136 pts &nbsp;·&nbsp; 27 comments
+         &nbsp;·&nbsp; <a href='https://news.ycombinator.com/item?id=50877720' target='_blank' rel='noopener'>discussion</a>
+      </p>
+      <h4>Analysis</h4>
+      <p>The Wolfram Community post explores 2027 as a “prime year,” using Wolfram Language calculations and visualizations to examine the number’s prime-related mathematical properties. It appears to accompany a downloadable Mathematica notebook, allowing readers to reproduce or extend the analysis. The technical context is computational number theory and data exploration rather than a commercial product or business development. Its importance is primarily educational, offering an accessible example of how symbolic and numerical tools can investigate an interesting calendar-year number.</p>
+      <h4>Reader Reactions</h4>
+<p class="camps-framing">The comments mix appreciation of 2027’s number properties with comparisons to 2025 and questions about how much significance to assign to any calendar year. Some commenters connect the properties to math teaching, while others branch into calendar conventions and the pleasure of exploring mathematics in the AI era.</p>
+<div class="camp"><p class="camp-label"><strong>2027’s mathematical properties</strong> &mdash; Commenters add properties of 2027 and present it as an interesting prime, extending the post’s mathematical focus.</p><blockquote>2027 has a few nice properties of its own:<cite>alimoudineidris</cite></blockquote>
+<blockquote>2027 is a notable prime. Not many people know that.<cite>andrewshadura</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>2025 was the standout</strong> &mdash; A commenter argues that 2025 had an unusually rich collection of properties, while a reply wishes that significance had been highlighted at the time.</p><blockquote>I don&#x27;t think any year can top 2025.<cite>tristanj</cite></blockquote>
+<blockquote>Why did you not say this at the beginning of 2025 so I could have made sure to live it better.<cite>prmph</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Some properties are general, not year-specific</strong> &mdash; A mathematical correction points out that the sum of the first n cubes equals the square of the sum of the first n positive integers, so the two cited 2025 properties are linked by a general identity.</p><blockquote>I meant sum i from 1 to n of i^3 is always equal to (sum i from 1 to n of i)^2 because ((n+1)n/2 - n(n-1)/2)^2 is n^3<cite>yread</cite></blockquote>
+<blockquote>They’re … all equal. That’s the point.<cite>jagged-chisel</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Every year can be made interesting</strong> &mdash; Commenters question whether a calendar year’s number properties make it uniquely special, noting that numbers can be explored independently of the calendar.</p><blockquote>Every year number has interesting properties<cite>lisnake</cite></blockquote>
+<blockquote>Hmm, I wonder when the first un-interesting year will be...<cite>D_Alex</cite></blockquote>
+<blockquote>On the other hand exploring interesting property of whole number don&#x27;t need any calendar to enjoy them.<cite>psychoslave</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Useful for math education</strong> &mdash; Some commenters see year-number properties as useful material for contest problems or for teaching mathematical ideas.</p><blockquote>I teach a class on contest/olympiad mathematics, and its common for North American math contests to somehow incorporate the current year into number theory problems.<cite>apetresc</cite></blockquote>
+<blockquote>This should be required reading for anyone doing competitive mathematics (Olympiads etc).<cite>dmurray</cite></blockquote>
+<blockquote>If you have kids, I made this game to help teach them the concept of prime numbers and their facts (using prime factorization): https://prime-factor-balloons.replit.app/ (I&#x27;d say as long as they are familiar with basic division, which could happen from age 6 - 8 or so).<cite>Ozzie_osman</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Enjoying the slow path in an AI era</strong> &mdash; One commenter reflects that AI may make it easier to explore mathematics, while emphasizing the pleasure of working through it step by step.</p><blockquote>In the AI era, I am imagining a vast gorgeous mountain that&#x27;s been uncovered by AI, and you can parachute anywhere, but there&#x27;s still joy in doing that slow trek along a trail, easy or arduous.<cite>ChaitanyaSai</cite></blockquote></div>
+    </article>
+    <article id="dossier-6" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 06 &nbsp;·&nbsp; Caution Tape &nbsp;·&nbsp; CVE Watch</div>
+      <h3>Linux privilege escalation on every kernel from v4.20</h3>
+      <p class="dossier-source">
+        <a href="https://seclists.org/oss-sec/2026/q4/1214" target="_blank" rel="noopener">seclists.org</a>
+        &nbsp;·&nbsp; 465 pts &nbsp;·&nbsp; 173 comments
+         &nbsp;·&nbsp; <a href='https://news.ycombinator.com/item?id=50928210' target='_blank' rel='noopener'>discussion</a>
+      </p>
+      <h4>Analysis</h4>
+      <p>“Dirty Wrap” (CVE-2026-145930) is a Linux kernel vulnerability in kTLS affecting versions from 4.20 through 7.4-rc6, including some distribution kernels with backported code. It lets an unprivileged user exploit incorrect ring-buffer cursor handling to overwrite the page cache of a readable file, potentially modifying `/bin/su` and escalating to root; certain cloud configurations also expose the issue to containers. The flaw was confirmed on six major distributions, with stable-kernel fixes released on December 14, 2026. Administrators should install the applicable patched kernel promptly and, until then, prevent the `tls` module from loading, since simply blacklisting it may not be sufficient.</p>
+      <h4>Reader Reactions</h4>
+<p class="camps-framing">The discussion moved between explaining how a kernel flaw could cross container boundaries and debating the security, performance, and maintenance tradeoffs of Linux’s architecture. Commenters also considered safer languages, kernel networking, and practical steps such as patching or disabling unneeded features.</p>
+<div class="camp"><p class="camp-label"><strong>How the exploit crosses container boundaries</strong> &mdash; Commenters explained that containers share the host kernel and page cache, which can let an exploit affect files or executable data beyond the container’s visible filesystem.</p><blockquote>The big problem with containers is that they share a kernel. In this case and in many recent (container escape) cases this means it also shares the page cache.<cite>eyberg</cite></blockquote>
+<blockquote>I don&#x27;t know what the author did, but the exploit is functionally similar to copyfail.<cite>botanicalfriend</cite></blockquote>
+<blockquote>The exploit needs only unprivileged socket, pipe and splice calls, all allowed by Docker&#x27;s default seccomp profile.<cite>barkingcat</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Favor smaller kernels and stronger isolation</strong> &mdash; Some commenters argued that moving drivers and services out of privileged kernel space could limit the impact of bugs, and pointed to microkernels and alternative systems as examples.</p><blockquote>You want as much separation between functional elements as you can get and every part should distrust every other part.<cite>jacquesm</cite></blockquote>
+<blockquote>The L4 microkernel showed that they can be fast, and seL4 that they can be secure. It&#x27;s past time to revisit some architectural decisions.<cite>rhelmer</cite></blockquote>
+<blockquote>Microkernels have been the way in many embedded deployments for decades, regardless of Linus opinion.<cite>pjmlp</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Defend the tradeoffs of monolithic kernels</strong> &mdash; Others emphasized the costs of alternative architectures, including performance, interface complexity, and the difficulty of updating tightly coupled user-space services or maintaining stable driver interfaces.</p><blockquote>Linus knew full well that security wasn&#x27;t as good, his argument was that: it can be made good enough, it is simpler, and the performance compromise of a micro kernel is simply unacceptable.<cite>gertop</cite></blockquote>
+<blockquote>I&#x27;ve seen many a client and server implementation that were deeply coupled and you can&#x27;t update one without the other.<cite>jmyeet</cite></blockquote>
+<blockquote>Having a stable driver interface has the disadvantage that it forever restricts the kernel from improving its internal architecture.<cite>samus</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Debate where networking and TLS belong</strong> &mdash; Commenters questioned whether network and TLS code needs kernel privileges, while others defended kernel TLS and shared networking facilities as ways to reduce copies and context switches.</p><blockquote>There is no meaningful performance advantage to doing so in privileged mode unless you have designed it badly or your kernel is designed badly.<cite>Veserv</cite></blockquote>
+<blockquote>The only reason that this TLS functionality exists in Linux is for performance reasons, moving it out would defeat the purpose.<cite>WatchDog</cite></blockquote>
+<blockquote>For bulk serving files over https, if you mostly use sendfile and kTLS, you get the vast majority of the perf without having to do much that feels esoteric.<cite>toast0</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Rust can help but is not a cure-all</strong> &mdash; The Rust discussion recognized the value of memory safety while noting that logic errors and difficult invariants may remain, especially when unsafe code is needed.</p><blockquote>Representing all the invariants in safe Rust would probably prove difficult (assuming there even are enough type system features to represent it), so it would&#x27;ve likely used `unsafe` (or weaker invariants) and be prone to the same issue still.<cite>jaen</cite></blockquote>
+<blockquote>Rust is not a panacea.<cite>stackghost</cite></blockquote>
+<blockquote>This is a perfection fallacy by the way. Something doesn&#x27;t have to be a panacea to be better.<cite>resistings-gend</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Patch promptly and manage kernel exposure</strong> &mdash; Practical advice ranged from installing fixed kernels to limiting enabled modules. Commenters also cautioned that disabling TLS can interfere with network hardware or bonding, and that custom kernels carry maintenance costs.</p><blockquote>I just did apt-get upgrade immediately right after I saw this.<cite>m00dy</cite></blockquote>
+<blockquote>The real solution here is still to patch the kernel.<cite>hizlikovboy27</cite></blockquote>
+<blockquote>Anything custom is introducing your own misconfiguration risks however.<cite>ehnto</cite></blockquote></div>
+    </article>
+    <article id="dossier-7" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 07 &nbsp;·&nbsp; Notebook &nbsp;·&nbsp; Privacy Practice</div>
+      <h3>Windscribe Is Leaving Canada</h3>
+      <p class="dossier-source">
+        <a href="https://windscribe.com/blog/windscribe-is-leaving-canada/" target="_blank" rel="noopener">windscribe.com</a>
+        &nbsp;·&nbsp; 504 pts &nbsp;·&nbsp; 94 comments
+         &nbsp;·&nbsp; <a href='https://news.ycombinator.com/item?id=50926931' target='_blank' rel='noopener'>discussion</a>
+      </p>
+      <h4>Analysis</h4>
+      <p>Windscribe says it will relocate its headquarters outside Canada in response to Bill C-22, which it claims could let the government require VPN providers to retain up to six months of user metadata and prohibit them from disclosing that collection. The company says it has operated a no-logs service for nearly 11 years and has received 671 law-enforcement requests since 2018 without having data to provide. Although the law’s relevant provisions are not yet active and would require an order or regulation, Windscribe says moving is necessary to preserve its privacy model. It expects the transition to have little practical effect on users, who should retain the same service and no-logs policy.</p>
+      <h4>Reader Reactions</h4>
+<p class="camps-framing">The discussion was dominated by concerns that expanded surveillance powers could weaken privacy and civil liberties. Commenters disagreed about whether Bill C-22 compels metadata collection or reaches encrypted content, and whether relocating a company would shield it from Canadian law. Other exchanges considered possible drivers of surveillance, trust in commercial VPNs, political and constitutional protections, and restrictions on minors’ social-media use.</p>
+<div class="camp"><p class="camp-label"><strong>Civil-liberties opposition</strong> &mdash; Commenters objected to broad data collection and surveillance powers, particularly where they saw insufficient judicial oversight or a risk of weakening privacy protections.</p><blockquote>These new laws (a) don&#x27;t require a court order, and (b) do require the mass collection of data on literally everyone, just in case the government may later want it. This is dystopian.<cite>bradley13</cite></blockquote>
+<blockquote>It is not the public&#x27;s job to ensure the government can investigate them freely.<cite>_heimdall</cite></blockquote>
+<blockquote>Forget the fact that the law itself is just backwards and the government should be penalizing companies for taking more data than they need, with hacks and data breaches at an all time high, there couldn’t be a worse time in history to implement this.<cite>cush</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Explanations and political framing</strong> &mdash; Commenters offered possible technological, geopolitical, and political explanations for new surveillance initiatives, while debating how well constitutional protections constrain government power and whether authoritarianism is tied to a particular political camp.</p><blockquote>Technology and capabilities have changed.<cite>nkrisc</cite></blockquote>
+<blockquote>Modern encryption and internet technologies started blinding them. Surveillance was and is always an essential capability they want to have.<cite>bayindirh</cite></blockquote>
+<blockquote>Do you think authoritarianism has a political color?<cite>rawsyn</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Disagreement over what C-22 authorizes</strong> &mdash; Commenters debated whether the bill compels metadata retention or broader infrastructure changes, and how its limits on compelled decryption apply to end-to-end-encrypted information.</p><blockquote>This bill does not give warrantless access to private content.<cite>Barrin92</cite></blockquote>
+<blockquote>It&#x27;s written out pretty plainly that no, they can&#x27;t force decryption if the system is E2E.<cite>gremlinunderway</cite></blockquote>
+<blockquote>The more pressing issue is metadata, which Windscribe doesn&#x27;t track, but C-22 allows whichever party is in power to compel them to build whatever infrastructure the govt thinks is necessary in order to start tracking metadata.<cite>bloppe</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Leaving Canada and the limits of relocation</strong> &mdash; Some commenters welcomed companies leaving as a way to resist government policy; others questioned whether such moves would happen or whether relocation is enough if a company continues serving local customers.</p><blockquote>The only thing that will make these governments come to their senses, start listening to the people and stop their idiocy is for companies to leave those countries and cease operating there.<cite>bashwizard</cite></blockquote>
+<blockquote>They will eventually have to stop doing business in Canada entirely if they want to stop complying with Canadian law, stupid as it may be in this instance.<cite>shrinks99</cite></blockquote>
+<blockquote>It remains to be seen how many actually do so.<cite>walrus01</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Trusting Windscribe versus other VPN setups</strong> &mdash; Commenters questioned commercial VPN apps and services, suggesting self-hosting or alternative connection methods, while others defended Windscribe’s transparency and reliability.</p><blockquote>Mullvad lets you use stock WireGuard to connect to their servers. That’s always been the killer feature for me - no dodgy app to install at all.<cite>bspammer</cite></blockquote>
+<blockquote>Your own hosted VPN (it will be cheap as well, really very cheap) if safety and privacy is the concern – not anonymity.<cite>crossroadsguy</cite></blockquote>
+<blockquote>They are and have always been frank and open about their operations and beliefs.<cite>Izmaki</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Support for restricting minors’ social-media access</strong> &mdash; A smaller exchange supported age-based restrictions on social-media use because of perceived harms to young people, while also raising concerns about identity checks and questioning whether restrictions reduce use.</p><blockquote>The harms justify the cost, hopefully everywhere is soon following Australia&#x27;s lead<cite>willsmith72</cite></blockquote>
+<blockquote>There was a study not too long ago proving that the ban in Australia was useless and social media usage among the targeted age groups has barely moved.<cite>markgavalda</cite></blockquote>
+<blockquote>but no thanks on uploading ids/identifying one&#x27;s self. they can&#x27;t be trusted with that data.<cite>mrinf1nity</cite></blockquote></div>
+    </article>
+    <article id="dossier-8" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 08 &nbsp;·&nbsp; Pastel Finale &nbsp;·&nbsp; Design Notes</div>
+      <h3>Typography of Neon Genesis Evangelion (2019)</h3>
+      <p class="dossier-source">
+        <a href="https://fontsinuse.com/uses/28760/neon-genesis-evangelion" target="_blank" rel="noopener">fontsinuse.com</a>
+        &nbsp;·&nbsp; 93 pts &nbsp;·&nbsp; 14 comments
+         &nbsp;·&nbsp; <a href='https://news.ycombinator.com/item?id=50866380' target='_blank' rel='noopener'>discussion</a>
+      </p>
+      <h4>Analysis</h4>
+      <p>The article examines how *Neon Genesis Evangelion* made typography central to its visual identity and storytelling, especially through Fontworks’ high-contrast Mincho typeface Matisse EB, mechanically compressed title cards, interfaces, and flashing text frames. It explains how the original series used emerging desktop-typesetting tools and mixed Matisse with Helvetica, Times, Futura, Eurostile, and other Latin fonts, while the later *Rebuild* films adopted the OpenType-based Matisse Pro EB and Neue Helvetica. These choices reflected both technical constraints and deliberate themes of militarization, technological failure, emotional stress, and cultural decline, while eventually becoming recognizable branding for merchandise and fan work. The story is important because it shows how production methods and typographic imperfections can evolve into a franchise’s defining aesthetic and influence visual language across anime and popular culture.</p>
+      <h4>Reader Reactions</h4>
+<p class="camps-framing">The discussion moves from Evangelion’s design to when and how it became popular. Commenters distinguish its early standing among anime fans from its later visibility in mainstream culture, while a side exchange questions what a film cameo can show about its popularity.</p>
+<div class="camp"><p class="camp-label"><strong>Related design discussion</strong> &mdash; Commenters connect the article to a recent Hacker News discussion about Evangelion’s design.</p><blockquote>There was discussion about Evangelion design (and its type to an extent) just the other day.<cite>OuterVale</cite></blockquote>
+<blockquote>I would guess these are related.<cite>airza</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Established early fandom</strong> &mdash; Commenters recall Evangelion as popular or widely acclaimed among anime viewers around the late 1990s and early 2000s.</p><blockquote>When the series first aired in Australia in 1999 it was so popular that the station started re-broadcasting the series from the beginning before they&#x27;d even finished broadcasting it the first time.<cite>caperfee</cite></blockquote>
+<blockquote>It was never at the margins of the anime Otaku world, it was considered a classic and a masterpiece basically from release.<cite>automatic6131</cite></blockquote>
+<blockquote>I watched it in the UK when the VHSs were being released (2 episodes per tape) which would have been… 1998?<cite>robin_reala</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Later mainstreaming and renewed visibility</strong> &mdash; Commenters attribute broader visibility to mainstream nerd culture, wider legal access to anime, older fans shaping culture, and newer releases.</p><blockquote>This is actually the thing that changed rather than something more specific to NGE, which was always huge in Japan.<cite>pjc50</cite></blockquote>
+<blockquote>And the Rebuild films from 2007 (!) to 2021 help, introducing it as a finished product to a new generation, and they&#x27;ve just come to Netflix hence the recent resurgence in the zeitgeist<cite>automatic6131</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Uncertain about a new surge</strong> &mdash; Commenters question whether Evangelion is more of a phenomenon now than it was 20 years ago, or whether a recent announcement explains renewed interest.</p><blockquote>Is it any more of a phenomenon now than 20 years ago, though?<cite>OroPla</cite></blockquote>
+<blockquote>My guess would be that it all started around 2017-2018, but I could be completely off.<cite>paganel</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Dispute over the film cameo as evidence</strong> &mdash; In a side exchange about an Evangelion toy in One Hour Photo, commenters disagree over whether its appearance suggests familiarity with the series.</p><blockquote>As far as I recall the story, Robin Williams brought that to the set.<cite>OroPla</cite></blockquote>
+<blockquote>It sounds very “clueless parent”, too, in that there’s zero interest and detail, unlike an otaku.<cite>latexr</cite></blockquote></div>
+    </article>
+    <article id="dossier-9" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 09 &nbsp;·&nbsp; Terminal &nbsp;·&nbsp; Release Engineering</div>
+      <h3>FreeBSD 15.2</h3>
+      <p class="dossier-source">
+        <a href="https://www.freebsd.org/releases/15.2R/relnotes/" target="_blank" rel="noopener">freebsd.org</a>
+        &nbsp;·&nbsp; 126 pts &nbsp;·&nbsp; 40 comments
+         &nbsp;·&nbsp; <a href='https://news.ycombinator.com/item?id=50900902' target='_blank' rel='noopener'>discussion</a>
+      </p>
+      <h4>Analysis</h4>
+      <p>FreeBSD 15.2-RELEASE is a major update to the FreeBSD 15-STABLE operating system, collecting extensive security fixes, errata corrections, hardware support, and userland improvements since 15.1. It promotes base-system packages beyond technology-preview status, updates major components including LLVM 21, OpenSSH 10.6, OpenSSL 3.5.9, OpenZFS 2.4.4, and Kerberos, and adds features such as post-quantum SSH host keys, cross-building packages on Linux and macOS, and improved cloud images. Kernel and driver changes strengthen stack protection and Capsicum, add Realtek 2.5–10 Gb/s networking, enhance SR-IOV and suspend/resume support, and introduce kernel synchronization support for Wine and Proton. With numerous privilege-escalation, memory-safety, networking, virtualization, and remote-denial-of-service fixes, the release is particularly important for administrators planning upgrades, while its cloud, packaging, and hardware changes broaden deployment options.</p>
+      <h4>Reader Reactions</h4>
+<p class="camps-framing">Commenters describe FreeBSD as reliable for storage and server workloads, while some see it mainly in specialist or internal roles rather than in their clients’ Linux- and macOS-heavy environments. The most substantive technical disagreement concerns whether pkgbase makes system updates faster and simpler or downloads too much unchanged material. Other comments discuss deploying OCI workloads in jails and distinguish post-quantum protection for captured SSH traffic from protection against live server impersonation.</p>
+<div class="camp"><p class="camp-label"><strong>Proven in production</strong> &mdash; Commenters cite substantial storage deployments, SaaS servers, and specialist infrastructure as examples of FreeBSD in production.</p><blockquote>Around 3 PB of ZFS storage across 4 FreeBSD servers serving those data over NFS to about 80 compute nodes and 4 user interactive nodes.<cite>reacharavindh</cite></blockquote>
+<blockquote>We only run FreeBSD (as a Saas company mostly) on our servers. Most devs are on Linux but it doesn&#x27;t matter much.<cite>seszett</cite></blockquote>
+<blockquote>We use it for an in-house proxy. SO_SPLICE+kqueue makes for a pretty nice zero-copy implementation.<cite>messe</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Useful, but outside many clients’ mainstream stack</strong> &mdash; Some commenters use FreeBSD for their own or internal systems, but report Linux servers and Mac laptops in external client work or limited FreeBSD use in their workplace.</p><blockquote>In my consulting work for external parties however it’s all Linux servers and MacBook Pro laptops.<cite>QuantumNomad_</cite></blockquote>
+<blockquote>Not that much, basically only because OPNsense uses it.<cite>catdog</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>In favor of pkgbase</strong> &mdash; Supporters say pkgbase can make system upgrades faster and noninteractive, and can simplify updates or selective installation of base components.</p><blockquote>Upgrades with PKGBASE are non-interactive - all freebsd-update(8) upgrades were interactive.<cite>vermaden</cite></blockquote>
+<blockquote>freebsd-update is so slow on my systems (zfs root on spinning disks).<cite>toast0</cite></blockquote>
+<blockquote>From a user perspective, that&#x27;s much clunkier than e.g. `apk upgrade &amp;&amp; reboot` (on Alpine Linux).<cite>yjftsjthsd-h</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Skeptical of replacing the older update model</strong> &mdash; A skeptic questions what packaging the base system solves and argues that downloading whole packages may be less efficient than applying only changed files.</p><blockquote>I’m still not really sure what problem packaging the base system actually solves?<cite>cyberpunk</cite></blockquote>
+<blockquote>Surely downloading an entire package with a bunch of unchanged files is more clunky than just the changes files?<cite>cyberpunk</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Jails can fit into OCI workflows</strong> &mdash; Commenters describe deploying OCI images in jails and building software in a jail before converting it to an OCI container, while noting some build-time friction.</p><blockquote>If you don’t mind doing some of your own sysadmin, FreeBSD can deploy as OCI images into jails.<cite>boberoni</cite></blockquote>
+<blockquote>Using a 8xCPU GitHub runner and building the software in a jail and then converting to an OCI container worked well.<cite>elcritch</cite></blockquote>
+<blockquote>So far it&#x27;s been working great, aside from some annoyance in cutting GitHub CI build times for the FreeBSD containers.<cite>elcritch</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Calibrated concern about post-quantum SSH</strong> &mdash; The discussion distinguishes hybrid key exchange, which can protect captured traffic from later decryption, from host keys, which concern live server impersonation. Commenters generally see little immediate risk for a small VPS.</p><blockquote>Realistically, probably none.<cite>gucci-on-fleek</cite></blockquote>
+<blockquote>If both client and server are on OpenSSH &gt;= 10.0, it already uses hybrid-post-quantum key exchange.<cite>valleyer</cite></blockquote>
+<blockquote>The new feature in FreeBSD 15.2 is for the host key , which if broken would allow an attacker to impersonate your server.<cite>valleyer</cite></blockquote></div>
+    </article>
+    <article id="dossier-10" class="dossier-entry">
+      <div class="dossier-meta">N<sup>o</sup> 10 &nbsp;·&nbsp; Blueprint &nbsp;·&nbsp; Incident Prep</div>
+      <h3>Ask HN: Anyone nervous we&#x27;ll see an explosion in cyber attacks over Christmas?</h3>
+      <p class="dossier-source">
+        <a href="https://news.ycombinator.com/item?id=50933620" target="_blank" rel="noopener">news.ycombinator.com</a>
+        &nbsp;·&nbsp; 62 pts &nbsp;·&nbsp; 71 comments
+         &nbsp;·&nbsp; <a href='https://news.ycombinator.com/item?id=50933620' target='_blank' rel='noopener'>discussion</a>
+      </p>
+      <h4>Analysis</h4>
+      <p>The post asks whether the Christmas holiday could bring an increase in cyberattacks, as organizations operate with reduced security and IT staffing while attackers can launch highly scalable campaigns. The author is particularly concerned that nation-state actors or cybercriminals may exploit slower response times and limited oversight. The discussion reflects broader operational risks around holiday coverage, incident response, and maintaining critical services when key personnel are unavailable. It is important because effective security depends not only on technology but also on continuous monitoring, clear escalation procedures, and adequate staffing.</p>
+      <h4>Reader Reactions</h4>
+<p class="camps-framing">Many commenters treated the threat as real, citing recent incidents and the difficulty of responding with reduced holiday staffing. They differed on whether the holidays bring a special increase in attacks or whether threats are rising more broadly, possibly with AI making attacks easier to scale. Practical precautions were common, while some commenters questioned the evidence for exceptional alarm or the motives behind AI-company warnings.</p>
+<div class="camp"><p class="camp-label"><strong>Attacks and breaches are already increasing</strong> &mdash; Commenters pointed to recent breaches, attack reports, and incident-response work as evidence that the threat is already elevated.</p><blockquote>Personally I&#x27;ve had 10ish reports from shops and services I use saying that they have experienced an attack/data leak just in the past couple of weeks...<cite>chha</cite></blockquote>
+<blockquote>Same - last months I received pretty much every week at least 1 mail from a service that they had a breach :/<cite>maverickpilot</cite></blockquote>
+<blockquote>Historically, this is one of the most prolific periods of cybersecurity threats.<cite>eskibars</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Holiday staffing creates a real opening</strong> &mdash; These commenters saw fewer staff and slower response as a seasonal vulnerability, whether or not attack volume rises.</p><blockquote>End of year lots of people are off and thus it is an even greater opportunity<cite>maverickpilot</cite></blockquote>
+<blockquote>It’s just too hard to respond when there’s minimal staff available.<cite>apimade</cite></blockquote>
+<blockquote>Normally I don&#x27;t mind a Christmas/New Year&#x27;s on call shift but am apprehensive about this one.<cite>grimcompanion</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>AI may change the baseline, not the holiday-specific risk</strong> &mdash; Commenters disagreed on whether AI makes attacks faster and more scalable, and whether that means holidays are unusually risky or attacks occur throughout the year.</p><blockquote>Now you just throw hardware at it and keep your LLMs running, when they find something they are a lot faster to exploit it on a wider scale.<cite>origini</cite></blockquote>
+<blockquote>Exploits are found when people on holidays, you can see this in trends of cve reports and disclosure information timelines.<cite>worthless-trash</cite></blockquote>
+<blockquote>If that’s true, the holidays are no more dangerous than any other time.<cite>hyperpape</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Take precautions and reduce exposure</strong> &mdash; Many commenters favored restricting access, shutting down nonessential services, hardening systems, or preparing defenses, even when those steps reduce convenience or availability.</p><blockquote>While this is rather annoying, it seems like a sensible approach in these times.<cite>raphman</cite></blockquote>
+<blockquote>My institution is shutting down everything for the next two weeks, from the multi-million dollar HPC down to the lowly instrument PCs in the labs.<cite>jscyc</cite></blockquote>
+<blockquote>The bottom line is that defenders can make attacking very hard and slow.<cite>samuelknight</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>Skeptical of a special surge or the alarm around it</strong> &mdash; Some commenters argued that attacks are no more frequent than usual or that publicity and public-relations efforts are making the threat seem exceptional.</p><blockquote>Cyberattacks is just the trend of the moment, there are no more or less than usual, they are just more publicized right now because the media focuses on them, that&#x27;s it.<cite>iLoveOncall</cite></blockquote>
+<blockquote>No, it’s basically an advertising campaign for the « AI » companies.<cite>softsquirrel</cite></blockquote>
+<blockquote>it&#x27;s just fear mongering and paid propaganda. nothing is going to happen<cite>mono442</cite></blockquote></div>
+<div class="camp"><p class="camp-label"><strong>AI warnings may be genuine, but incentives matter</strong> &mdash; This discussion weighed the possibility of real AI-related danger against concerns that company leaders’ warnings could help them gain regulatory advantages or control.</p><blockquote>So I can&#x27;t tell the genuine panic from a show of panic.<cite>artifix</cite></blockquote>
+<blockquote>What Dario and Sam want is regulatory capture, to oversee themselves, and the ability to be the only ones with their fingers in the pie.<cite>grafmax</cite></blockquote>
+<blockquote>Saying <cite>ben_w</cite></blockquote></div>
+    </article>
+  </section>
+  <footer class="colophon">
+    <p class="sig">— that's the edition.</p>
+    <p class="meta">Set in Fraunces &amp; Inter · Compiled December 17, 2026</p>
+    <p class="classic-link"><a href="classic.html">Prefer the classic card view? →</a></p>
+  </footer>
+<script>
+(() => {
+  const key = "gtd:read_days:hn:v1";
+  const day = "2026-12-17";
+  let stored = [];
+  try {
+    stored = JSON.parse(localStorage.getItem(key) || "[]");
+    if (!Array.isArray(stored)) stored = [];
+  } catch (e) {}
+  if (!stored.includes(day)) {
+    stored.push(day);
+    stored.sort();
+    localStorage.setItem(key, JSON.stringify(stored));
+  }
+})();
+</script>
+<script src="../../preference.js?v=2ee5445f2c" defer></script>
+<script>
+// Simple script to toggle the [+] and [-] labels on the drawers
+document.querySelectorAll('.analysis-drawer').forEach(drawer => {
+  drawer.addEventListener('toggle', () => {
+    const summary = drawer.querySelector('summary');
+    if (drawer.open) {
+      summary.textContent = '[ Analysis − ]';
+    } else {
+      summary.textContent = '[ Analysis + ]';
+    }
+  });
+});
+
+// Share link — native share or copy markdown to clipboard
+(function () {
+  const links = document.querySelectorAll('.share-link');
+  if (!links.length) return;
+
+  const toast = document.createElement('div');
+  toast.className = 'discuss-toast';
+  document.body.appendChild(toast);
+
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2500);
+  }
+
+  function buildMarkdown(link, spread) {
+    const title = link.dataset.shareTitle || '';
+    const url = link.dataset.shareUrl || '';
+    const meta = spread ? spread.querySelector('.story-meta') : null;
+    const lede = spread ? spread.querySelector('.lede') : null;
+    const analysis = spread ? spread.querySelector('.drawer-analysis') : null;
+    let md = '# ' + title + '\n';
+    md += 'Source: ' + url;
+    if (meta) md += ' | ' + meta.textContent.trim();
+    md += '\n';
+    if (lede) md += '\n' + lede.textContent.trim() + '\n';
+    if (analysis) md += '\n## Analysis\n' + analysis.textContent.trim() + '\n';
+    return md;
+  }
+
+  links.forEach((link) => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const spread = link.closest('section.spread');
+      const md = buildMarkdown(link, spread);
+      const text = "I'd like to discuss this with you. Here's a summary:\n\n" + md;
+      const title = 'Discuss: ' + (link.dataset.shareTitle || '');
+      if (navigator.share) {
+        navigator.share({ title: title, text: text }).catch(() => {});
+      } else {
+        navigator.clipboard.writeText(text).then(
+          () => showToast('Copied to clipboard \u2014 paste into your AI chat'),
+          () => showToast('Failed to copy')
+        );
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
