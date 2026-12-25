@@ -877,7 +877,7 @@ def get_or_generate(conn, rows, run_day) -> str | None:
 
 def enabled() -> bool:
     """True when the column is switched on and an OpenAI key is present."""
-    flag = os.environ.get("HN_TAKE_ENABLED", "1").strip().lower()
+    flag = os.environ.get("HN_TAKE_ENABLED", "0").strip().lower()
     if flag in ("0", "false", "no", "off", ""):
         return False
     return bool(os.environ.get("OPENAI_API_KEY"))

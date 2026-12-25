@@ -19,6 +19,7 @@ GitHub Trending Digest is a Python automation that:
 | `process-caller.sh` | Wrapper script with Gotify error notifications |
 | `test-gh.sh` | Diagnostic script for testing gh CLI in crontab context |
 | `docs/` | GitHub Pages output directory (auto-generated) |
+| `pool_edition.py` | Second Chance edition: Hacker News second-chance pool to page, sidecar and podcast script |
 | `rising.py` | Young-repo snapshots, GH Archive actor sampling, star-farm scoring, and Rising rows |
 
 ## Architecture Decisions
@@ -31,6 +32,9 @@ Daily pages are stored as `docs/YYYY-MM-DD/index.html` to enable clean URLs with
 
 ### Rising Magazine
 From 2026-12-08, the Open Source Edition combines daily trending with young repositories ranked by recent star growth. Repeats from the prior 30 days and repos with suspicious sampled stargazers move to a collapsed fold. `rising.py` owns the new `gh_rising_snapshots`, `gh_rising_actors`, `gh_actor_info`, and `gh_featured` tables. Regeneration reads stored snapshots and cached summaries without network calls. GH Archive supplies actor identities; GitHub API search supplies snapshots.
+
+### Second Chance Edition
+`pool_edition.py` runs inside the daily run every three days (`POOL_EVERY_DAYS`). It reads `news.ycombinator.com/pool` (30 seconds between pages, per robots.txt), skips stories the HN edition published in its top ten or the World News Brief already ran (`WORLD_EDITIONS_DIR`; world-news checks this edition in return), has `gpt-6-sol` pick and write five to eight, and renders `docs/pool/<date>/`. `edition.json` there is the record of used stories. The speech script goes to the podcast-transcribe intake folder. The reader's taste is `TASTE` in that file. A failure sends a Gotify alert and never stops the daily run. Preview without publishing: `uv run python pool_edition.py --preview DIR` with `.env` exported.
 
 ### Title in H1
 The `<h1>` tag includes the date (e.g., "GitHub Trending Digest - February 02, 2026") because trafilatura prefers `<h1>` over `<title>` for page title extraction.

@@ -3553,6 +3553,24 @@ def maybe_render_world_edition(known_dates=None):
         return None
 
 
+def maybe_render_pool_edition(conn, run_day, known_dates=None):
+    """Build the Second Chance edition when it is due, without sinking the daily run."""
+    try:
+        import pool_edition
+
+        if not pool_edition.is_due(run_day):
+            logging.info("Second Chance edition not due; skipping")
+            return None
+        edition = pool_edition.build_edition(run_day, pool_edition.recent_hn_ids(conn, run_day))
+        pool_edition.publish(edition, known_dates)
+        logging.info("Second Chance edition: rendered %d stories for %s", len(edition["stories"]), run_day)
+        return run_day
+    except Exception as exc:
+        logging.exception("Second Chance edition failed: %s", exc)
+        notify_gotify("Second Chance edition failed", str(exc))
+        return None
+
+
 def main() -> None:
     """Main entry point."""
     args = parse_args()
@@ -3662,6 +3680,7 @@ def main() -> None:
 
         ai_day = maybe_render_ai_edition(known_dates)
         world_day = maybe_render_world_edition(known_dates)
+        pool_day = maybe_render_pool_edition(conn, run_day, known_dates)
 
         slow_burners = build_gh_slow_burner_rows(conn, run_day)
         gh_daily_html = generate_gh_daily_page(gh_rows, run_day, known_dates, slow_burners=slow_burners)
@@ -3730,6 +3749,10 @@ def main() -> None:
             world_page_url = f"{GITHUB_PAGES_URL}world/{world_day.isoformat()}/"
             email_sections.append(f"World News Brief:\n{world_page_url}")
             live_urls.append(world_page_url)
+        if pool_day:
+            pool_page_url = f"{GITHUB_PAGES_URL}pool/{pool_day.isoformat()}/"
+            email_sections.append(f"Second Chance:\n{pool_page_url}")
+            live_urls.append(pool_page_url)
 
         if changed:
             if wait_for_pages_live(live_urls):

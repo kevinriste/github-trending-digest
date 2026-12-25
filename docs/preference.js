@@ -8,6 +8,9 @@
     try { localStorage.setItem(STYLE_KEY, v); } catch (e) {}
   }
 
+  // Editions with one page per day: no classic/morning choice.
+  function isSingleView(edition) { return edition === "world" || edition === "pool"; }
+
   // Classify page: "morning" (daily index), "classic" (daily classic), or "calendar"
   function detectView() {
     var path = location.pathname;
@@ -95,7 +98,7 @@
   }
 
   function mountToggle() {
-    if (document.body.dataset.gtdEdition === "world") return;
+    if (isSingleView(document.body.dataset.gtdEdition)) return;
     var view = detectView();
     var pref = getPref();
     var active = pref || (view === "classic" ? "classic" : "morning");
@@ -119,7 +122,7 @@
   }
 
   function mountBanner() {
-    if (document.body.dataset.gtdEdition === "world") return;
+    if (isSingleView(document.body.dataset.gtdEdition)) return;
     var view = detectView();
     if (view !== "morning" && view !== "classic") return;
     var pref = getPref();
@@ -147,7 +150,7 @@
   // Rewrite calendar date links (<a data-date="YYYY-MM-DD" href="...">) to point
   // at the preferred style. Leaves non-date links untouched.
   function updateCalendarLinks(pref) {
-    if (document.body.dataset.gtdEdition === "world") return;
+    if (isSingleView(document.body.dataset.gtdEdition)) return;
     var links = document.querySelectorAll('a[data-date]');
     for (var i = 0; i < links.length; i++) {
       var a = links[i];
@@ -168,7 +171,7 @@
     var curPath = location.pathname;
     // Edition ids by path prefix; extend this regex when adding an edition.
     function editionOf(path) {
-      var m = path.match(/(^|\/)(hn|ai|world)\//);
+      var m = path.match(/(^|\/)(hn|ai|world|pool)\//);
       return m ? m[2] : "gh";
     }
     var curEdition = editionOf(curPath);
@@ -192,7 +195,7 @@
         .replace(/^((?:\.\.\/)+|\/)/, "")
         .replace(/(?:index\.html|classic\.html)$/, "")
         .replace(/\/$/, "");
-      var suffix = editionOf(resolved) === "world" ? "/" : (pref === "classic" ? "/classic.html" : "/");
+      var suffix = isSingleView(editionOf(resolved)) ? "/" : (pref === "classic" ? "/classic.html" : "/");
       a.setAttribute("href", prefix + relTail + suffix);
     }
   }
@@ -212,7 +215,7 @@
 
   function renderDayNav(edition, current, prev, next, pref) {
     // `pref` (or current view) determines the style suffix appended to nav hrefs.
-    var styleSuffix = edition === "world" ? "" : (pref === "classic" ? "classic.html" : "");
+    var styleSuffix = isSingleView(edition) ? "" : (pref === "classic" ? "classic.html" : "");
     function btn(dateStr, direction, fallback) {
       var arrow = direction === "prev" ? "\u2190" : "\u2192";
       var label = direction === "prev" ? (arrow + " " + (dateStr || fallback)) : ((dateStr || fallback) + " " + arrow);

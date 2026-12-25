@@ -2,7 +2,7 @@ from editions import EDITIONS, cross_edition_links, published_dates, write_dates
 
 
 def test_registry_labels_and_paths():
-    assert list(EDITIONS) == ["gh", "hn", "ai", "world"]
+    assert list(EDITIONS) == ["gh", "hn", "ai", "world", "pool"]
     assert EDITIONS["ai"].name == "AI News"
     assert EDITIONS["ai"].calendar_label == "AI News Calendar"
     assert EDITIONS["gh"].root_path == ""
@@ -15,6 +15,7 @@ def test_registry_labels_and_paths():
     assert EDITIONS["hn"].read_key == "gtd:read_days:hn:v1"
     assert EDITIONS["ai"].read_key == "gtd:read_days:ai:v1"
     assert EDITIONS["world"].read_key == "gtd:read_days:world:v1"
+    assert EDITIONS["pool"].read_key == "gtd:read_days:pool:v1"
 
 
 def test_calendar_pages_always_link_other_calendars():
@@ -22,21 +23,25 @@ def test_calendar_pages_always_link_other_calendars():
         ("hn/", "Hacker News Calendar"),
         ("ai/", "AI News Calendar"),
         ("world/", "World News Calendar"),
+        ("pool/", "Second Chance Calendar"),
     ]
     assert cross_edition_links("hn") == [
         ("../", "GitHub Calendar"),
         ("../ai/", "AI News Calendar"),
         ("../world/", "World News Calendar"),
+        ("../pool/", "Second Chance Calendar"),
     ]
     assert cross_edition_links("ai") == [
         ("../", "GitHub Calendar"),
         ("../hn/", "Hacker News Calendar"),
         ("../world/", "World News Calendar"),
+        ("../pool/", "Second Chance Calendar"),
     ]
     assert cross_edition_links("world") == [
         ("../", "GitHub Calendar"),
         ("../hn/", "Hacker News Calendar"),
         ("../ai/", "AI News Calendar"),
+        ("../pool/", "Second Chance Calendar"),
     ]
 
 
@@ -113,6 +118,7 @@ def test_write_dates_manifest(tmp_path, monkeypatch):
         "hn": ["2026-07-18"],
         "ai": ["2026-07-18"],
         "world": ["2026-07-18"],
+        "pool": [],
     }
     # DB-known override wins for listed editions
     write_dates_manifest({"gh": {"2026-07-19"}})

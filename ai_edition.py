@@ -19,6 +19,7 @@ import argparse
 import html
 import json
 import logging
+import os
 from datetime import date, datetime
 from pathlib import Path
 
@@ -52,6 +53,11 @@ log = logging.getLogger(__name__)
 
 # ─────────────────────── Sidecar loading ───────────────────────
 
+def take_enabled() -> bool:
+    """The Take is off by default; AI_TAKE_ENABLED=1 shows it again."""
+    return os.environ.get("AI_TAKE_ENABLED", "0").strip().lower() in ("1", "true", "yes", "on")
+
+
 def load_sidecar(path: Path) -> tuple[date, list[dict], str]:
     """Read the newsletter sidecar and map its stories to renderer item dicts.
 
@@ -62,7 +68,7 @@ def load_sidecar(path: Path) -> tuple[date, list[dict], str]:
     newsletter's Levine-style opening ("The Take"), rendered above both editions when present."""
     data = json.loads(Path(path).read_text(encoding="utf-8"))
     day = date.fromisoformat(data["date"])
-    synthesis = (data.get("synthesis") or "").strip()
+    synthesis = (data.get("synthesis") or "").strip() if take_enabled() else ""
     items: list[dict] = []
     for s in data.get("stories", []):
         title = (s.get("headline") or s.get("title") or "").strip() or "(untitled)"

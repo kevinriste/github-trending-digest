@@ -39,6 +39,7 @@ EDITIONS = {
         Edition("hn", "Hacker News", "Hacker News Calendar", "hn/", "gtd:read_days:hn:v1"),
         Edition("ai", "AI News", "AI News Calendar", "ai/", "gtd:read_days:ai:v1"),
         Edition("world", "World News", "World News Calendar", "world/", "gtd:read_days:world:v1"),
+        Edition("pool", "Second Chance", "Second Chance Calendar", "pool/", "gtd:read_days:pool:v1"),
     )
 }
 
