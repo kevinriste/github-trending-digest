@@ -70,6 +70,19 @@ def _story_card(story: dict, fallback_rank: int) -> str:
     </section>'''
 
 
+def _brief_card(brief: dict) -> str:
+    headline = html.escape(str(brief.get("headline") or "(untitled)"))
+    region = html.escape(str(brief.get("region") or ""))
+    sources = _sources(brief.get("sources", []))
+    sources_html = f'<p class="world-sources">Sources: {sources}</p>' if sources else ""
+    return f'''<section class="repo">
+        <h3>{headline}</h3>
+        <p class="meta">{region}</p>
+        <div class="world-summary">{_paragraphs(brief.get("summary") or "")}</div>
+        {sources_html}
+    </section>'''
+
+
 def _window_line(data: dict) -> str:
     def fmt(value):
         if not value:
@@ -91,6 +104,11 @@ def generate_world_page(day: date, data: dict, known_dates=None) -> str:
     cards = "\n".join(_story_card(s, i) for i, s in enumerate(data["stories"], 1))
     if not cards:
         cards = '<p class="empty-state">No world news stories for this day.</p>'
+    briefs = data.get("briefs") or []
+    briefs_html = ""
+    if briefs:
+        brief_cards = "\n".join(_brief_card(b) for b in briefs)
+        briefs_html = f'<h2>Also happening</h2><div class="repos">{brief_cards}</div>'
     watchlist = data.get("watchlist") or []
     watch_html = ""
     if watchlist:
@@ -113,7 +131,7 @@ def generate_world_page(day: date, data: dict, known_dates=None) -> str:
 <body data-gtd-edition="world" data-gtd-date="{date_str}">
 <header><h1>World News Brief - {display}</h1>{window_html}
 <nav><a href="../">&larr; World News Calendar</a>{links}</nav></header>
-<main><article><div class="repos">{cards}</div>{watch_html}{misses_html}</article></main>
+<main><article><div class="repos">{cards}</div>{briefs_html}{watch_html}{misses_html}</article></main>
 <footer><p>World News Brief</p></footer>
 <script>(() => {{ try {{ const k = {json.dumps(READ_KEY)}; const d = JSON.parse(localStorage.getItem(k) || "[]"); const days = new Set(Array.isArray(d) ? d : []); days.add({json.dumps(date_str)}); localStorage.setItem(k, JSON.stringify([...days])); }} catch (_) {{}} }})();</script>
 <script src="../../preference.js?v={v}" defer></script></body></html>'''

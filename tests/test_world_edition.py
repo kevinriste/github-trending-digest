@@ -44,6 +44,17 @@ def test_optional_sections_render():
     assert page.count('<section class="repo">') == 11
 
 
+def test_briefs_render_after_stories():
+    day, data = world_edition.load_sidecar(FIXTURE)
+    assert "Also happening" not in world_edition.generate_world_page(day, data)
+    data["briefs"] = [{"headline": "A <b>government</b> fell", "region": "Nepal", "grim": False, "summary": "It fell.",
+                       "sources": [{"name": "BBC", "url": "https://example.com/n"}]}]
+    page = world_edition.generate_world_page(day, data)
+    assert page.index("10. ") < page.index("<h2>Also happening</h2>") < page.index("It fell.")
+    assert "A &lt;b&gt;government" in page
+    assert page.count('<section class="repo">') == 11
+
+
 def test_build_pages_and_pickup_skips_existing(tmp_path, monkeypatch):
     monkeypatch.setattr(editions, "DOCS_DIR", tmp_path)
     monkeypatch.setattr(world_edition, "DEFAULT_SIDECAR", FIXTURE)
