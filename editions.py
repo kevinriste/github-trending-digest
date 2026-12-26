@@ -63,8 +63,8 @@ def cross_edition_links(current_id, day_str=None, known_dates=None):
 
     From a dated page (day_str given): link the same-date page of each other
     edition that published that day; unpublished editions are omitted — no
-    calendar fallback. From a calendar page (day_str None): always link the
-    other editions' calendars.
+    calendar fallback. From a calendar page (day_str None): link the other
+    editions' calendars, except one that has never published and so has no page.
 
     known_dates ({edition_id: set of ISO dates}) overrides the filesystem scan
     per edition — callers mid-run pass DB-known dates because the day being
@@ -78,6 +78,8 @@ def cross_edition_links(current_id, day_str=None, known_dates=None):
         if target.id == current_id:
             continue
         if day_str is None:
+            if not _dates_for(target.id, known_dates):
+                continue
             links.append((to_root + target.root_path, target.calendar_label))
         elif day_str in _dates_for(target.id, known_dates):
             links.append((f"{to_root}{target.root_path}{day_str}/", target.name))

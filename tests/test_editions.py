@@ -1,3 +1,4 @@
+import editions
 from editions import EDITIONS, cross_edition_links, published_dates, write_dates_manifest
 
 
@@ -19,7 +20,13 @@ def test_registry_labels_and_paths():
     assert EDITIONS["pool"].read_key == "gtd:read_days:pool:v1"
 
 
-def test_calendar_pages_always_link_other_calendars():
+def test_calendar_pages_link_other_calendars_once_they_have_a_page(tmp_path, monkeypatch):
+    monkeypatch.setattr(editions, "DOCS_DIR", tmp_path)
+    for folder in ("", "hn", "ai", "world", "pool"):
+        (tmp_path / folder / "2026-07-18").mkdir(parents=True)
+    # Science & Nature has not published yet: no link to a missing page
+    assert "Science & Nature Calendar" not in dict(map(reversed, cross_edition_links("gh")))
+    (tmp_path / "science" / "2026-07-18").mkdir(parents=True)
     assert cross_edition_links("gh") == [
         ("hn/", "Hacker News Calendar"),
         ("ai/", "AI News Calendar"),
