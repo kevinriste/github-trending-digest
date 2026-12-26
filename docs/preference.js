@@ -9,7 +9,7 @@
   }
 
   // Editions with one page per day: no classic/morning choice.
-  function isSingleView(edition) { return edition === "world" || edition === "pool"; }
+  function isSingleView(edition) { return edition === "world" || edition === "science" || edition === "pool"; }
 
   // Classify page: "morning" (daily index), "classic" (daily classic), or "calendar"
   function detectView() {
@@ -171,7 +171,7 @@
     var curPath = location.pathname;
     // Edition ids by path prefix; extend this regex when adding an edition.
     function editionOf(path) {
-      var m = path.match(/(^|\/)(hn|ai|world|pool)\//);
+      var m = path.match(/(^|\/)(hn|ai|world|science|pool)\//);
       return m ? m[2] : "gh";
     }
     var curEdition = editionOf(curPath);

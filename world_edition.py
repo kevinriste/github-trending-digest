@@ -1,4 +1,4 @@
-"""Render the world-news JSON sidecar as a single-page daily digest."""
+"""Render a world-news JSON sidecar as a single-page digest: World News, or Science & Nature with edition="science"."""
 from __future__ import annotations
 
 import argparse
@@ -17,8 +17,15 @@ from trending_digest import (
 )
 
 DEFAULT_SIDECAR = Path("/home/flog99/dev/world-news/site/editions/latest.json")
-READ_KEY = EDITIONS["world"].read_key
+SCIENCE_SIDECAR = Path("/home/flog99/dev/world-news/site/science/latest.json")
+TITLES = {"world": "World News Brief", "science": "Science & Nature"}  # page titles; editions.py has the link labels
 log = logging.getLogger(__name__)
+
+
+def sidecar_path(edition: str = "world") -> Path:
+    if edition == "science":
+        return Path(os.environ.get("SCIENCE_SIDECAR", SCIENCE_SIDECAR))
+    return Path(os.environ.get("WORLD_SIDECAR", DEFAULT_SIDECAR))
 
 
 def load_sidecar(path: Path) -> tuple[date, dict]:
@@ -96,14 +103,15 @@ def _window_line(data: dict) -> str:
     return html.escape(f"Coverage window: {start} – {end}") if start and end else ""
 
 
-def generate_world_page(day: date, data: dict, known_dates=None) -> str:
+def generate_world_page(day: date, data: dict, known_dates=None, edition: str = "world") -> str:
+    title, name = html.escape(TITLES[edition]), html.escape(EDITIONS[edition].name)
     date_str = day.isoformat()
     display = day.strftime("%B %-d, %Y")
     links = "\n".join(f'<a href="{html.escape(href, quote=True)}">{html.escape(label)}</a>'
-                      for href, label in cross_edition_links("world", date_str, known_dates))
+                      for href, label in cross_edition_links(edition, date_str, known_dates))
     cards = "\n".join(_story_card(s, i) for i, s in enumerate(data["stories"], 1))
     if not cards:
-        cards = '<p class="empty-state">No world news stories for this day.</p>'
+        cards = f'<p class="empty-state">No {name} stories for this day.</p>'
     briefs = data.get("briefs") or []
     briefs_html = ""
     if briefs:
@@ -127,62 +135,64 @@ def generate_world_page(day: date, data: dict, known_dates=None) -> str:
     v = get_git_sha()
     return f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>World News Brief - {display}</title><link rel="stylesheet" href="../../style.css?v={v}"></head>
-<body data-gtd-edition="world" data-gtd-date="{date_str}">
-<header><h1>World News Brief - {display}</h1>{window_html}
-<nav><a href="../">&larr; World News Calendar</a>{links}</nav></header>
+<title>{title} - {display}</title><link rel="stylesheet" href="../../style.css?v={v}"></head>
+<body data-gtd-edition="{edition}" data-gtd-date="{date_str}">
+<header><h1>{title} - {display}</h1>{window_html}
+<nav><a href="../">&larr; {name} Calendar</a>{links}</nav></header>
 <main><article><div class="repos">{cards}</div>{briefs_html}{watch_html}{misses_html}</article></main>
-<footer><p>World News Brief</p></footer>
-<script>(() => {{ try {{ const k = {json.dumps(READ_KEY)}; const d = JSON.parse(localStorage.getItem(k) || "[]"); const days = new Set(Array.isArray(d) ? d : []); days.add({json.dumps(date_str)}); localStorage.setItem(k, JSON.stringify([...days])); }} catch (_) {{}} }})();</script>
+<footer><p>{title}</p></footer>
+<script>(() => {{ try {{ const k = {json.dumps(EDITIONS[edition].read_key)}; const d = JSON.parse(localStorage.getItem(k) || "[]"); const days = new Set(Array.isArray(d) ? d : []); days.add({json.dumps(date_str)}); localStorage.setItem(k, JSON.stringify([...days])); }} catch (_) {{}} }})();</script>
 <script src="../../preference.js?v={v}" defer></script></body></html>'''
 
 
-def generate_world_index_page(days: list[date]) -> str:
-    v = get_git_sha()
+def generate_world_index_page(days: list[date], edition: str = "world") -> str:
+    v, name = get_git_sha(), html.escape(EDITIONS[edition].name)
     links = "\n".join(f'<a href="{html.escape(href, quote=True)}">{html.escape(label)}</a>'
-                      for href, label in cross_edition_links("world"))
+                      for href, label in cross_edition_links(edition))
     return f'''<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>World News Calendar</title><link rel="stylesheet" href="../style.css?v={v}"></head>
-<body data-gtd-edition="world"><header><h1>World News Calendar</h1><nav>{links}</nav></header>
+<title>{name} Calendar</title><link rel="stylesheet" href="../style.css?v={v}"></head>
+<body data-gtd-edition="{edition}"><header><h1>{name} Calendar</h1><nav>{links}</nav></header>
 <main><div class="calendar-container">{build_calendar_html(days)}</div></main>
-<footer><p>World News days tracked: {len(days)}.</p></footer>
-{generate_read_days_script(READ_KEY)}<script src="../preference.js?v={v}" defer></script></body></html>'''
+<footer><p>{name} days tracked: {len(days)}.</p></footer>
+{generate_read_days_script(EDITIONS[edition].read_key)}<script src="../preference.js?v={v}" defer></script></body></html>'''
 
 
-def build_pages(sidecar: Path, known_dates=None) -> tuple[date, int]:
+def build_pages(sidecar: Path, known_dates=None, edition: str = "world") -> tuple[date, int]:
     day, data = load_sidecar(sidecar)
     if not data["stories"]:
         log.warning("sidecar %s has no stories; nothing to render", sidecar)
         return day, 0
-    output_dir = EDITIONS["world"].output_dir
+    output_dir = EDITIONS[edition].output_dir
     page_dir = output_dir / day.isoformat()
     page_dir.mkdir(parents=True, exist_ok=True)
-    write_text(page_dir / "index.html", generate_world_page(day, data, known_dates))
-    days = sorted(date.fromisoformat(d) for d in published_dates("world"))
-    write_text(output_dir / "index.html", generate_world_index_page(days))
+    write_text(page_dir / "index.html", generate_world_page(day, data, known_dates, edition))
+    days = sorted(date.fromisoformat(d) for d in published_dates(edition))
+    write_text(output_dir / "index.html", generate_world_index_page(days, edition))
     write_dates_manifest(known_dates)
     return day, len(data["stories"])
 
 
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    ap = argparse.ArgumentParser(description="Render the World News sidecar.")
-    ap.add_argument("--sidecar", type=Path, default=Path(os.environ.get("WORLD_SIDECAR", DEFAULT_SIDECAR)))
+    ap = argparse.ArgumentParser(description="Render a world-news sidecar.")
+    ap.add_argument("--edition", choices=list(TITLES), default="world")
+    ap.add_argument("--sidecar", type=Path, help="default: the edition's latest.json")
     ap.add_argument("--no-publish", action="store_true")
     args = ap.parse_args()
-    if not args.sidecar.exists():
-        ap.error(f"sidecar not found: {args.sidecar}")
-    day, count = build_pages(args.sidecar)
-    log.info("World News: rendered %d stories for %s", count, day)
+    sidecar, title = args.sidecar or sidecar_path(args.edition), TITLES[args.edition]
+    if not sidecar.exists():
+        ap.error(f"sidecar not found: {sidecar}")
+    day, count = build_pages(sidecar, edition=args.edition)
+    log.info("%s: rendered %d stories for %s", title, count, day)
     if not count or args.no_publish:
         return
     if not git_commit_and_push():
         return
-    url = f"{GITHUB_PAGES_URL}world/{day.isoformat()}/"
+    url = f"{GITHUB_PAGES_URL}{args.edition}/{day.isoformat()}/"
     if wait_for_pages_live([url]):
-        send_email(to_address=email_to_address, subject="links", body=f"World News Brief:\n{url}")
+        send_email(to_address=email_to_address, subject="links", body=f"{title}:\n{url}")
     else:
-        notify_gotify("World News page did not go live", url)
+        notify_gotify(f"{title} page did not go live", url)
 
 
 if __name__ == "__main__":

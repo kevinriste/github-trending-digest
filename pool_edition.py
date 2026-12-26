@@ -45,6 +45,7 @@ INTAKE = Path(os.environ.get("PODCAST_INTAKE_DIR", "/home/flog99/dev/podcast-tra
 
 # World News Brief sidecars: the two editions share a reader, so neither repeats the other's stories.
 WORLD_EDITIONS = Path(os.environ.get("WORLD_EDITIONS_DIR", "/home/flog99/dev/world-news/site/editions"))
+SCIENCE_EDITIONS = Path(os.environ.get("SCIENCE_EDITIONS_DIR", "/home/flog99/dev/world-news/site/science"))
 
 STORIES, MIN_STORIES, NEAR_MISSES, FINALISTS = 8, 5, 6, 22
 KINDS = ["history", "science", "people", "places", "culture", "craft", "technology", "software"]
@@ -278,11 +279,12 @@ def past_editions(limit=20):
 
 
 def world_editions(limit=20):
-    """Earlier World News Brief sidecars, newest first."""
-    paths = sorted(WORLD_EDITIONS.glob("????-??-??.json"), reverse=True)
+    """Earlier World News Brief sidecars, then Science & Nature's, each newest first."""
+    paths = sorted(WORLD_EDITIONS.glob("????-??-??.json"), reverse=True)[:limit]
     if not paths:
         log.warning("no World News sidecars in %s; cannot check for repeats", WORLD_EDITIONS)
-    return [json.loads(p.read_text(encoding="utf-8")) for p in paths[:limit]]
+    paths += sorted(SCIENCE_EDITIONS.glob("????-??-??.json"), reverse=True)[:limit]
+    return [json.loads(p.read_text(encoding="utf-8")) for p in paths]
 
 
 def url_key(url):

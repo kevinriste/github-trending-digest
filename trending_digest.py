@@ -2644,7 +2644,7 @@ nav a:hover {
 .ai-summary p:last-child {
     margin-bottom: 0;
 }
-body[data-gtd-edition="world"] h2 {
+body[data-gtd-edition="world"] h2, body[data-gtd-edition="science"] h2 {
     color: #f0f6fc;
     margin: 1.75rem 0 1rem;
 }
@@ -3531,25 +3531,26 @@ def maybe_render_ai_edition(known_dates=None):
         return None
 
 
-def maybe_render_world_edition(known_dates=None):
-    """Pick up an unpublished world-news sidecar without sinking the daily run."""
-    from world_edition import DEFAULT_SIDECAR, build_pages, load_sidecar
+def maybe_render_world_edition(known_dates=None, edition="world"):
+    """Pick up an unpublished World News or Science & Nature sidecar without sinking the daily run."""
+    from world_edition import build_pages, load_sidecar, sidecar_path
 
+    name = EDITIONS[edition].name
     try:
-        sidecar = Path(os.environ.get("WORLD_SIDECAR", DEFAULT_SIDECAR))
+        sidecar = sidecar_path(edition)
         if not sidecar.exists():
-            logging.info("No world-news sidecar at %s; skipping World News edition", sidecar)
+            logging.info("No sidecar at %s; skipping %s edition", sidecar, name)
             return None
         day, _data = load_sidecar(sidecar)
-        if (EDITIONS["world"].output_dir / day.isoformat()).is_dir():
-            logging.info("World News edition for %s already published; skipping", day)
+        if (EDITIONS[edition].output_dir / day.isoformat()).is_dir():
+            logging.info("%s edition for %s already published; skipping", name, day)
             return None
-        day, count = build_pages(sidecar, known_dates=known_dates)
-        logging.info("World News edition: rendered %d stories for %s", count, day)
+        day, count = build_pages(sidecar, known_dates=known_dates, edition=edition)
+        logging.info("%s edition: rendered %d stories for %s", name, count, day)
         return day if count else None
     except Exception as exc:
-        logging.exception("World News edition pickup failed: %s", exc)
-        notify_gotify("World News edition pickup failed", str(exc))
+        logging.exception("%s edition pickup failed: %s", name, exc)
+        notify_gotify(f"{name} edition pickup failed", str(exc))
         return None
 
 
@@ -3680,6 +3681,7 @@ def main() -> None:
 
         ai_day = maybe_render_ai_edition(known_dates)
         world_day = maybe_render_world_edition(known_dates)
+        science_day = maybe_render_world_edition(known_dates, "science")
         pool_day = maybe_render_pool_edition(conn, run_day, known_dates)
 
         slow_burners = build_gh_slow_burner_rows(conn, run_day)
@@ -3749,6 +3751,10 @@ def main() -> None:
             world_page_url = f"{GITHUB_PAGES_URL}world/{world_day.isoformat()}/"
             email_sections.append(f"World News Brief:\n{world_page_url}")
             live_urls.append(world_page_url)
+        if science_day:
+            science_page_url = f"{GITHUB_PAGES_URL}science/{science_day.isoformat()}/"
+            email_sections.append(f"Science & Nature:\n{science_page_url}")
+            live_urls.append(science_page_url)
         if pool_day:
             pool_page_url = f"{GITHUB_PAGES_URL}pool/{pool_day.isoformat()}/"
             email_sections.append(f"Second Chance:\n{pool_page_url}")

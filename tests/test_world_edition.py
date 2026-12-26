@@ -69,3 +69,20 @@ def test_build_pages_and_pickup_skips_existing(tmp_path, monkeypatch):
 def test_pickup_missing_sidecar(tmp_path, monkeypatch):
     monkeypatch.setattr(world_edition, "DEFAULT_SIDECAR", tmp_path / "missing.json")
     assert maybe_render_world_edition() is None
+
+
+def test_science_edition_uses_its_own_names_folder_and_sidecar(tmp_path, monkeypatch):
+    sidecar = tmp_path / "latest.json"
+    sidecar.write_text(FIXTURE.read_text())
+    monkeypatch.setattr(editions, "DOCS_DIR", tmp_path / "docs")
+    monkeypatch.setattr(world_edition, "SCIENCE_SIDECAR", sidecar)
+    monkeypatch.delenv("SCIENCE_SIDECAR", raising=False)
+    assert maybe_render_world_edition({"gh": set(), "hn": set(), "ai": set()}, "science") == date(2026, 11, 29)
+    page = (tmp_path / "docs" / "science" / "2026-11-29" / "index.html").read_text()
+    calendar = (tmp_path / "docs" / "science" / "index.html").read_text()
+    assert "<h1>Science &amp; Nature - November 29, 2026</h1>" in page and 'data-gtd-edition="science"' in page
+    assert "gtd:read_days:science:v1" in page and "World News" not in page
+    assert "<h1>Science &amp; Nature Calendar</h1>" in calendar and "gtd:read_days:science:v1" in calendar
+    assert json.loads((tmp_path / "docs" / "dates.json").read_text())["science"] == ["2026-11-29"]
+    assert not (tmp_path / "docs" / "world").exists()
+    assert maybe_render_world_edition(edition="science") is None  # already published

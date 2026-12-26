@@ -137,3 +137,13 @@ def test_failure_never_sinks_the_daily_run(docs, monkeypatch):
     assert trending_digest.maybe_render_pool_edition(None, DAY) is None
     assert sent == [("Second Chance edition failed", "empty pool")]
     assert not (docs / "pool").exists()
+
+
+def test_science_stories_count_as_published(tmp_path, monkeypatch):
+    for name in ("world", "science"):
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "2026-12-12.json").write_text(json.dumps({"stories": [{"headline": name}]}))
+        (tmp_path / name / "latest.json").write_text("{}")
+    monkeypatch.setattr(pe, "WORLD_EDITIONS", tmp_path / "world")
+    monkeypatch.setattr(pe, "SCIENCE_EDITIONS", tmp_path / "science")
+    assert [s["headline"] for s in pe.published_stories(pe.world_editions())] == ["world", "science"]

@@ -36,6 +36,9 @@ From 2026-12-08, the Open Source Edition combines daily trending with young repo
 ### Second Chance Edition
 `pool_edition.py` runs inside the daily run every three days (`POOL_EVERY_DAYS`). It reads `news.ycombinator.com/pool` (30 seconds between pages, per robots.txt), skips stories the HN edition published in its top ten or the World News Brief already ran (`WORLD_EDITIONS_DIR`; world-news checks this edition in return), has `gpt-6-sol` pick and write five to eight, and renders `docs/pool/<date>/`. `edition.json` there is the record of used stories. The speech script goes to the podcast-transcribe intake folder. The reader's taste is `TASTE` in that file. A failure sends a Gotify alert and never stops the daily run. Preview without publishing: `uv run python pool_edition.py --preview DIR` with `.env` exported.
 
+### World News and Science & Nature Editions
+`world_edition.py` renders both sidecars that `~/dev/world-news` writes: `site/editions/latest.json` (World News, every three days) and `site/science/latest.json` (Science & Nature, weekly; `--edition science`). The daily run publishes each when its date has no page yet. `WORLD_SIDECAR` and `SCIENCE_SIDECAR` override the paths. Second Chance skips stories either one already ran.
+
 ### Title in H1
 The `<h1>` tag includes the date (e.g., "GitHub Trending Digest - February 02, 2026") because trafilatura prefers `<h1>` over `<title>` for page title extraction.
 
