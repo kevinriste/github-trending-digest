@@ -41,11 +41,11 @@ PAGES = 4         # 30 stories a page, about five days in all
 
 BIG = os.environ.get("POOL_BIG_MODEL", "gpt-6-sol")
 EVERY_DAYS = int(os.environ.get("POOL_EVERY_DAYS", "3"))
-INTAKE = Path(os.environ.get("PODCAST_INTAKE_DIR", "/home/flog99/dev/podcast-transcribe/prepare-text/text-input-raw"))
+INTAKE = Path(os.environ.get("PODCAST_INTAKE_DIR", Path.home() / "dev/podcast-transcribe/prepare-text/text-input-raw"))
 
 # World News Brief sidecars: the two editions share a reader, so neither repeats the other's stories.
-WORLD_EDITIONS = Path(os.environ.get("WORLD_EDITIONS_DIR", "/home/flog99/dev/world-news/site/editions"))
-SCIENCE_EDITIONS = Path(os.environ.get("SCIENCE_EDITIONS_DIR", "/home/flog99/dev/world-news/site/science"))
+WORLD_EDITIONS = Path(os.environ.get("WORLD_EDITIONS_DIR", Path.home() / "dev/world-news/site/editions"))
+SCIENCE_EDITIONS = Path(os.environ.get("SCIENCE_EDITIONS_DIR", Path.home() / "dev/world-news/site/science"))
 
 STORIES, MIN_STORIES, NEAR_MISSES, FINALISTS = 8, 5, 6, 22
 KINDS = ["history", "science", "people", "places", "culture", "craft", "technology", "software"]

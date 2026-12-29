@@ -888,7 +888,7 @@ Expected: all tests pass, no lint errors.
 
 ```bash
 uv run python ai_edition.py \
-  --sidecar /home/flog99/dev/ai-newsletter/site/editions/2026-07-18-2010.json \
+  --sidecar ~/dev/ai-newsletter/site/editions/2026-07-18-2010.json \
   --no-publish --reuse-assignments
 grep -o 'AI News Calendar\|href="../../2026-07-18/"\|href="../../hn/2026-07-18/"' docs/ai/2026-07-18/classic.html | sort -u
 grep -o 'AI News Calendar\|The AI Edition\|href="../../2026-07-18/"\|href="../../hn/2026-07-18/"' docs/ai/2026-07-18/index.html | sort -u

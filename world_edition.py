@@ -16,8 +16,8 @@ from trending_digest import (
     notify_gotify, send_email, wait_for_pages_live, write_text,
 )
 
-DEFAULT_SIDECAR = Path("/home/flog99/dev/world-news/site/editions/latest.json")
-SCIENCE_SIDECAR = Path("/home/flog99/dev/world-news/site/science/latest.json")
+DEFAULT_SIDECAR = Path.home() / "dev/world-news/site/editions/latest.json"
+SCIENCE_SIDECAR = Path.home() / "dev/world-news/site/science/latest.json"
 TITLES = {"world": "World News Brief", "science": "Science & Nature"}  # page titles; editions.py has the link labels
 log = logging.getLogger(__name__)
 

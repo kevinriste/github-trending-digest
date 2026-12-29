@@ -44,9 +44,7 @@ from trending_digest import (
 AI_DIR = CONFIGS["ai"].output_dir            # docs/ai
 HISTORY_FILE = AI_DIR / "history.json"
 READ_KEY = CONFIGS["ai"].read_key
-DEFAULT_SIDECAR = Path(
-    "/home/flog99/dev/ai-newsletter/site/editions/latest.json"
-)
+DEFAULT_SIDECAR = Path.home() / "dev/ai-newsletter/site/editions/latest.json"
 
 log = logging.getLogger(__name__)
 

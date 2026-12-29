@@ -42,8 +42,8 @@ From 2026-12-08, the Open Source Edition combines daily trending with young repo
 ### Title in H1
 The `<h1>` tag includes the date (e.g., "GitHub Trending Digest - February 02, 2026") because trafilatura prefers `<h1>` over `<title>` for page title extraction.
 
-### Portable Shell Scripts
-Scripts use `$HOME` and `$(dirname "$0")` instead of hardcoded paths for portability and to avoid exposing directory structure in a public repository.
+### Portable Paths
+Python defaults start from `Path.home()`. Shell scripts use `$HOME` and `$(dirname "$0")` instead of hardcoded paths for portability and to avoid exposing directory structure in a public repository.
 
 ## Common Tasks
 
